@@ -1,6 +1,6 @@
 # Plan
 
-Owner: Bilal Alsaadi · Created: 2026-12-01 · Status: approved for M0–M5 · Decisions D1–D4 settled 2026-12-01
+Owner: Bilal Alsaadi · Created: 2026-12-01 · Status: shipped 2026-12-01 · Decisions D1–D4 settled 2026-12-01
 
 ## 1. Goal
 
