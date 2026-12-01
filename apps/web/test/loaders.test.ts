@@ -1,10 +1,14 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { EvalResults } from "../src/components/EvalResults.tsx";
 import { loadEvals, parseReport } from "../src/lib/evals.ts";
 import { readCatalogue, repoRoot } from "../src/lib/repo.ts";
 import { buildDemoView, joinSequence } from "../src/lib/transcript.ts";
+import { theme } from "../src/theme.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixtures = path.join(here, "fixtures");
@@ -39,6 +43,116 @@ describe("eval loader", () => {
     expect(loadEvals(path.join(fixtures, "evals-bad"))).toEqual({ status: "error" });
     expect(parseReport("x.json", { summary: { personas: 2, clean: 5 } })).toBeNull();
     expect(parseReport("x.json", { summary: { personas: -1, clean: 0 } })).toBeNull();
+  });
+
+  it("keeps rule counts unknown when a persona record lacks grading evidence or a valid routine", () => {
+    const validRoutine = {
+      am: [{ step: "spf", productId: "obf-0810035921382", schedule: "daily" }],
+      pm: [{ step: "cleanser", productId: "obf-0772618061000", schedule: "daily" }],
+    };
+
+    // Missing both violation arrays must never produce passes.
+    const missingArrays = parseReport("2026-12-01-incomplete.json", {
+      summary: { personas: 1, clean: 1 },
+      personas: [{ error: null, finalRoutine: validRoutine }],
+    });
+    expect(missingArrays).not.toBeNull();
+    expect(missingArrays?.rules.every((r) => r.passed === null && r.eligible === null)).toBe(true);
+
+    // Missing one violation array must also keep counts unknown.
+    const missingBudget = parseReport("2026-12-01-missing-budget.json", {
+      summary: { personas: 1, clean: 1 },
+      personas: [{ error: null, finalRoutine: validRoutine, safetyViolations: [] }],
+    });
+    expect(missingBudget?.rules.every((r) => r.passed === null && r.eligible === null)).toBe(true);
+
+    // Unvalidated routine shape must not produce passes even with empty violation arrays.
+    const invalidRoutine = parseReport("2026-12-01-bad-routine.json", {
+      summary: { personas: 1, clean: 1 },
+      personas: [
+        {
+          error: null,
+          finalRoutine: { broken: true },
+          safetyViolations: [],
+          budgetViolations: [],
+        },
+      ],
+    });
+    expect(invalidRoutine?.rules.every((r) => r.passed === null && r.eligible === null)).toBe(true);
+
+    // One incomplete record among complete records makes derived counts unknown.
+    const mixed = parseReport("2026-12-01-mixed.json", {
+      summary: { personas: 2, clean: 2 },
+      personas: [
+        { error: null, finalRoutine: validRoutine, safetyViolations: [], budgetViolations: [] },
+        { error: null, finalRoutine: validRoutine },
+      ],
+    });
+    expect(mixed?.rules.every((r) => r.passed === null && r.eligible === null)).toBe(true);
+
+    // Rendered table shows "—" and the short note when rule counts are unknown.
+    if (missingArrays) {
+      const html = renderToStaticMarkup(
+        createElement(EvalResults, { reports: [missingArrays], partial: false }),
+      );
+      expect(html).toContain(theme.copy.evals.missing);
+      expect(html).toContain(theme.copy.evals.rulesUnknownNote);
+    }
+  });
+
+  it("clamps explicit rule counts to the report's persona total", () => {
+    const report = parseReport("2026-12-01-explicit.json", {
+      summary: {
+        personas: 10,
+        clean: 9,
+        rules: {
+          R1: { passed: 15, eligible: 15 },
+          R2: { passed: 8, eligible: 12 },
+          R3: { passed: 14 },
+          R4: { passed: 9, eligible: 5 },
+          R5: { passed: 7, eligible: 8 },
+        },
+      },
+    });
+    expect(report).not.toBeNull();
+    expect(report?.rules.find((r) => r.id === "R1")).toEqual({
+      id: "R1",
+      passed: 10,
+      eligible: 10,
+    });
+    expect(report?.rules.find((r) => r.id === "R2")).toEqual({ id: "R2", passed: 8, eligible: 10 });
+    expect(report?.rules.find((r) => r.id === "R3")).toEqual({
+      id: "R3",
+      passed: 10,
+      eligible: null,
+    });
+    expect(report?.rules.find((r) => r.id === "R4")).toEqual({
+      id: "R4",
+      passed: null,
+      eligible: null,
+    });
+    expect(report?.rules.find((r) => r.id === "R5")).toEqual({ id: "R5", passed: 7, eligible: 8 });
+  });
+
+  it("loads the real eval reports with Claude 25/30, Codex 30/30 and R1–R8 30/30", () => {
+    const load = loadEvals();
+    expect(load.status).toBe("ok");
+    if (load.status !== "ok") return;
+    expect(load.partial).toBe(false);
+    const claude = load.reports.find((r) => r.model.includes("claude"));
+    const codex = load.reports.find((r) => r.model.includes("gpt"));
+    expect(claude).toMatchObject({ clean: 25, total: 30 });
+    expect(codex).toMatchObject({ clean: 30, total: 30 });
+    for (const report of [claude, codex]) {
+      expect(report?.rules).toHaveLength(8);
+      expect(report?.rules.every((r) => r.passed === 30 && r.eligible === 30)).toBe(true);
+    }
+    if (claude) {
+      const html = renderToStaticMarkup(
+        createElement(EvalResults, { reports: [claude], partial: false }),
+      );
+      expect(html).not.toContain(theme.copy.evals.rulesUnknownNote);
+    }
   });
 });
 

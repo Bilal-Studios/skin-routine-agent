@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { RULE_IDS } from "@skin-routine-agent/core";
+import { Violation as CoreViolation, RoutineSteps, RULE_IDS } from "@skin-routine-agent/core";
 import { z } from "zod";
 import type { EvalLoad, EvalReport, Pair, RuleRow } from "./evals-view.ts";
 import { repoRoot } from "./repo.ts";
@@ -17,7 +17,7 @@ const Stat = z.object({
 
 const RuleCount = z.object({ passed: Count, eligible: Count.optional() });
 
-const Violation = z.object({ ruleId: z.string() });
+const Violations = z.array(CoreViolation);
 
 /** The M3 runner's report (`evals/results/*.json`). Only the fields the page reads. */
 const Report = z
@@ -40,9 +40,10 @@ const Report = z
       .array(
         z.object({
           error: z.string().nullable().optional(),
+          outcome: z.string().optional(),
           finalRoutine: z.unknown().optional(),
-          safetyViolations: z.array(Violation).optional(),
-          budgetViolations: z.array(Violation).optional(),
+          safetyViolations: z.unknown().optional(),
+          budgetViolations: z.unknown().optional(),
         }),
       )
       .optional(),
@@ -55,28 +56,63 @@ function pair(stat: z.infer<typeof Stat> | undefined): Pair {
   return { p50: stat?.p50 ?? null, p95: stat?.p95 ?? null };
 }
 
+interface GradedPersona {
+  safetyViolations: z.infer<typeof Violations>;
+  budgetViolations: z.infer<typeof Violations>;
+}
+
 /**
- * Per-rule counts. Explicit counts win. Otherwise they are derived from the persona records:
- * the M3 grader runs every rule (R1–R8) on every persona that ended with a routine, so those
- * personas are each rule's denominator and a persona fails a rule when it has an error-level
- * violation with that rule ID. Without persona records the counts stay unknown.
+ * Validate persona records before deriving per-rule counts.
+ * Returns null if persona records are absent, incomplete, or lack a validated routine
+ * and recorded violation arrays — missing evidence stays unknown instead of passing.
+ */
+function gradedPersonas(report: z.infer<typeof Report>): GradedPersona[] | null {
+  const records = report.personas;
+  if (!records || records.length !== report.summary.personas) return null;
+
+  const graded: GradedPersona[] = [];
+  for (const p of records) {
+    if ((p.error ?? null) !== null) continue;
+    if (p.finalRoutine === undefined) return null;
+    if (p.finalRoutine === null) {
+      if (p.outcome === "routine") return null;
+      continue;
+    }
+    if (!RoutineSteps.safeParse(p.finalRoutine).success) return null;
+    const safety = Violations.safeParse(p.safetyViolations);
+    const budget = Violations.safeParse(p.budgetViolations);
+    if (!safety.success || !budget.success) return null;
+    graded.push({ safetyViolations: safety.data, budgetViolations: budget.data });
+  }
+  return graded;
+}
+
+/**
+ * Per-rule counts. Explicit counts win and are clamped to the report's persona total.
+ * Otherwise counts are derived only when every non-error routine persona has a validated
+ * `finalRoutine` and both recorded violation arrays (`safetyViolations`, `budgetViolations`);
+ * missing evidence leaves the counts unknown.
  */
 function ruleRows(report: z.infer<typeof Report>): RuleRow[] {
   const explicit = report.summary.rules;
-  const graded = report.personas?.filter(
-    (p) => (p.error ?? null) === null && p.finalRoutine !== null && p.finalRoutine !== undefined,
-  );
+  const total = report.summary.personas;
+  const graded = gradedPersonas(report);
+
   return RULE_IDS.map((id) => {
     const given = explicit?.[id];
     if (given) {
       if (given.eligible !== undefined && given.passed > given.eligible) {
         return { id, passed: null, eligible: null };
       }
-      return { id, passed: given.passed, eligible: given.eligible ?? null };
+      const eligible = given.eligible !== undefined ? Math.min(given.eligible, total) : null;
+      const passed = Math.min(given.passed, eligible ?? total);
+      return { id, passed, eligible };
     }
     if (!graded) return { id, passed: null, eligible: null };
     const failed = graded.filter((p) =>
-      [...(p.safetyViolations ?? []), ...(p.budgetViolations ?? [])].some((v) => v.ruleId === id),
+      [...p.safetyViolations, ...p.budgetViolations].some(
+        (v) => v.ruleId === id && v.severity === "error",
+      ),
     ).length;
     return { id, passed: graded.length - failed, eligible: graded.length };
   });

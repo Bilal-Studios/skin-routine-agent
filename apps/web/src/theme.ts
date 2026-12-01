@@ -268,6 +268,8 @@ export const theme = {
         R8: "No duplicate steps",
       } as Record<string, string>,
       notChecked: "Not checked",
+      rulesUnknownNote:
+        "— means per-rule counts were not recorded or lacked complete grading evidence.",
       latencyTitle: "Latency",
       latencyCols: ["Stage", "p50 (ms)", "p95 (ms)"],
       fullAnswer: "Full answer",

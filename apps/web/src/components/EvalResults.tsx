@@ -34,6 +34,9 @@ function LatencyRow({ label, pair, mono }: { label: string; pair: Pair; mono: bo
 
 function Report({ report }: { report: EvalReport }) {
   const failed = report.total - report.clean;
+  const hasUnknownRules = report.rules.some(
+    (rule) => rule.eligible !== 0 && (rule.passed === null || rule.eligible === null),
+  );
   return (
     <>
       <p className="clean">
@@ -108,6 +111,15 @@ function Report({ report }: { report: EvalReport }) {
               );
             })}
           </tbody>
+          {hasUnknownRules ? (
+            <tfoot>
+              <tr>
+                <td colSpan={3} className="caption muted">
+                  {copy.rulesUnknownNote}
+                </td>
+              </tr>
+            </tfoot>
+          ) : null}
         </table>
 
         <table className="data latency">
