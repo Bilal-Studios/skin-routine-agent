@@ -1,6 +1,12 @@
-/** Lowercase, strip accents, and collapse whitespace. */
+/** Lowercase, strip accents, unify dashes, and collapse whitespace. */
 export function normalizeText(value: string): string {
-  return value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+  return value
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[\u2010-\u2015\u2212]/g, "-") // typographic dashes and minus
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /**
