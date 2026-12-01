@@ -3,7 +3,7 @@
     {
       "name": "profile_skin",
       "title": "Profile Skin",
-      "description": "Call this first when a user describes their skin, concerns, reactions, pregnancy status, or budget in free text or structured answers. Maps text and/or answers deterministically into a validated SkinProfile and returns `missing[]` for any fields that fell back to defaults. Ask follow-up questions ONLY for the fields listed in `missing[]` (including `pregnancy` or `allergies` when present), then call `profile_skin` again with `answers` or pass the completed profile to `build_routine`.",
+      "description": "Call this first when a user describes their skin, concerns, reactions, pregnancy status, or budget in free text or structured answers. Maps text and/or answers deterministically into a validated SkinProfile and returns `missing[]` for any fields that fell back to defaults. Ask follow-up questions ONLY for the fields listed in `missing[]` (including `pregnancy` or `allergies` when present). When calling `profile_skin` again to fill `missing[]`, pass the original `text` and all previous `answers` plus the new answers so earlier details are not lost. Ask about every remaining field in `missing[]` before calling `build_routine`.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -400,7 +400,7 @@
     {
       "name": "build_routine",
       "title": "Build Routine",
-      "description": "Call this once you have a SkinProfile (with any `missing[]` fields clarified) to generate a safe AM/PM skincare routine from the catalogue. `build_routine` already runs `check_routine` (deterministic safety rules R1-R8) and automatically repairs violations, so you do not need to call `check_routine` on its output. Budget comes solely from `profile.budgetEur`. Check `status`: `ok` passes R1-R8; `over_budget` is the cheapest safe routine (only R6 budget warning — surface the warning); `unavailable` means no safe routine could be built (`routine` is null — tell the user plainly and do not present a routine).",
+      "description": "Call this once every `missing[]` field from `profile_skin` has been resolved to generate a safe AM/PM skincare routine from the catalogue. `build_routine` already runs `check_routine` (deterministic safety rules R1-R8) and automatically repairs violations, so you do not need to re-check an unchanged result. Prefer rebuilding with `build_routine` (using verified catalogue `requestedProductIds` when applicable) over editing a routine by hand; any manually changed routine, step, schedule, or product swap shown to the user must have passed `check_routine` first, with catalogue IDs only. Budget comes solely from `profile.budgetEur`. Check `status`: `ok` passes R1-R8; `over_budget` is the cheapest safe routine (only R6 budget warning — surface the warning); `unavailable` means no safe routine could be built (`routine` is null — tell the user plainly and do not present a routine).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -865,7 +865,7 @@
     {
       "name": "check_routine",
       "title": "Check Routine",
-      "description": "Call this to audit an existing or user-proposed routine against deterministic safety rules R1-R8 (retinoid/acid/BPO conflicts, AM SPF 30+, pregnancy restrictions, allergen exclusions, sensitive/new-to-actives limits, budget, catalogue ID validity, and duplicate steps). You do not need to call this after `build_routine`, which already runs `check_routine` and repairs violations.",
+      "description": "Call this to audit an existing, user-proposed, or manually edited routine against deterministic safety rules R1-R8 (retinoid/acid/BPO conflicts, AM SPF 30+, pregnancy restrictions, allergen exclusions, sensitive/new-to-actives limits, budget, catalogue ID validity, and duplicate steps). Prefer rebuilding with `build_routine` over editing by hand; you do not need to re-check an unchanged `build_routine` result, but any routine or product swap shown to the user after manual edits must have passed `check_routine` first, with catalogue IDs only.",
       "inputSchema": {
         "type": "object",
         "properties": {

@@ -76,8 +76,16 @@ describe("MCP server (in-memory transport)", () => {
     expect(profileDesc).toContain("original `text`");
     expect(profileDesc).toContain("previous `answers`");
     expect(profileDesc).toContain("every remaining field");
-    expect(byName.get("build_routine")?.description).toContain("check_routine");
-    expect(byName.get("build_routine")?.description).toContain("unavailable");
+    const buildDesc = byName.get("build_routine")?.description ?? "";
+    expect(buildDesc).toContain("check_routine");
+    expect(buildDesc).toContain("Prefer rebuilding");
+    expect(buildDesc).toContain("catalogue IDs only");
+    expect(buildDesc).toContain("unavailable");
+
+    const checkDesc = byName.get("check_routine")?.description ?? "";
+    expect(checkDesc).toContain("Prefer rebuilding");
+    expect(checkDesc).toContain("product swap");
+    expect(checkDesc).toContain("catalogue IDs only");
   });
 
   it("runs profile_skin and returns structuredContent plus missing fields summary", async () => {

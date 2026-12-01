@@ -85,8 +85,9 @@ export const TOOL_DEFINITIONS: readonly Tool[] = [
     name: "build_routine",
     title: "Build Routine",
     description:
-      "Call this once you have a SkinProfile (with any `missing[]` fields clarified) to generate a safe AM/PM skincare routine from the catalogue. " +
-      "`build_routine` already runs `check_routine` (deterministic safety rules R1-R8) and automatically repairs violations, so you do not need to call `check_routine` on its output. " +
+      "Call this once every `missing[]` field from `profile_skin` has been resolved to generate a safe AM/PM skincare routine from the catalogue. " +
+      "`build_routine` already runs `check_routine` (deterministic safety rules R1-R8) and automatically repairs violations, so you do not need to re-check an unchanged result. " +
+      "Prefer rebuilding with `build_routine` (using verified catalogue `requestedProductIds` when applicable) over editing a routine by hand; any manually changed routine, step, schedule, or product swap shown to the user must have passed `check_routine` first, with catalogue IDs only. " +
       "Budget comes solely from `profile.budgetEur`. " +
       "Check `status`: `ok` passes R1-R8; `over_budget` is the cheapest safe routine (only R6 budget warning — surface the warning); `unavailable` means no safe routine could be built (`routine` is null — tell the user plainly and do not present a routine).",
     inputSchema: toObjectJsonSchema(BuildRoutineInput, "input", true),
@@ -97,8 +98,8 @@ export const TOOL_DEFINITIONS: readonly Tool[] = [
     name: "check_routine",
     title: "Check Routine",
     description:
-      "Call this to audit an existing or user-proposed routine against deterministic safety rules R1-R8 (retinoid/acid/BPO conflicts, AM SPF 30+, pregnancy restrictions, allergen exclusions, sensitive/new-to-actives limits, budget, catalogue ID validity, and duplicate steps). " +
-      "You do not need to call this after `build_routine`, which already runs `check_routine` and repairs violations.",
+      "Call this to audit an existing, user-proposed, or manually edited routine against deterministic safety rules R1-R8 (retinoid/acid/BPO conflicts, AM SPF 30+, pregnancy restrictions, allergen exclusions, sensitive/new-to-actives limits, budget, catalogue ID validity, and duplicate steps). " +
+      "Prefer rebuilding with `build_routine` over editing by hand; you do not need to re-check an unchanged `build_routine` result, but any routine or product swap shown to the user after manual edits must have passed `check_routine` first, with catalogue IDs only.",
     inputSchema: toObjectJsonSchema(CheckRoutineInput, "input", true),
     outputSchema: toObjectJsonSchema(CheckRoutineOutput, "output", true),
     annotations: READ_ONLY_ANNOTATIONS,

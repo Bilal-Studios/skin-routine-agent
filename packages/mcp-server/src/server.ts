@@ -10,8 +10,9 @@ export const SERVER_INSTRUCTIONS =
   "Build safe, explainable skincare routines using deterministic safety rules R1-R8. " +
   "Start with profile_skin and ask follow-up questions only for fields in missing[]. " +
   "When calling profile_skin again to fill missing[], pass the original text and all previous answers plus the new ones, " +
-  "and ask about every remaining missing field before calling build_routine " +
-  "(which already runs check_routine and repairs violations). Never invent product IDs, and never present " +
+  "and ask about every remaining missing field before calling build_routine. " +
+  "Prefer rebuilding with build_routine over editing by hand; any routine or product swap shown to the user must have passed " +
+  "check_routine first, with catalogue IDs only. Never invent product IDs, and never present " +
   "a routine when build_routine returns status 'unavailable'.";
 
 export interface CreateServerOptions {
