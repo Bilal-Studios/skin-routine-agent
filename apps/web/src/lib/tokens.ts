@@ -9,8 +9,8 @@ function colorVars(mode: "light" | "dark"): string {
     .join("");
   const liveEffects =
     mode === "dark"
-      ? `--shadow-live:0 0 0 1px ${palette.live},0 0 24px -4px ${palette.live};--live-border-width:1px;--hero-glow-bg:radial-gradient(62% 58% at 50% 0%,${palette.heroGlow} 0%,rgba(0,0,0,0) 72%);`
-      : `--shadow-live:0 0 0 1px ${palette.live};--live-border-width:2px;--hero-glow-bg:none;`;
+      ? `--shadow-live:0 0 0 1px ${palette.live},0 0 24px -4px ${palette.live};--live-border-width:1px;--hero-glow-bg:radial-gradient(62% 58% at 50% 0%,${palette.heroGlow} 0%,rgba(0,0,0,0) 72%);--card-shadow:0 1px 0 0 rgba(255,255,255,0.03) inset,0 24px 48px -28px rgba(0,0,0,0.7);--glow-accent:0 0 0 1px rgba(255,209,102,0.35),0 0 18px -2px rgba(255,209,102,0.45);--card-tint:linear-gradient(180deg,rgba(255,209,102,0.035),rgba(255,209,102,0) 40%);--hero-img-opacity:1;--hero-fade-stop:45%;`
+      : `--shadow-live:0 0 0 1px ${palette.live};--live-border-width:2px;--hero-glow-bg:none;--card-shadow:0 1px 2px rgba(60,40,10,0.05),0 16px 40px -20px rgba(60,40,10,0.18);--glow-accent:0 0 0 1px rgba(255,153,51,0.55),0 6px 16px -6px rgba(255,153,51,0.5);--card-tint:linear-gradient(180deg,rgba(255,153,51,0.04),rgba(255,153,51,0) 40%);--hero-img-opacity:0.8;--hero-fade-stop:92%;`;
   return `${entries}${liveEffects}`;
 }
 
@@ -62,5 +62,5 @@ export function tokenCss(): string {
 
 export const THEME_STORAGE_KEY = "skin-routine-agent-theme";
 
-/** Runs before first paint: applies a stored explicit theme ("auto", "light", or "dark"). */
-export const themeScript = `try{var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});if(t==="light"||t==="dark"||t==="auto")document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
+/** Runs before first paint: marks JS as available and applies a stored theme ("auto", "light", "dark"). */
+export const themeScript = `document.documentElement.setAttribute("data-js","");try{var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});if(t==="light"||t==="dark"||t==="auto")document.documentElement.setAttribute("data-theme",t)}catch(e){}`;

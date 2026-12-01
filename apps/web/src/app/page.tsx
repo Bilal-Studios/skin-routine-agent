@@ -1,40 +1,26 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { AppShell } from "../components/AppShell.tsx";
 import { Architecture } from "../components/Architecture.tsx";
 import { STATUS_REGION_ID } from "../components/announce.ts";
 import { CopyButton } from "../components/CopyButton.tsx";
-import { DemoExperience } from "../components/DemoExperience.tsx";
 import { EvalResults } from "../components/EvalResults.tsx";
-import { HeroActions } from "../components/HeroActions.tsx";
-import { ThemeSelect } from "../components/ThemeSelect.tsx";
 import { loadEvals } from "../lib/evals.ts";
+import { repoRoot } from "../lib/repo.ts";
 import { loadDemoBundle } from "../lib/scenarios.ts";
 import { theme } from "../theme.ts";
 
 export const dynamic = "force-static";
 
-const { copy, identity, links } = theme;
-
-function Logo() {
-  const { logo } = identity;
-  return (
-    <svg
-      className="logo"
-      viewBox={logo.viewBox}
-      width="22"
-      height="22"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d={logo.frame} strokeWidth={logo.strokeWidth} />
-      <path d={logo.check} strokeWidth={logo.strokeWidth} />
-    </svg>
-  );
-}
+const { copy, links } = theme;
 
 function Evals() {
   const load = loadEvals();
   return (
-    <section className="ruled" aria-labelledby="evals-title">
-      <h2 id="evals-title">{copy.section.evals}</h2>
+    <section className="check-card" aria-labelledby="evals-title">
+      <h2 id="evals-title" className="card-title">
+        {copy.section.evals}
+      </h2>
       {load.status === "ok" ? (
         <EvalResults reports={load.reports} partial={load.partial} />
       ) : (
@@ -46,8 +32,10 @@ function Evals() {
 
 function Failures() {
   return (
-    <section className="ruled" aria-labelledby="failures-title">
-      <h2 id="failures-title">{copy.section.failures}</h2>
+    <section className="check-card" aria-labelledby="failures-title">
+      <h2 id="failures-title" className="card-title">
+        {copy.section.failures}
+      </h2>
       <div className="cases">
         {theme.failures.map((f) => (
           <article key={f.heading} className="case">
@@ -72,10 +60,12 @@ function Footer() {
   const c = copy.connect;
   const f = copy.footer;
   return (
-    <footer className="shell footer">
-      <div className="ruled">
+    <footer className="check-card footer">
+      <div>
         <div className="footer-head">
-          <h2 id="connect-title">{copy.section.connect}</h2>
+          <h2 id="connect-title" className="card-title">
+            {copy.section.connect}
+          </h2>
           <a href={links.github} target="_blank" rel="noreferrer">
             {c.github}
           </a>
@@ -143,46 +133,41 @@ function Footer() {
   );
 }
 
+function Checks() {
+  return (
+    <div className="checks">
+      <section className="check-card" aria-labelledby="arch-title">
+        <h2 id="arch-title" className="card-title">
+          {copy.section.architecture}
+        </h2>
+        <Architecture />
+      </section>
+      <Evals />
+      <Failures />
+      <Footer />
+    </div>
+  );
+}
+
+function heroImage(basePath: string): string | null {
+  const file = path.join(/*turbopackIgnore: true*/ repoRoot(), "apps/web/public/hero.jpg");
+  return existsSync(file) ? `${basePath}/hero.jpg` : null;
+}
+
 export default function Page() {
   const bundle = loadDemoBundle();
   return (
     <>
-      <a className="skip" href="#demo-title">
+      <a className="skip" href="#main">
         {copy.skip}
       </a>
-      <div className="hero-backdrop">
-        <header className="shell site-header">
-          <p className="brand">
-            <Logo />
-            <span>{identity.name}</span>
-          </p>
-          <div className="header-actions">
-            <ThemeSelect />
-            <a href={links.github} className="header-link" target="_blank" rel="noreferrer">
-              {copy.headerGithub}
-            </a>
-          </div>
-        </header>
-        <div className="shell hero">
-          <h1>{identity.title}</h1>
-          <p className="lead">{identity.description}</p>
-          <HeroActions />
-        </div>
-      </div>
-      <main className="shell">
-        <DemoExperience
-          scenarios={bundle.scenarios}
-          availableStepImages={bundle.availableStepImages}
-          basePath={bundle.basePath}
-        />
-        <section className="ruled" aria-labelledby="arch-title">
-          <h2 id="arch-title">{copy.section.architecture}</h2>
-          <Architecture />
-        </section>
-        <Evals />
-        <Failures />
-      </main>
-      <Footer />
+      <AppShell
+        scenarios={bundle.scenarios}
+        availableStepImages={bundle.availableStepImages}
+        basePath={bundle.basePath}
+        heroSrc={heroImage(bundle.basePath)}
+        checks={<Checks />}
+      />
       <div id={STATUS_REGION_ID} className="sr-only" role="status" aria-live="polite" />
     </>
   );

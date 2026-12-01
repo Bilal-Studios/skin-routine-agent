@@ -1,109 +1,200 @@
+"use client";
+
 import type { Category } from "@skin-routine-agent/core";
+import { useState } from "react";
 import { euro } from "../lib/format.ts";
 import type {
   ChoiceExplanationView,
   RichRoutineView,
   RichStepView,
+  ScenarioProfileView,
   WeekDayView,
 } from "../lib/scenarios-view.ts";
+import { buildRoutineSummary, profileItems } from "../lib/summary.ts";
 import { fill, theme } from "../theme.ts";
 import { StepIllustration } from "./StepIllustration.tsx";
 
 const copy = theme.copy.routine;
+const app = theme.copy.app;
+
+type CheckedRoutine = Extract<RichRoutineView, { totalEur: number }>;
+type Period = "am" | "pm";
+type Night = "night_a" | "night_b";
 
 export interface RoutineSectionProps {
   routine: RichRoutineView;
-  scenarioLabel: string;
+  profile: ScenarioProfileView | null;
   availableStepImages: Record<Category, boolean>;
   basePath: string;
-  highlighted: boolean;
+  /** False while the recorded conversation is still playing: shows the placeholder. */
+  ready: boolean;
+  /** Decorative hero image URL, or null when the file is missing. */
+  heroSrc: string | null;
 }
 
-function StepTimeline({
-  title,
-  periodTag,
-  steps,
-  empty,
+function Icon({ name }: { name: "skin" | "shield" | "wallet" | "sun" | "moon" | "receipt" }) {
+  const paths: Record<typeof name, string> = {
+    skin: "M12 3.5c3.6 0 6 2.7 6 6.4 0 4.8-2.9 9.6-6 9.6s-6-4.8-6-9.6c0-3.7 2.4-6.4 6-6.4ZM9.5 10.5h.01M14.5 10.5h.01M10 14.5c1.2.9 2.8.9 4 0",
+    shield:
+      "M12 3.5 18.5 6v5.3c0 4-2.7 7.4-6.5 8.7-3.8-1.3-6.5-4.7-6.5-8.7V6L12 3.5ZM9 12l2.2 2.2L15.2 10",
+    wallet:
+      "M4.5 7.5h13a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h11M15.5 13h.01",
+    sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4",
+    moon: "M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z",
+    receipt: "M6.5 3.5h11v17l-2.75-1.6L12 20.5l-2.75-1.6L6.5 20.5v-17ZM9.5 8h5M9.5 11.5h5M9.5 15h3",
+  };
+  return (
+    <svg
+      className="icon"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d={paths[name]} />
+    </svg>
+  );
+}
+
+export function StatusBadge({ status }: { status: CheckedRoutine["status"] }) {
+  const ok = status === "passed";
+  return (
+    <span className={ok ? "badge-status badge-ok" : "badge-status badge-warn"}>
+      {ok ? (
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+          <path
+            d="M3.5 8.5 6.5 11.5 12.5 4.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ) : null}
+      <span>
+        {ok ? app.checksPassed : status === "over_budget" ? copy.overBudget : copy.unchecked}
+      </span>
+    </span>
+  );
+}
+
+function StepRow({
+  step,
+  index,
+  badge,
+  priceNote,
   availableStepImages,
   basePath,
 }: {
-  title: string;
-  periodTag: string;
-  steps: RichStepView[];
-  empty: string;
+  step: RichStepView;
+  index: number | null;
+  badge: { label: string; tone: "a" | "b" | "daily" } | null;
+  priceNote: string | null;
   availableStepImages: Record<Category, boolean>;
   basePath: string;
 }) {
   return (
-    <div className="routine-col">
-      <div className="routine-col-head">
-        <span className="period-pill mono">{periodTag}</span>
-        <h3 className="h3">{title}</h3>
+    <li className="step">
+      <div className="step-row">
+        {index !== null ? (
+          <span className="step-num mono" aria-hidden="true">
+            {index}
+          </span>
+        ) : null}
+        <StepIllustration
+          step={step.step}
+          alt={step.categoryLabel}
+          basePath={basePath}
+          hasBuildImage={availableStepImages[step.step]}
+        />
+        <div className="step-main">
+          {badge ? (
+            <span className="night-badge" data-tone={badge.tone}>
+              {badge.label}
+            </span>
+          ) : null}
+          <p className="step-name">
+            {step.categoryLabel}
+            {step.activeBadges.map((b) => (
+              <span key={b} className="active-tag">
+                {b}
+              </span>
+            ))}
+          </p>
+          <p className="step-product">
+            <a href={step.href} target="_blank" rel="noreferrer">
+              {step.productName}
+            </a>
+          </p>
+        </div>
+        <span className="step-price">
+          {priceNote ? <span className="step-price-note">{priceNote}</span> : euro(step.priceEur)}
+        </span>
       </div>
-      {steps.length === 0 ? (
-        <p className="muted">{empty}</p>
-      ) : (
-        <ol className="timeline">
-          {steps.map((s, i) => (
-            <li key={`${s.step}-${s.productId}-${s.schedule}`} className="timeline-item">
-              <div className="timeline-rail" aria-hidden="true">
-                <span className="timeline-num mono">{i + 1}</span>
-                {i < steps.length - 1 ? <span className="timeline-line" /> : null}
-              </div>
-              <article className="step-card">
-                <StepIllustration
-                  step={s.step}
-                  alt={s.categoryLabel}
-                  basePath={basePath}
-                  hasBuildImage={availableStepImages[s.step]}
-                />
-                <div className="step-card-body">
-                  <div className="step-card-top">
-                    <span className="step-category">{s.categoryLabel}</span>
-                    <span className="step-price mono">{euro(s.priceEur)}</span>
-                  </div>
-                  <p className="step-product">
-                    <a href={s.href} target="_blank" rel="noreferrer">
-                      {s.productName}
-                    </a>
-                  </p>
-                  {s.brand ? <p className="caption muted step-brand">{s.brand}</p> : null}
+      <details className="howto">
+        <summary>
+          <span>{app.howToUse}</span>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+            <path
+              d="m4 6 4 4 4-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </summary>
+        <div className="howto-body">
+          <p>{step.howToUse}</p>
+          {step.activeTips.length > 0 ? (
+            <ul>
+              {step.activeTips.map((tip) => (
+                <li key={tip}>{tip}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </details>
+    </li>
+  );
+}
 
-                  <div className="step-badges">
-                    <span
-                      className={
-                        s.schedule === "daily"
-                          ? "badge badge-schedule"
-                          : "badge badge-schedule badge-night"
-                      }
-                    >
-                      {s.scheduleLabel}
-                    </span>
-                    {s.activeBadges.map((badge) => (
-                      <span key={badge} className="badge badge-active">
-                        {badge}
-                      </span>
-                    ))}
-                  </div>
-
-                  <p className="step-howto caption">{s.howToUse}</p>
-
-                  {s.activeTips.length > 0 ? (
-                    <ul className="step-tips">
-                      {s.activeTips.map((tip) => (
-                        <li key={tip} className="step-tip caption">
-                          {tip}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </div>
-              </article>
-            </li>
-          ))}
-        </ol>
-      )}
-    </div>
+function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  className,
+}: {
+  label: string;
+  value: T;
+  options: { value: T; label: string; icon?: "sun" | "moon" }[];
+  onChange: (v: T) => void;
+  className?: string;
+}) {
+  return (
+    <fieldset className={className ? `segmented ${className}` : "segmented"}>
+      <legend className="sr-only">{label}</legend>
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          aria-pressed={value === o.value}
+          onClick={() => onChange(o.value)}
+        >
+          {o.icon ? <Icon name={o.icon} /> : null}
+          <span>{o.label}</span>
+        </button>
+      ))}
+    </fieldset>
   );
 }
 
@@ -207,100 +298,101 @@ function ChoicesGrid({ choices }: { choices: ChoiceExplanationView[] }) {
   );
 }
 
-export function RoutineSection({
+function Placeholder() {
+  return (
+    <div className="routine-placeholder" aria-busy="true">
+      <div className="skeleton-head">
+        <span className="sk sk-title" />
+        <span className="sk sk-line" />
+        <span className="sk sk-line sk-short" />
+      </div>
+      <div className="skeleton-grid">
+        <span className="sk sk-card" />
+        <span className="sk sk-card" />
+      </div>
+      <div className="placeholder-copy">
+        <p className="placeholder-title">{app.placeholderTitle}</p>
+        <p className="caption muted">{app.placeholderBody}</p>
+      </div>
+    </div>
+  );
+}
+
+function nightSteps(pm: RichStepView[], night: Night): RichStepView[] {
+  return pm.filter((s) => s.schedule === "daily" || s.schedule === night);
+}
+
+function CheckedRoutineCard({
   routine,
-  scenarioLabel,
+  profile,
   availableStepImages,
   basePath,
-  highlighted,
-}: RoutineSectionProps) {
-  if (routine.status === "empty" || routine.status === "invalid") {
-    return (
-      <section className="section routine-section" aria-labelledby="routine-title">
-        <h2 id="routine-title">{theme.copy.section.routine}</h2>
-        <p className="muted">{routine.status === "empty" ? copy.empty : copy.invalid}</p>
-      </section>
-    );
-  }
-
-  if (routine.status === "failed") {
-    return (
-      <section className="section routine-section" aria-labelledby="routine-title">
-        <h2 id="routine-title">{theme.copy.section.routine}</h2>
-        <div className="routine-card">
-          <p className="label">{copy.noChecked}</p>
-          <ul className="notes">
-            {routine.reasons.map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    );
-  }
-
-  const statusText =
-    routine.status === "passed"
-      ? copy.passed
-      : routine.status === "over_budget"
-        ? copy.overBudget
-        : copy.unchecked;
-
-  const statusClass =
-    routine.status === "passed" ? "status-badge status-badge-ok" : "status-badge status-badge-warn";
+  heroSrc,
+}: Omit<RoutineSectionProps, "routine" | "ready"> & { routine: CheckedRoutine }) {
+  const [period, setPeriod] = useState<Period>("am");
+  const [night, setNight] = useState<Night>("night_a");
+  const items = profileItems(profile, routine.budgetEur);
+  const summary = buildRoutineSummary(profile, routine);
+  const amIds = new Set(routine.am.map((s) => s.productId));
+  const pmShown = routine.hasAlternatingNights ? nightSteps(routine.pm, night) : routine.pm;
+  const nightActive = (n: Night) =>
+    routine.pm
+      .filter((s) => s.schedule === n)
+      .flatMap((s) => s.activeBadges)
+      .join(", ");
+  const nightLabel = (n: Night) => {
+    const base = n === "night_a" ? copy.nightA : copy.nightB;
+    const active = nightActive(n);
+    return active ? `${base} · ${active}` : base;
+  };
+  const budget = routine.budgetEur;
+  const pct = budget ? Math.min(100, Math.round((routine.totalEur / budget) * 100)) : 100;
 
   return (
-    <section
-      id="routine"
-      className={
-        highlighted ? "section routine-section routine-highlighted" : "section routine-section"
-      }
-      aria-labelledby="routine-title"
-    >
-      <div className="routine-card">
-        <div className="routine-header">
-          <div className="routine-header-left">
-            <div className="routine-title-row">
-              <h2 id="routine-title">{theme.copy.section.routine}</h2>
-              <span className="scenario-pill caption">{scenarioLabel}</span>
+    <div className="routine-ready">
+      <article className="hero-card" aria-labelledby="routine-title">
+        {heroSrc ? (
+          <div className="hero-media" aria-hidden="true">
+            {/* biome-ignore lint/performance/noImgElement: static decorative image in a static export */}
+            <img
+              className="hero-img"
+              src={heroSrc}
+              alt=""
+              width={1200}
+              height={800}
+              decoding="async"
+            />
+          </div>
+        ) : null}
+        <header className="hero-head">
+          <div className="title-row">
+            <h2 id="routine-title" className="card-title">
+              {app.checkedRoutine}
+            </h2>
+            <StatusBadge status={routine.status} />
+          </div>
+          <p className="summary">{summary}</p>
+          <dl className="profile-row" aria-label={app.profileLabel}>
+            <div>
+              <Icon name="skin" />
+              <dt>{app.skinType}</dt>
+              <dd>{items.skinType}</dd>
             </div>
-            <p className={statusClass}>
-              {routine.status === "passed" ? (
-                <svg
-                  viewBox="0 0 16 16"
-                  width="14"
-                  height="14"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <path
-                    d="M3.5 8.5 6.5 11.5 12.5 4.5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.1"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              ) : null}
-              <span>{statusText}</span>
-            </p>
-          </div>
-          <div className="routine-budget">
-            <p className="routine-total">
-              <span className="number">{euro(routine.totalEur)}</span>{" "}
-              <span className="caption muted">
-                {routine.budgetEur !== null
-                  ? fill(copy.ofBudget, { budget: euro(routine.budgetEur) })
-                  : copy.noBudget}
-              </span>
-            </p>
-            <p className="caption muted">{copy.synthetic}</p>
-          </div>
-        </div>
+            <div>
+              <Icon name="shield" />
+              <dt>{app.exclusions}</dt>
+              <dd>{items.exclusions}</dd>
+            </div>
+            <div>
+              <Icon name="wallet" />
+              <dt>{app.budget}</dt>
+              <dd>{items.budget}</dd>
+            </div>
+          </dl>
+        </header>
 
         {routine.warnings.length > 0 ? (
-          <div className="routine-warnings">
+          <div className="warnings">
             {routine.warnings.map((w) => (
               <p key={w} className="caption">
                 {w}
@@ -309,31 +401,159 @@ export function RoutineSection({
           </div>
         ) : null}
 
-        <div className="routine-columns">
-          <StepTimeline
-            title={copy.am}
-            periodTag={copy.weekAmLabel}
-            steps={routine.am}
-            empty={copy.noAm}
-            availableStepImages={availableStepImages}
-            basePath={basePath}
-          />
-          <StepTimeline
-            title={copy.pm}
-            periodTag={copy.weekPmLabel}
-            steps={routine.pm}
-            empty={copy.noPm}
-            availableStepImages={availableStepImages}
-            basePath={basePath}
-          />
+        <Segmented<Period>
+          className="period-switch"
+          label={app.periodLabel}
+          value={period}
+          onChange={setPeriod}
+          options={[
+            { value: "am", label: app.am, icon: "sun" },
+            { value: "pm", label: app.pm, icon: "moon" },
+          ]}
+        />
+
+        <div className="routine-grid">
+          <section className="period-card" data-active={period === "am"} aria-labelledby="am-title">
+            <div className="period-head">
+              <Icon name="sun" />
+              <h3 id="am-title">
+                {app.morningTitle} <span className="period-tag">({app.morningTag})</span>
+              </h3>
+            </div>
+            <p className="period-sub caption">{app.morningSub}</p>
+            {routine.am.length === 0 ? (
+              <p className="muted">{copy.noAm}</p>
+            ) : (
+              <ol className="steps">
+                {routine.am.map((s, i) => (
+                  <StepRow
+                    key={`am-${s.step}-${s.productId}`}
+                    step={s}
+                    index={i + 1}
+                    badge={null}
+                    priceNote={null}
+                    availableStepImages={availableStepImages}
+                    basePath={basePath}
+                  />
+                ))}
+              </ol>
+            )}
+          </section>
+
+          <section className="period-card" data-active={period === "pm"} aria-labelledby="pm-title">
+            <div className="period-head">
+              <Icon name="moon" />
+              <h3 id="pm-title">
+                {app.eveningTitle}{" "}
+                <span className="period-tag">
+                  ({routine.hasAlternatingNights ? app.eveningTagAlternating : app.eveningTagDaily})
+                </span>
+              </h3>
+            </div>
+            {routine.hasAlternatingNights ? (
+              <Segmented<Night>
+                className="night-switch"
+                label={app.nightsLabel}
+                value={night}
+                onChange={setNight}
+                options={[
+                  { value: "night_a", label: nightLabel("night_a") },
+                  { value: "night_b", label: nightLabel("night_b") },
+                ]}
+              />
+            ) : null}
+            <p className="period-sub caption">
+              {routine.hasAlternatingNights ? app.nightAlternating : app.nightSame}
+            </p>
+            {pmShown.length === 0 ? (
+              <p className="muted">{copy.noPm}</p>
+            ) : (
+              <ol className="steps">
+                {pmShown.map((s) => (
+                  <StepRow
+                    key={`pm-${s.step}-${s.productId}-${s.schedule}`}
+                    step={s}
+                    index={null}
+                    badge={
+                      routine.hasAlternatingNights
+                        ? s.schedule === "night_a"
+                          ? { label: copy.nightA, tone: "a" }
+                          : s.schedule === "night_b"
+                            ? { label: copy.nightB, tone: "b" }
+                            : null
+                        : null
+                    }
+                    priceNote={amIds.has(s.productId) ? app.sameAsAm : null}
+                    availableStepImages={availableStepImages}
+                    basePath={basePath}
+                  />
+                ))}
+              </ol>
+            )}
+          </section>
         </div>
 
+        <div className="total-card">
+          <Icon name="receipt" />
+          <div className="total-label">
+            <p className="total-title">{app.totalCost}</p>
+            <p className="caption mono muted">{copy.synthetic}</p>
+          </div>
+          <div className="total-value">
+            <p>
+              <span className="total-amount">{euro(routine.totalEur)}</span>{" "}
+              <span className="total-of">
+                {budget !== null ? fill(app.ofBudget, { budget: euro(budget) }) : copy.noBudget}
+              </span>
+            </p>
+            {budget !== null ? (
+              <div
+                className="budget-bar"
+                aria-hidden="true"
+                data-over={routine.totalEur > budget ? "true" : undefined}
+              >
+                <span style={{ width: `${pct}%` }} />
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </article>
+
+      <div className="extras">
         <WeekGrid week={routine.week} hasAlternatingNights={routine.hasAlternatingNights} />
-
         <ChoicesGrid choices={routine.choices} />
-
-        <p className="routine-footer caption muted">{copy.footerNote}</p>
       </div>
-    </section>
+      <p className="routine-footer caption muted">{copy.footerNote}</p>
+    </div>
   );
+}
+
+export function RoutineSection(props: RoutineSectionProps) {
+  const { routine, ready } = props;
+  if (routine.status === "empty" || routine.status === "invalid") {
+    return (
+      <div className="hero-card">
+        <h2 id="routine-title" className="card-title">
+          {app.checkedRoutine}
+        </h2>
+        <p className="muted">{routine.status === "empty" ? copy.empty : copy.invalid}</p>
+      </div>
+    );
+  }
+  if (!ready) return <Placeholder />;
+  if (routine.status === "failed") {
+    return (
+      <div className="hero-card">
+        <h2 id="routine-title" className="card-title">
+          {copy.noChecked}
+        </h2>
+        <ul className="notes">
+          {routine.reasons.map((r) => (
+            <li key={r}>{r}</li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+  return <CheckedRoutineCard {...props} routine={routine} />;
 }

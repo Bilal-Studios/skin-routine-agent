@@ -1,34 +1,52 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { euro } from "../lib/format.ts";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { buildChatFeed } from "../lib/app-state.ts";
 import { Markdown } from "../lib/markdown.tsx";
 import { buildPlaybackTimeline, evaluatePlayback, nextStepMs } from "../lib/playback.ts";
 import type { ScenarioView } from "../lib/scenarios-view.ts";
-import { fill, theme } from "../theme.ts";
+import { theme } from "../theme.ts";
 import { announce } from "./announce.ts";
-import { ToolPanel } from "./ToolPanel.tsx";
+import { ToolChipRow } from "./ToolChips.tsx";
 
 const copy = theme.copy.demo;
+const app = theme.copy.app;
 
+/** Dispatched by the top-bar Restart button to replay the selected conversation. */
 export const WATCH_DEMO_EVENT = "sra:watch-demo";
 
 export interface LiveDemoProps {
-  scenarios: ScenarioView[];
-  selectedIndex: number;
-  onSelectScenario: (index: number) => void;
-  onPlaybackComplete: () => void;
-  onPlaybackActiveChange?: (active: boolean) => void;
+  scenario: ScenarioView | undefined;
+  /** Called with true once the recorded conversation has finished (the routine exists). */
+  onReadyChange: (ready: boolean) => void;
 }
 
-export function LiveDemo({
-  scenarios,
-  selectedIndex,
-  onSelectScenario,
-  onPlaybackComplete,
-  onPlaybackActiveChange,
-}: LiveDemoProps) {
-  const scenario = scenarios[selectedIndex] ?? scenarios[0];
+function UserAvatar() {
+  return (
+    <span className="avatar avatar-user" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+        <circle cx="10" cy="7" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <path
+          d="M4 16.5c.9-3 3.2-4.5 6-4.5s5.1 1.5 6 4.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+      </svg>
+    </span>
+  );
+}
+
+function AssistantAvatar() {
+  return (
+    <span className="avatar avatar-assistant" aria-hidden="true">
+      {copy.avatarLabel}
+    </span>
+  );
+}
+
+export function LiveDemo({ scenario, onReadyChange }: LiveDemoProps) {
   const timeline = useMemo(() => (scenario ? buildPlaybackTimeline(scenario) : null), [scenario]);
 
   // Default to the final state so SSR, no-JS, and reduced-motion visitors see the full conversation.
@@ -42,7 +60,6 @@ export function LiveDemo({
   const timerRef = useRef<number | null>(null);
   const lastFrameRef = useRef<number | null>(null);
 
-  // Sync reduced-motion media query.
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mq.matches);
@@ -63,66 +80,66 @@ export function LiveDemo({
     lastFrameRef.current = null;
   }, []);
 
-  // Reset cleanly whenever the selected scenario changes.
+  const scrollToEnd = useCallback(() => {
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, []);
+
+  // Reset to the final state whenever the selected scenario changes.
   useEffect(() => {
     stopLoops();
     setPlaying(false);
     setCurrentMs(timeline?.totalMs ?? 0);
-    onPlaybackActiveChange?.(false);
-  }, [timeline, stopLoops, onPlaybackActiveChange]);
+    window.requestAnimationFrame(scrollToEnd);
+  }, [timeline, stopLoops, scrollToEnd]);
 
   const startFromBeginning = useCallback(() => {
     if (!timeline) return;
     stopLoops();
     setCurrentMs(0);
     setPlaying(true);
-    onPlaybackActiveChange?.(true);
     announce(copy.started);
-  }, [timeline, stopLoops, onPlaybackActiveChange]);
+  }, [timeline, stopLoops]);
 
-  // Hero "Watch a conversation" button triggers playback via custom event.
   useEffect(() => {
-    const onWatch = () => {
-      startFromBeginning();
-    };
+    const onWatch = () => startFromBeginning();
     window.addEventListener(WATCH_DEMO_EVENT, onWatch);
     return () => window.removeEventListener(WATCH_DEMO_EVENT, onWatch);
   }, [startFromBeginning]);
 
-  // Playback loop (rAF for normal motion, clean discrete jumps for reduced motion).
+  const finish = useCallback(() => {
+    setPlaying(false);
+    announce(copy.complete);
+  }, []);
+
+  // Under reduced motion each step re-arms the timer from the current position.
+  const stepFromMs = reducedMotion ? currentMs : 0;
+
+  // Playback loop: rAF for normal motion, discrete jumps for reduced motion.
   useEffect(() => {
     if (!playing || !timeline) {
       stopLoops();
       return;
     }
-
     if (reducedMotion) {
       timerRef.current = window.setTimeout(
         () => {
-          setCurrentMs((prev) => {
-            const next = nextStepMs(timeline, prev);
-            if (next >= timeline.totalMs) {
-              setPlaying(false);
-              onPlaybackActiveChange?.(false);
-              onPlaybackComplete();
-              announce(copy.complete);
-              return timeline.totalMs;
-            }
-            return next;
-          });
+          const next = nextStepMs(timeline, stepFromMs);
+          if (next >= timeline.totalMs) {
+            setCurrentMs(timeline.totalMs);
+            finish();
+          } else {
+            setCurrentMs(next);
+          }
         },
         Math.round(450 / speed),
       );
       return () => stopLoops();
     }
-
     const tick = (now: number) => {
-      if (lastFrameRef.current === null) {
-        lastFrameRef.current = now;
-      }
+      if (lastFrameRef.current === null) lastFrameRef.current = now;
       const delta = Math.min(100, Math.max(0, now - lastFrameRef.current));
       lastFrameRef.current = now;
-
       let finished = false;
       setCurrentMs((prev) => {
         const next = prev + delta * speed;
@@ -132,55 +149,49 @@ export function LiveDemo({
         }
         return next;
       });
-
       if (finished) {
         stopLoops();
-        setPlaying(false);
-        onPlaybackActiveChange?.(false);
-        onPlaybackComplete();
-        announce(copy.complete);
+        finish();
         return;
       }
       rafRef.current = window.requestAnimationFrame(tick);
     };
-
     rafRef.current = window.requestAnimationFrame(tick);
     return () => stopLoops();
-  }, [
-    playing,
-    speed,
-    reducedMotion,
-    timeline,
-    stopLoops,
-    onPlaybackComplete,
-    onPlaybackActiveChange,
-  ]);
+  }, [playing, speed, reducedMotion, timeline, stopLoops, finish, stepFromMs]);
 
-  const snapshot = useMemo(() => {
-    if (!timeline) return null;
-    return evaluatePlayback(timeline, currentMs, { reducedMotion });
-  }, [timeline, currentMs, reducedMotion]);
+  const snapshot = useMemo(
+    () => (timeline ? evaluatePlayback(timeline, currentMs, { reducedMotion }) : null),
+    [timeline, currentMs, reducedMotion],
+  );
+  const feed = useMemo(
+    () => (timeline && snapshot ? buildChatFeed(timeline, snapshot) : []),
+    [timeline, snapshot],
+  );
 
-  // Auto-scroll the chat list container (without scrolling the page) during playback.
+  const completed = snapshot?.completed ?? true;
+  useEffect(() => {
+    onReadyChange(completed);
+  }, [completed, onReadyChange]);
+
+  // Keep the newest message in view during playback, scrolling only the chat list.
   const scrollSignal =
-    (snapshot?.messages.length ?? 0) * 10000 +
+    feed.length * 10000 +
     (snapshot?.messages.at(-1)?.text.length ?? 0) +
     (snapshot?.showTypingDots ? 1 : 0);
   useEffect(() => {
     if (!playing || scrollSignal < 0) return;
-    const el = listRef.current;
-    if (!el) return;
-    el.scrollTop = el.scrollHeight;
-  }, [playing, scrollSignal]);
+    scrollToEnd();
+  }, [playing, scrollSignal, scrollToEnd]);
 
   if (!scenario || !timeline || !snapshot) {
     return (
-      <section className="demo-section" aria-labelledby="demo-title">
-        <h2 id="demo-title" tabIndex={-1}>
-          {theme.copy.section.demo}
+      <aside className="convo" aria-labelledby="convo-title">
+        <h2 id="convo-title" className="panel-title">
+          {app.conversation}
         </h2>
         <p className="muted">{copy.empty}</p>
-      </section>
+      </aside>
     );
   }
 
@@ -197,231 +208,137 @@ export function LiveDemo({
       return;
     }
     setPlaying(true);
-    onPlaybackActiveChange?.(true);
     announce(copy.started);
-  }
-
-  function handleRestart() {
-    startFromBeginning();
   }
 
   function handleSkip() {
     if (!timeline) return;
     stopLoops();
-    setPlaying(false);
     setCurrentMs(timeline.totalMs);
-    onPlaybackActiveChange?.(false);
-    onPlaybackComplete();
-    announce(copy.complete);
-    if (listRef.current) {
-      listRef.current.scrollTop = listRef.current.scrollHeight;
-    }
+    finish();
+    window.requestAnimationFrame(scrollToEnd);
   }
-
-  function handleScenarioPick(index: number) {
-    if (index === selectedIndex) return;
-    stopLoops();
-    setPlaying(false);
-    onSelectScenario(index);
-    if (listRef.current) {
-      listRef.current.scrollTop = 0;
-    }
-  }
-
-  const caption =
-    scenario.budgetEur !== null
-      ? fill(copy.scenarioCaption, {
-          description: scenario.description,
-          budget: euro(scenario.budgetEur),
-        })
-      : fill(copy.scenarioCaptionNoBudget, { description: scenario.description });
-
-  const progressPct =
-    timeline.totalMs > 0 ? Math.min(100, Math.round((currentMs / timeline.totalMs) * 100)) : 100;
 
   return (
-    <section id="demo" className="demo-section" aria-labelledby="demo-title">
-      <div className="demo-top">
-        <h2 id="demo-title" tabIndex={-1}>
-          {theme.copy.section.demo}
+    <aside className="convo" aria-labelledby="convo-title" data-playing={playing}>
+      <div className="convo-head">
+        <h2 id="convo-title" className="panel-title">
+          {app.conversation}
         </h2>
-        {scenarios.length > 1 ? (
-          <fieldset className="scenario-picker">
-            <legend className="sr-only">{copy.scenarioLabel}</legend>
-            {scenarios.map((item, i) => (
-              <button
-                key={item.id}
-                type="button"
-                className="scenario-tab"
-                aria-pressed={i === selectedIndex}
-                onClick={() => handleScenarioPick(i)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </fieldset>
-        ) : null}
-        <p className="caption muted scenario-caption">{caption}</p>
+        <p className="convo-sub caption">{scenario.description}</p>
       </div>
 
-      <div className="app-window" data-playing={playing ? "true" : "false"}>
-        <div className="window-bar">
-          <span className="window-dots" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </span>
-          <p className="window-title mono">{copy.windowTitle}</p>
-          <span className="window-progress mono" aria-hidden="true">
-            {`${progressPct}%`}
-          </span>
-        </div>
-
-        <div className="window-body">
-          <div className="chat-pane">
-            <div
-              ref={listRef}
-              className="chat-messages"
-              role="log"
-              aria-live="off"
-              aria-label={copy.windowTitle}
-            >
-              {snapshot.messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={
-                    msg.role === "user" ? "chat-row chat-row-user" : "chat-row chat-row-assistant"
-                  }
-                >
-                  {msg.role === "assistant" ? (
-                    <span className="chat-avatar mono" aria-hidden="true">
-                      {copy.avatarLabel}
-                    </span>
-                  ) : null}
-                  <div
-                    className={
-                      msg.role === "user"
-                        ? "chat-bubble chat-bubble-user"
-                        : "chat-bubble chat-bubble-assistant"
-                    }
-                  >
-                    <span className="sr-only">
-                      {msg.role === "user" ? `${copy.roleUser}: ` : `${copy.roleClaude}: `}
-                    </span>
-                    {msg.role === "user" ? (
-                      <p>{msg.text}</p>
-                    ) : (
-                      <div className="chat-md">
-                        <Markdown source={msg.text} tableClass="chat-table" />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-
-              {snapshot.showTypingDots ? (
-                <div className="chat-row chat-row-assistant" data-typing="true">
-                  <span className="chat-avatar mono" aria-hidden="true">
-                    {copy.avatarLabel}
-                  </span>
-                  <div
-                    className="chat-bubble chat-bubble-assistant chat-bubble-typing"
-                    role="status"
-                    aria-label={copy.typingLabel}
-                  >
-                    <span className="typing-dots" aria-hidden="true">
-                      <span />
-                      <span />
-                      <span />
-                    </span>
-                  </div>
-                </div>
-              ) : null}
-            </div>
-
-            <div className="chat-composer" aria-hidden="true">
-              <div className="composer-input">
-                {snapshot.composerText ? (
-                  <span className="composer-typed">
-                    {snapshot.composerText}
-                    <span className="composer-caret" />
-                  </span>
+      <div ref={listRef} className="chat" role="log" aria-live="off" aria-label={app.conversation}>
+        {feed.map((item) => {
+          if (item.kind === "tools") {
+            return (
+              <ToolChipRow
+                key={`${scenario.id}-${item.id}`}
+                calls={item.calls}
+                toolCalls={scenario.toolCalls}
+                scenarioId={scenario.id}
+              />
+            );
+          }
+          const msg = item.message;
+          const user = msg.role === "user";
+          return (
+            <div key={msg.id} className={user ? "msg msg-user" : "msg msg-assistant"}>
+              {user ? <UserAvatar /> : <AssistantAvatar />}
+              <div className="bubble">
+                <span className="sr-only">{`${user ? copy.roleUser : copy.roleClaude}: `}</span>
+                {user ? (
+                  <p>{msg.text}</p>
                 ) : (
-                  <span className="composer-placeholder">{copy.composerPlaceholder}</span>
+                  <div className="md">
+                    <Markdown source={msg.text} tableClass="md-table" />
+                  </div>
                 )}
               </div>
-              <span
-                className={
-                  snapshot.composerText ? "composer-send composer-send-active" : "composer-send"
-                }
-              >
-                <svg
-                  viewBox="0 0 16 16"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <path d="M8 12.5V3.5M4 7.5 8 3.5l4 4" />
-                </svg>
+            </div>
+          );
+        })}
+        {snapshot.showTypingDots ? (
+          <div className="msg msg-assistant" data-typing="true">
+            <AssistantAvatar />
+            <div className="bubble bubble-typing" role="status" aria-label={copy.typingLabel}>
+              <span className="typing-dots" aria-hidden="true">
+                <span />
+                <span />
+                <span />
               </span>
             </div>
           </div>
-
-          <ToolPanel
-            toolCalls={scenario.toolCalls}
-            toolStates={snapshot.toolStates}
-            totalToolMs={scenario.totalToolMs}
-            fullAnswerMs={scenario.fullAnswerMs}
-            scenarioId={scenario.id}
-          />
-        </div>
+        ) : null}
       </div>
 
-      <div className="demo-controls">
-        <div className="demo-controls-group">
-          <button type="button" className="button button-primary" onClick={handlePlayPause}>
-            {playing ? copy.pause : copy.play}
-          </button>
-          <button type="button" className="button" onClick={handleRestart}>
-            {copy.restart}
-          </button>
+      <div className="composer" aria-hidden="true">
+        <div className="composer-field">
+          {snapshot.composerText ? (
+            <span className="composer-typed">
+              {snapshot.composerText}
+              <span className="composer-caret" />
+            </span>
+          ) : (
+            <span className="composer-placeholder">{copy.composerPlaceholder}</span>
+          )}
         </div>
-        <div className="demo-controls-group">
-          <fieldset className="speed-toggle">
-            <legend className="sr-only">{copy.speedLabel}</legend>
-            <button
-              type="button"
-              className="speed-btn mono"
-              aria-pressed={speed === 1}
-              onClick={() => setSpeed(1)}
-            >
-              1×
-            </button>
-            <button
-              type="button"
-              className="speed-btn mono"
-              aria-pressed={speed === 2}
-              onClick={() => setSpeed(2)}
-            >
-              2×
-            </button>
-          </fieldset>
-          <button
-            type="button"
-            className="button"
-            disabled={snapshot.completed && !playing}
-            onClick={handleSkip}
+        <span className="composer-send" data-active={snapshot.composerText ? "true" : undefined}>
+          <svg
+            viewBox="0 0 20 20"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            focusable="false"
           >
-            {copy.skipToResult}
-          </button>
-        </div>
+            <path d="M17 3 8.5 11.5M17 3l-5.5 14-3-5.5L3 8.5 17 3Z" />
+          </svg>
+        </span>
       </div>
-    </section>
+
+      <fieldset className="playback">
+        <legend className="sr-only">{app.playbackControls}</legend>
+        <button type="button" className="ctl" onClick={handlePlayPause}>
+          {playing ? (
+            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false">
+              <path d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z" fill="currentColor" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false">
+              <path d="M4.5 2.8v10.4L13 8 4.5 2.8Z" fill="currentColor" />
+            </svg>
+          )}
+          <span>{playing ? copy.pause : copy.play}</span>
+        </button>
+        <span className="ctl-sep" aria-hidden="true" />
+        {([1, 2] as const).map((s) => (
+          <Fragment key={s}>
+            <button
+              type="button"
+              className="ctl ctl-speed mono"
+              aria-pressed={speed === s}
+              aria-label={`${copy.speedLabel} ${s}×`}
+              onClick={() => setSpeed(s)}
+            >
+              {`${s}×`}
+            </button>
+          </Fragment>
+        ))}
+        <span className="ctl-sep" aria-hidden="true" />
+        <button
+          type="button"
+          className="ctl"
+          disabled={snapshot.completed && !playing}
+          onClick={handleSkip}
+        >
+          {copy.skipToResult}
+        </button>
+      </fieldset>
+    </aside>
   );
 }
