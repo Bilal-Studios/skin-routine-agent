@@ -38,5 +38,5 @@ README. One page, no navigation.
    was used, with a written spec covering tokens, copy, states, replay timing and a 390 px
    checklist.
 2. Claude built it in `apps/web`. Every brandable value lives in `apps/web/src/theme.ts`.
-3. Screenshots at 1280 px and 390 px, light and dark, are in `docs/screenshots/m4/` and the
-   M4 PR.
+3. Screenshots at 1280 px and 390 px, light and dark, are in `docs/screenshots/m6/` (the
+   redesign: intro overlay, chat sidebar with inline tool chips, routine hero, Checks tab).

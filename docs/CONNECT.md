@@ -60,6 +60,11 @@ Add the hosted server to Claude Code over Streamable HTTP:
 claude mcp add --transport http skin-routine https://demo.bilalstudio.com/skin-routine-agent/mcp
 ```
 
+In Claude on the web or in Claude Desktop, open **Settings → Connectors → Add custom connector**,
+name it `skin-routine`, paste the endpoint URL above, and leave authentication off. Then enable it
+in a chat from the tools menu and ask for a routine, for example: "Oily skin, breakouts, not
+pregnant, €40 budget. Build me a routine."
+
 In ChatGPT on the web, open **Settings → Plugins → Add custom MCP server** (or **Settings → Apps →
 create a custom app** on older accounts), paste the endpoint above, and choose **No
 authentication**.
