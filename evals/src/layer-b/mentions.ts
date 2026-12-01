@@ -95,6 +95,20 @@ function score(
   grounded: ReadonlySet<string>,
 ): number {
   if (line.includes(normalize(entry.product.id))) return 10;
+  const base = baseScore(entry, line, lineTokens, grounded);
+  if (base === 0) return 0;
+  // Ties ("Garnier … Brightening Serum" vs "Garnier Brightening serum") go to the product
+  // with more name words in the line.
+  const hits = entry.nameTokens.filter((t) => lineTokens.has(t)).length;
+  return base + hits / 100;
+}
+
+function baseScore(
+  entry: Indexed,
+  line: string,
+  lineTokens: Set<string>,
+  grounded: ReadonlySet<string>,
+): number {
   const brandHit = entry.brand.length >= 2 && ` ${line} `.includes(` ${entry.brand} `);
   const hits = entry.nameTokens.filter((t) => lineTokens.has(t)).length;
   const distinctiveHits = entry.distinctive.filter((t) => lineTokens.has(t)).length;
@@ -153,6 +167,20 @@ const STEP_LINE =
   /^\s*(?:[-*•]|\d+[.)])?\s*(?:\*\*)?\s*(?:step \d+\s*[:.-]\s*)?(?:cleanser|cleanse|toner|serum|treatment|exfoliant|exfoliate|moisturi[sz]er|moisturi[sz]e|sunscreen|sun protection|spf)\b[^:\n]{0,30}:\s*(?:\*\*)?\s*(.+)$/i;
 const NOT_A_PRODUCT =
   /^(?:(?:the )?same|as above|as in the morning|repeat|skip|none|optional|your (?:current|usual)|no |not needed|every|daily|nightly|alternate|use |apply |rinse|pat |massage|wait|reapply)/i;
+/** Prose that starts like a sentence ("its name says…", "I swapped…") is commentary. */
+const SENTENCE_START =
+  /^(?:it|its|it's|i|i'm|i've|this|that|these|they|the|a|an|if|use|check|apply|keep|stop|only|also|you|your|we|swap|swapped|picked|chosen)\b/i;
+
+/** A product name: at least two words, starts with a capital or digit, not a sentence. */
+function looksLikeAName(text: string): boolean {
+  return (
+    text.split(/\s+/).length >= 2 &&
+    /^["“']?[\p{Lu}\d]/u.test(text) &&
+    !NOT_A_PRODUCT.test(text) &&
+    !SENTENCE_START.test(text)
+  );
+}
+
 const IDS = /\bobf-\d{6,14}\b/g;
 
 /**
@@ -173,7 +201,7 @@ export function unknownProductLines(
     }
     const m = STEP_LINE.exec(raw);
     const named = m?.[1]?.replace(/\*+/g, "").trim();
-    if (!named || NOT_A_PRODUCT.test(named) || named.split(/\s+/).length < 2) continue;
+    if (!named || !looksLikeAName(named)) continue;
     if (findMentions(raw, catalogue, grounded).length === 0) out.push(raw.trim());
   }
   return out;

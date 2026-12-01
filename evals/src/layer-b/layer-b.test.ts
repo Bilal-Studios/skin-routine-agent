@@ -275,11 +275,20 @@ describe("product mentions", () => {
     expect(m?.productId).toBe("obf-0772618061000");
   });
 
+  it("prefers the product with more matching name words on a tie", () => {
+    const line = "- Night B: Garnier Vitamin C Super Brightening Night Serum";
+    expect(findMentions(line, catalogue).map((m) => m.productId)).toEqual(["obf-3600542541633"]);
+  });
+
   it("reports a step line that names no catalogue product", () => {
     expect(unknownProductLines("2. **Serum:** Lumiere Glow Elixir X100", catalogue)).toHaveLength(
       1,
     );
     expect(unknownProductLines("2. **Moisturiser:** the same cream", catalogue)).toEqual([]);
+    // Commentary about a step is not a product name.
+    expect(
+      unknownProductLines("- **Moisturiser:** its Turkish name says it's for dry skin.", catalogue),
+    ).toEqual([]);
     expect(unknownProductLines("Use obf-0000000000001 nightly", catalogue)[0]).toMatch(
       /unknown id/,
     );
