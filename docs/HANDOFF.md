@@ -5,25 +5,21 @@ end of every session: overwrite "State" and "Next step", and append to "Log".
 
 ## State (2026-12-01)
 
-- M0–M2 are merged to `main` (PRs #1–#3).
-- M3 "Evals Layer B" is implemented on branch `m3-evals-layer-b` and open as a PR for review:
-  - Runner in `evals/src/layer-b/` (`pnpm --filter @skin-routine-agent/evals layer-b -- --model <id>`):
-    spawns the agent CLI headless against `packages/mcp-server/src/stdio.ts` in an empty
-    temp directory, with only the four MCP tools, the same short instruction, and
-    pay-per-token keys removed from the environment. Claude: `claude -p` with
-    `--strict-mcp-config`, `--tools ""`, `--setting-sources ""`, `--resume`. Codex:
-    `codex exec --json` with a fresh `CODEX_HOME` (only the login linked in) so no global
-    instructions, plugins or other MCP servers load, `exec resume` for turn two. Gemini:
-    adapter written but untested (headless login fails).
-  - One simulated reply, generated from the ground truth; a test checks message + reply
-    resolves to the Layer A profile for all 30 personas.
-  - Raw runs are saved per persona in the gitignored `evals/.runs/`, so a run resumes after
-    an interruption, and `--regrade <raw.json>` re-grades without calling a model.
-  - Results 2026-12-01 (re-graded offline after fixing all 8 PR #4 review findings): Claude
-    25/30 clean (0 safety/budget violations; 5 shorthand references flagged by the stricter
-    table/step checker on `p02`, `p03`, `p10`, `p14`, `p28`), Codex 30/30 clean (121 candidate
-    product lines inspected; `search_products` latency excludes 30 schema-error calls: 18 ms /
-    79 ms, n=56). Gemini did not run (auth). README tables and "What fails" updated.
+- M0–M3 are merged to `main` (PRs #1–#4). M3 results (2026-12-01, re-graded offline):
+  Claude 25/30 clean (0 safety or budget violations; 5 shortened product names flagged),
+  Codex 30/30 clean, Gemini not run (headless login). See README "Results" and "What fails".
+- M4 "Web demo" is open as a PR on `m4-web-demo`, rebased onto M3. It was built in a
+  temporary git worktree in parallel with M3; remove that worktree after the PR merges.
+  - `apps/web`: Next.js 16.4.6 App Router, `basePath: "/skin-routine-agent"`. The page is
+    static (prerendered from the transcript, the catalogue and `evals/results/*.json`); only
+    `/mcp` is a dynamic Node.js route. All brandable values are in `apps/web/src/theme.ts`.
+  - Per-rule counts are derived from each report's persona records (every rule runs on every
+    persona that ended with a routine).
+  - After the ChatGPT live check passes, set `chatGptLiveCheck: "passed"` in `theme.ts`.
+- Approved scope: M0–M5 (`PLAN.md` §9 names the lead and reviewer per milestone). The
+  orchestrator merges once CI is green and review findings are fixed; spending money still
+  needs Bilal.
+- Decisions D1–D4 are settled (`PLAN.md` §11).
 
 ## Orchestrator: start here
 
@@ -40,17 +36,14 @@ You're coordinating the build, not necessarily writing all of it. Per milestone:
 Budget: 2–5 agent runs per milestone, sequential. No extra worktrees unless one is
 unavoidable, then remove it after merge. Never spend money without Bilal.
 
-## Next step: M3 PR review and merge, then M4 Web demo
+## Next step: review and merge M4, deploy (orchestrator)
 
-Review the M3 PR (reviewer: GPT-6.2 Sol), fix findings, merge when CI is green. Then M4 on
-branch `m4-web-demo`, per `PLAN.md` §9 and `docs/DESIGN.md`:
-
-1. Design guidance by GPT-6.2 Sol.
-2. Build by Gemini 4 Neon: one page with the chat flow (recorded transcripts; the Layer B
-   results files hold usable transcripts), the routine card and the eval results.
-3. Images rendered by GPT-6 Luna from prompts the lead writes, reviewed by GPT-6.2 Sol.
-4. Deploy to Vercel at `demo.bilalstudio.com/skin-routine-agent`, including the HTTP MCP route
-   (see the note below), and do the ChatGPT live check.
+1. Review the M4 PR, fix findings, merge.
+2. Deploy: a Vercel project with root directory `apps/web` (pnpm workspace install from the
+   repo root). Its URLs live under `/skin-routine-agent`, so `demo.bilalstudio.com` must
+   either point at this project or rewrite `/skin-routine-agent/:path*` to it. Then run the
+   ChatGPT live check against `https://demo.bilalstudio.com/skin-routine-agent/mcp`.
+3. Remove the temporary M4 worktree. Then M5 (see `PLAN.md` §9).
 
 ### M4 implementation note (Next.js MCP route)
 
@@ -82,3 +75,4 @@ When mounting `handleMcpWebRequest` in the M4 Next.js App Router route:
 - 2026-12-01 · Gemini 4 Neon · Fixed all 7 M2 PR #3 review findings (HTTP loopback binding and Origin validation, serialized structuredContent text block, McpError on unknown tool, updated tool descriptions, M4 Next.js handoff note, and docs deferring ChatGPT live check to M4).
 - 2026-12-01 · Claude · M3 Layer B runner, latency stats, first results (Claude 30/30, Codex 30/30, Gemini blocked by headless login) and "What fails" draft; PR opened for review.
 - 2026-12-01 · Gemini 4 Neon · Fixed all 8 M3 PR #4 review findings (hallucination check across bold/sentence/table lines + inspected-line warnings, in-routine-only brand fallback + common-word brand guard, multi-product `findMentions`, excluding errored calls from per-tool latency, Gemini truncation flush + offline unit tests, adversarial `no_routine` multi-product prose failure, stop/resume metadata preservation, and offline regrade + README fixes). Regrade: Claude 25/30 clean (5 shorthand candidates), Codex 30/30 clean.
+- 2026-12-01 · Claude · Built M4 web demo and hosted `/mcp` route in a temporary worktree (`m4-web-demo`); screenshots in `docs/screenshots/m4/`; PR opened.
