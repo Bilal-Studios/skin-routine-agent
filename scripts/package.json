@@ -1,0 +1,14 @@
+{
+  "name": "@skin-routine-agent/scripts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "fetch-catalogue": "node fetch-catalogue.ts"
+  },
+  "dependencies": {
+    "@skin-routine-agent/core": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

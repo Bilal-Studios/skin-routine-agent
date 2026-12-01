@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CORE_VERSION } from "./index.js";
+import { CORE_VERSION } from "./index.ts";
 
 describe("core scaffold", () => {
   it("exports a version", () => {

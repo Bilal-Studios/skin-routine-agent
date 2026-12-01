@@ -1,0 +1,33 @@
+{
+  "fetched": 3461,
+  "usable": 922,
+  "kept": 210,
+  "available": {
+    "cleanser": 184,
+    "exfoliant": 66,
+    "serum": 239,
+    "moisturiser": 266,
+    "spf": 167
+  },
+  "categories": {
+    "cleanser": 45,
+    "exfoliant": 30,
+    "serum": 45,
+    "moisturiser": 50,
+    "spf": 40
+  },
+  "actives": {
+    "retinoid": 12,
+    "aha": 17,
+    "bha": 19,
+    "bpo": 0,
+    "vitamin_c": 20,
+    "niacinamide": 37
+  },
+  "flags": {
+    "fragrance": 102,
+    "alcohol_denat": 33,
+    "essential_oils": 23
+  },
+  "spf30": 38
+}

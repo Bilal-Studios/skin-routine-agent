@@ -10,7 +10,8 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "catalogue:fetch": "pnpm --filter @skin-routine-agent/scripts fetch-catalogue"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
