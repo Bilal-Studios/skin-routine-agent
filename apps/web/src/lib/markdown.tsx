@@ -150,6 +150,9 @@ export function Markdown({ source, tableClass }: { source: string; tableClass?: 
     ) {
       para.push(lines[i++] ?? "");
     }
+    // A table row without a divider (e.g. a half-revealed table) falls through every branch
+    // above; consume it as plain text so the loop always advances.
+    if (para.length === 0) para.push(lines[i++] ?? "");
     blocks.push(<p key={key}>{inline(para.join(" "), key)}</p>);
   }
   return <>{blocks}</>;
