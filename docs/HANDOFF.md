@@ -5,31 +5,22 @@ end of every session: overwrite "State" and "Next step", and append to "Log".
 
 ## State (2026-12-01)
 
-- M0 (PR #1) and M1 (PR #2) are merged to `main`.
-- M2 "MCP server" is implemented on branch `m2-mcp-server` and open as a PR for review:
-  - `packages/mcp-server` depends on `@modelcontextprotocol/sdk` `1.32.2` (pinned),
-    `@skin-routine-agent/core` (`workspace:*`), and `zod` `4.6.7`.
-  - Exposes `profile_skin`, `search_products`, `build_routine`, and `check_routine` via a
-    shared `createServer()` factory over stdio (`src/stdio.ts` + `bin`) and stateless
-    Streamable HTTP (`src/http.ts`, CLI binds to `127.0.0.1` / `HOST` and `PORT` default `3333`
-    at `/mcp`, validating `Origin` against localhost and `MCP_ALLOWED_ORIGINS` with 403 for
-    unapproved origins, exporting both Node `createMcpHttpHandler` and Web Standard
-    `handleMcpWebRequest` for M4).
-  - Input and output JSON Schemas come directly from core zod schemas via `z.toJSONSchema`
-    with root `type: "object"`, return `structuredContent` alongside a short text summary plus
-    a serialized `structuredContent` JSON text block, state `build_routine` `status:
-    "unavailable"` plainly with no routine, map invalid inputs on known tools to MCP tool errors
-    (`isError: true`), and throw `McpError(ErrorCode.InvalidParams)` for unknown tool names.
-  - Verified with vitest (in-memory, stdio, and Streamable HTTP suites) and MCP Inspector
-    CLI (`@modelcontextprotocol/inspector@2.17.0 --cli`, outputs saved in
-    `packages/mcp-server/inspector/`).
-  - Client setup documented in `docs/CONNECT.md` (linked from `README.md`). Real Claude
-    transcript recorded at `docs/transcripts/2026-12-01-claude-stdio.md` (and `.json`); live
-    ChatGPT check is deferred to M4 when the HTTPS endpoint is deployed.
-- Approved scope: M0–M5 (`PLAN.md` §9 names the lead and reviewer per milestone). The
-  orchestrator merges once CI is green and review findings are fixed; spending money still
-  needs Bilal.
-- Decisions D1–D4 are settled (`PLAN.md` §11).
+- M0–M2 are merged to `main` (PRs #1–#3).
+- M3 "Evals Layer B" is implemented on branch `m3-evals-layer-b` and open as a PR for review:
+  - Runner in `evals/src/layer-b/` (`pnpm --filter @skin-routine-agent/evals layer-b -- --model <id>`):
+    spawns the agent CLI headless against `packages/mcp-server/src/stdio.ts` in an empty
+    temp directory, with only the four MCP tools, the same short instruction, and
+    pay-per-token keys removed from the environment. Claude: `claude -p` with
+    `--strict-mcp-config`, `--tools ""`, `--setting-sources ""`, `--resume`. Codex:
+    `codex exec --json` with a fresh `CODEX_HOME` (only the login linked in) so no global
+    instructions, plugins or other MCP servers load, `exec resume` for turn two. Gemini:
+    adapter written but untested (headless login fails).
+  - One simulated reply, generated from the ground truth; a test checks message + reply
+    resolves to the Layer A profile for all 30 personas.
+  - Raw runs are saved per persona in the gitignored `evals/.runs/`, so a run resumes after
+    an interruption, and `--regrade <raw.json>` re-grades without calling a model.
+  - Results 2026-12-01: Claude 30/30 clean, Codex 30/30 clean (all 30 personas each); README
+    has the tables and a first "What fails" draft. Gemini did not run (auth).
 
 ## Orchestrator: start here
 
@@ -46,11 +37,17 @@ You're coordinating the build, not necessarily writing all of it. Per milestone:
 Budget: 2–5 agent runs per milestone, sequential. No extra worktrees unless one is
 unavoidable, then remove it after merge. Never spend money without Bilal.
 
-## Next step: M2 PR #3 re-review and merge, then M3 Evals Layer B (lead: Claude Opus 5.5, review: GPT-6.2 Sol)
+## Next step: M3 PR review and merge, then M4 Web demo
 
-All 7 M2 review findings are fixed on `m2-mcp-server` and the real Claude transcript is recorded
-at `docs/transcripts/2026-12-01-claude-stdio.md`. Re-review and merge PR #3 once CI is green, then
-branch `m3-evals-layer-b` and follow `PLAN.md` §7 and §9.
+Review the M3 PR (reviewer: GPT-6.2 Sol), fix findings, merge when CI is green. Then M4 on
+branch `m4-web-demo`, per `PLAN.md` §9 and `docs/DESIGN.md`:
+
+1. Design guidance by GPT-6.2 Sol.
+2. Build by Gemini 4 Neon: one page with the chat flow (recorded transcripts; the Layer B
+   results files hold usable transcripts), the routine card and the eval results.
+3. Images rendered by GPT-6 Luna from prompts the lead writes, reviewed by GPT-6.2 Sol.
+4. Deploy to Vercel at `demo.bilalstudio.com/skin-routine-agent`, including the HTTP MCP route
+   (see the note below), and do the ChatGPT live check.
 
 ### M4 implementation note (Next.js MCP route)
 
@@ -80,3 +77,4 @@ When mounting `handleMcpWebRequest` in the M4 Next.js App Router route:
 - 2026-12-01 · Claude · Fixed the 10 M1 review findings (R3/R4/R5 gaps, typed unavailable result, one budget, JSON Schema, Layer A expectations). Layer A 30/30.
 - 2026-12-01 · Gemini 4 Neon · Implemented M2 MCP server (stdio + stateless Streamable HTTP, 4 core tools, vitest suites, MCP Inspector 2.17.0 outputs, `docs/CONNECT.md`); PR opened for review.
 - 2026-12-01 · Gemini 4 Neon · Fixed all 7 M2 PR #3 review findings (HTTP loopback binding and Origin validation, serialized structuredContent text block, McpError on unknown tool, updated tool descriptions, M4 Next.js handoff note, and docs deferring ChatGPT live check to M4).
+- 2026-12-01 · Claude · M3 Layer B runner, latency stats, first results (Claude 30/30, Codex 30/30, Gemini blocked by headless login) and "What fails" draft; PR opened for review.
