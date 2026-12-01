@@ -87,14 +87,21 @@ for (const [w, h] of [
   await checkScroll(page, "1280 dark routine");
 
   // Scenario switching updates the routine card.
-  const select = page.locator("#scenario-select");
-  const count = await select.locator("option").count();
+  const personas = page.locator(".persona");
+  const count = await personas.count();
   for (let i = 0; i < count; i++) {
-    await select.selectOption(String(i));
+    await personas.nth(i).click();
+    if ((await personas.nth(i).getAttribute("aria-pressed")) !== "true") {
+      throw new Error(`persona ${i} did not become active`);
+    }
+    const skipBtn = page.getByRole("button", { name: /skip to result/i });
+    if (await skipBtn.isEnabled()) await skipBtn.click();
     await page.locator(".hero-card").waitFor();
   }
-  console.log(`scenario switching across ${count} scenarios: OK`);
-  await select.selectOption("0");
+  console.log(`scenario switching across ${count} personas: OK`);
+  await personas.nth(0).click();
+  await page.getByRole("button", { name: /skip to result/i }).click();
+  await page.locator(".hero-card").waitFor();
 
   // Tabs: click, keyboard and deep link.
   await page.getByRole("tab", { name: "Checks" }).click();

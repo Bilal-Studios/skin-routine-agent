@@ -2,7 +2,6 @@
 
 import type { Category } from "@skin-routine-agent/core";
 import {
-  type ChangeEvent,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -25,6 +24,7 @@ import { euro } from "../lib/format.ts";
 import type { ScenarioView } from "../lib/scenarios-view.ts";
 import { fill, theme } from "../theme.ts";
 import { LiveDemo, WATCH_DEMO_EVENT } from "./LiveDemo.tsx";
+import { PersonaRail } from "./PersonaRail.tsx";
 import { RoutineSection, StatusBadge } from "./RoutineSection.tsx";
 import { ThemeSelect } from "./ThemeSelect.tsx";
 
@@ -127,8 +127,8 @@ export function AppShell({
     selectTab(next, true);
   }
 
-  function onScenario(e: ChangeEvent<HTMLSelectElement>) {
-    setSelectedIndex(Number(e.target.value));
+  function onScenario(index: number) {
+    setSelectedIndex(index);
     // The new recording plays from the start, so show the chat rather than the finished sheet.
     setSheet("collapsed");
   }
@@ -283,25 +283,6 @@ export function AppShell({
             ))}
           </div>
           <div className="topbar-actions">
-            {scenarios.length > 1 ? (
-              <div className="scenario-select">
-                <label htmlFor="scenario-select" className="sr-only">
-                  {app.scenarioPicker}
-                </label>
-                <select
-                  id="scenario-select"
-                  className="pill-select"
-                  value={selectedIndex}
-                  onChange={onScenario}
-                >
-                  {scenarios.map((s, i) => (
-                    <option key={s.id} value={i}>
-                      {s.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ) : null}
             <button type="button" className="restart" onClick={onRestart}>
               <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
                 <path
@@ -329,7 +310,15 @@ export function AppShell({
           hidden={hydrated ? tab !== "routine" : undefined}
           tabIndex={-1}
         >
-          <LiveDemo scenario={scenario} onReadyChange={setReady} />
+          {scenarios.length > 1 ? (
+            <PersonaRail
+              scenarios={scenarios}
+              selectedIndex={selectedIndex}
+              basePath={basePath}
+              onSelect={onScenario}
+            />
+          ) : null}
+          <LiveDemo scenario={scenario} basePath={basePath} onReadyChange={setReady} />
           <div
             ref={sheetRef}
             className="stage"

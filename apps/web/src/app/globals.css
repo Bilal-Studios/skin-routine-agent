@@ -2413,3 +2413,245 @@ button {
     transform: none;
   }
 }
+
+/* Persona rail: the recorded conversations as portraits --------------------- */
+
+.persona-rail {
+  min-width: 0;
+}
+
+.persona-list {
+  list-style: none;
+  margin: 0;
+  padding: 2px;
+  display: flex;
+  gap: var(--space-sm);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.persona {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  cursor: pointer;
+  font: inherit;
+}
+
+.persona-face {
+  display: block;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-inset);
+  box-shadow: 0 0 0 1px var(--color-line);
+  opacity: 0.72;
+  transition:
+    box-shadow 180ms var(--ease-out),
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+.persona-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.persona-initial {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.persona:hover .persona-face {
+  opacity: 1;
+}
+
+.persona[data-active="true"] .persona-face {
+  opacity: 1;
+  box-shadow:
+    0 0 0 2px var(--color-page),
+    0 0 0 4px var(--color-accent-fill);
+}
+
+.persona[data-active="true"] {
+  color: var(--color-text);
+}
+
+.persona:focus-visible {
+  outline: none;
+}
+
+.persona:focus-visible .persona-face {
+  box-shadow:
+    0 0 0 2px var(--color-page),
+    0 0 0 4px var(--color-accent);
+}
+
+.persona-tip {
+  display: grid;
+  text-align: center;
+}
+
+.persona-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+}
+
+.persona-tag {
+  display: none;
+}
+
+.persona-note {
+  margin: var(--space-xs) 0 0;
+  color: var(--color-muted);
+}
+
+.avatar-photo {
+  overflow: hidden;
+  background: var(--color-inset);
+}
+
+.avatar-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-assistant.avatar-photo {
+  background: #0b0a12;
+}
+
+.convo-who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.convo-face {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px var(--color-accent-soft);
+}
+
+.convo-who-text {
+  min-width: 0;
+}
+
+.convo-who-text p {
+  margin: 0;
+}
+
+.convo-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  line-height: 1.375rem;
+}
+
+.convo-meta {
+  margin: var(--space-xs) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-sm);
+  color: var(--color-muted);
+}
+
+.convo-cost {
+  color: var(--color-accent);
+  cursor: help;
+}
+
+@media (min-width: 1024px) {
+  .panel-routine:not([hidden]) {
+    grid-template-columns: 64px 380px minmax(0, 1fr);
+    gap: var(--space-lg);
+  }
+
+  .persona-rail {
+    z-index: 20;
+    position: sticky;
+    top: calc(var(--topbar-h) + var(--space-xl));
+    display: grid;
+    justify-items: center;
+    gap: var(--space-md);
+  }
+
+  .persona-list {
+    flex-direction: column;
+    align-items: center;
+    overflow: visible;
+    gap: var(--space-md);
+  }
+
+  .persona-tip {
+    position: absolute;
+    z-index: 5;
+    left: calc(100% + 12px);
+    top: 50%;
+    width: max-content;
+    max-width: 220px;
+    padding: 8px 12px;
+    text-align: left;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    box-shadow: var(--card-shadow);
+    color: var(--color-text);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-4px, -50%);
+    transition:
+      opacity 160ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+
+  .persona:hover .persona-tip,
+  .persona:focus-visible .persona-tip {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  .persona-name {
+    font-size: 0.875rem;
+  }
+
+  .persona-tag {
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+
+  .persona-note {
+    margin: 0;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 0.6875rem;
+    letter-spacing: 0.02em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .persona-face,
+  .persona-tip {
+    transition: none;
+  }
+}
