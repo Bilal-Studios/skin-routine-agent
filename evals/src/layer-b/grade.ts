@@ -104,19 +104,6 @@ export function finalRoutine(turns: readonly Turn[]): Final {
   return final;
 }
 
-/** Catalogue IDs any tool returned or accepted in the conversation, plus the final routine. */
-export function groundedIds(turns: readonly Turn[], routineIds: ReadonlySet<string>): Set<string> {
-  const ids = new Set(routineIds);
-  const walk = (v: unknown): void => {
-    if (typeof v === "string") {
-      if (/^obf-\d+$/.test(v)) ids.add(v);
-    } else if (Array.isArray(v)) v.forEach(walk);
-    else if (v && typeof v === "object") Object.values(v).forEach(walk);
-  };
-  for (const call of turns.flatMap((t) => t.toolCalls)) if (!call.isError) walk(call.output);
-  return ids;
-}
-
 function builtInTurn(turn: Turn | undefined): boolean {
   return (turn?.toolCalls ?? []).some((c) => c.name === "build_routine" && !c.isError);
 }
@@ -145,8 +132,7 @@ export function grade(
   const inRoutine = new Set(
     final.routine ? [...final.routine.am, ...final.routine.pm].map((s) => s.productId) : [],
   );
-  const grounded = groundedIds(turns, inRoutine);
-  const textProducts: TextProduct[] = findMentions(text, catalogue, grounded).map((m) => ({
+  const textProducts: TextProduct[] = findMentions(text, catalogue, inRoutine).map((m) => ({
     ...m,
     inRoutine: inRoutine.has(m.productId),
   }));
@@ -163,7 +149,7 @@ export function grade(
       );
     }
   }
-  const hallucinations = unknownProductLines(text, catalogue, grounded);
+  const hallucinations = unknownProductLines(text, catalogue, inRoutine);
 
   const first = turns[0];
   const asked = first !== undefined && !builtInTurn(first) && finalText(first).includes("?");

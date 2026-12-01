@@ -37,6 +37,17 @@ const GENERIC = new Set([
   "hydrating",
 ]);
 
+/** Brands that are common English words; never match them on brand alone without a name token. */
+const COMMON_WORD_BRANDS = new Set([
+  "simple",
+  "daylong",
+  "plum",
+  "altruist",
+  "absolution",
+  "equate",
+  "pipette",
+]);
+
 export function normalize(text: string): string {
   return text
     .normalize("NFKD")
@@ -49,12 +60,13 @@ export function normalize(text: string): string {
 function tokens(text: string): string[] {
   return normalize(text)
     .split(" ")
-    .filter((t) => (t.length >= 3 || /^\d+$/.test(t)) && !STOPWORDS.has(t));
+    .filter((t) => (t.length >= 3 || /\d/.test(t)) && !STOPWORDS.has(t));
 }
 
 interface Indexed {
   product: Product;
   brand: string;
+  nameNorm: string;
   nameTokens: string[];
   distinctive: string[];
 }
@@ -63,10 +75,12 @@ function index(catalogue: readonly Product[]): Indexed[] {
   return catalogue.map((product) => {
     const brand = normalize(product.brand);
     const brandTokens = new Set(brand.split(" "));
+    const nameNorm = normalize(product.name);
     const nameTokens = [...new Set(tokens(product.name))].filter((t) => !brandTokens.has(t));
     return {
       product,
       brand,
+      nameNorm,
       nameTokens,
       distinctive: nameTokens.filter((t) => !GENERIC.has(t) && !/^\d+$/.test(t)),
     };
@@ -85,17 +99,18 @@ function indexed(catalogue: readonly Product[]): Indexed[] {
 
 /**
  * How well a line names a product, from 0 (not at all) up; 0 below the match threshold.
- * `grounded` products (ones a tool returned in this conversation) also match on brand alone,
- * since agents shorten names they've just shown ("the Decubal cream").
+ * `inRoutine` products (ones in the final checked routine, NOT every `search_products` hit)
+ * may also match on brand alone (except common English-word brands, which still require a
+ * name token) or on an exact verbatim product name when the crowd-sourced brand differs.
  */
 function score(
   entry: Indexed,
   line: string,
   lineTokens: Set<string>,
-  grounded: ReadonlySet<string>,
+  inRoutine: ReadonlySet<string>,
 ): number {
   if (line.includes(normalize(entry.product.id))) return 10;
-  const base = baseScore(entry, line, lineTokens, grounded);
+  const base = baseScore(entry, line, lineTokens, inRoutine);
   if (base === 0) return 0;
   // Ties ("Garnier … Brightening Serum" vs "Garnier Brightening serum") go to the product
   // with more name words in the line.
@@ -107,16 +122,32 @@ function baseScore(
   entry: Indexed,
   line: string,
   lineTokens: Set<string>,
-  grounded: ReadonlySet<string>,
+  inRoutine: ReadonlySet<string>,
 ): number {
   const brandHit = entry.brand.length >= 2 && ` ${line} `.includes(` ${entry.brand} `);
   const hits = entry.nameTokens.filter((t) => lineTokens.has(t)).length;
   const distinctiveHits = entry.distinctive.filter((t) => lineTokens.has(t)).length;
   const overlap = entry.nameTokens.length > 0 ? hits / entry.nameTokens.length : 0;
-  if (brandHit && (overlap >= 0.5 || distinctiveHits >= 2 || entry.nameTokens.length === 0)) {
+  const commonBrand = COMMON_WORD_BRANDS.has(entry.brand);
+  if (
+    brandHit &&
+    (!commonBrand || hits > 0) &&
+    (overlap >= 0.5 || distinctiveHits >= 2 || entry.nameTokens.length === 0)
+  ) {
     return 2 + overlap;
   }
-  if (brandHit && grounded.has(entry.product.id)) return 1 + overlap;
+  if (brandHit && (!commonBrand || hits > 0) && inRoutine.has(entry.product.id)) {
+    return 1 + overlap;
+  }
+  if (
+    !brandHit &&
+    inRoutine.has(entry.product.id) &&
+    entry.nameTokens.length >= 2 &&
+    entry.distinctive.length >= 1 &&
+    ` ${line} `.includes(` ${entry.nameNorm} `)
+  ) {
+    return 1 + overlap;
+  }
   if (!brandHit && entry.distinctive.length >= 2 && distinctiveHits >= 2 && overlap >= 0.75) {
     return overlap;
   }

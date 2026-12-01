@@ -280,6 +280,48 @@ describe("product mentions", () => {
     expect(findMentions(line, catalogue).map((m) => m.productId)).toEqual(["obf-3600542541633"]);
   });
 
+  it("ignores common English-word brands without a name token (p06 'simple one')", () => {
+    const line = "- The cleanser is a simple one with no strong actives.";
+    // Even if a Simple product is in the final routine, "simple" alone must not match it.
+    expect(findMentions(line, catalogue, new Set(["obf-8710447474426"]))).toEqual([]);
+    // With a matching name token it still matches.
+    expect(
+      findMentions("Use Simple Detox scrub", catalogue, new Set(["obf-8710447474426"])).map(
+        (m) => m.productId,
+      ),
+    ).toEqual(["obf-8710447474426"]);
+  });
+
+  it("limits brand-only fallback to final-routine products, not search_products results", () => {
+    const p = persona("p06");
+    const base = idealTurns(p);
+    const last = base[1];
+    if (!last) throw new Error("turn");
+    // search_products returns a Simple product and a SUNDANCE product not in the final routine.
+    const withSearch = {
+      ...last,
+      toolCalls: [
+        {
+          name: "search_products",
+          input: { category: "cleanser" },
+          output: {
+            products: [{ id: "obf-8710447474426" }, { id: "obf-4066447105650" }],
+          },
+          isError: false,
+          latencyMs: 10,
+        },
+        ...last.toolCalls,
+      ],
+      messages: [
+        `${last.messages[0]}\n- The cleanser is a simple one with no strong actives.\n- SUNDANCE was also discussed.`,
+      ],
+    };
+    const r = grade(p, [base[0] as Turn, withSearch], catalogue, raw);
+    const mentionedIds = r.textProducts.map((m) => m.productId);
+    expect(mentionedIds).not.toContain("obf-8710447474426");
+    expect(mentionedIds).not.toContain("obf-4066447105650");
+  });
+
   it("reports a step line that names no catalogue product", () => {
     expect(unknownProductLines("2. **Serum:** Lumiere Glow Elixir X100", catalogue)).toHaveLength(
       1,
