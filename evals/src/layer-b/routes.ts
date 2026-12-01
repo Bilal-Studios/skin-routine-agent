@@ -349,6 +349,15 @@ export function parseGeminiStream(run: SpawnResult, prompt: string): TurnResult 
     }
   }
   flush();
+  for (const call of pending.values()) {
+    toolCalls.push({
+      name: call.name,
+      input: call.input,
+      output: null,
+      isError: true,
+      latencyMs: null,
+    });
+  }
   error ??= processError(run);
   const stop = error ? classifyStop(`${error} ${run.stderr}`) : null;
   return {
