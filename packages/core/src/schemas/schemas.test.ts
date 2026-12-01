@@ -73,7 +73,7 @@ describe("schemas", () => {
       CheckRoutineOutput,
     ]) {
       const json = z.toJSONSchema(schema, { io: "input" });
-      expect(json.type === "object" || Array.isArray(json.anyOf)).toBe(true);
+      expect(json.type === "object" || Array.isArray(json.anyOf ?? json.oneOf)).toBe(true);
     }
   });
 

@@ -1,7 +1,7 @@
 import { label } from "../rules/context.ts";
 import type { Active, Category, Product } from "../schemas/product.ts";
 import type { Concern, SkinProfile } from "../schemas/profile.ts";
-import type { AmStep, Explanation, PmStep } from "../schemas/routine.ts";
+import type { AmStep, Explanation, PmStep, Routine } from "../schemas/routine.ts";
 import type { BuildRoutineInput, BuildRoutineOutput } from "../schemas/tools.ts";
 import { CONCERN_ACTIVES } from "../search/concerns.ts";
 import { resolveAvoid } from "../tagging/avoid.ts";
@@ -272,8 +272,9 @@ function pickExplanations(
 
 /**
  * Build a routine for a profile: pick base products and actives, schedule actives (AM, PM,
- * alternate nights), then repair until R1–R8 pass. If no routine fits the budget, the best
- * safe routine is returned with `budgetMet: false` and the remaining R6 violation.
+ * alternate nights), then repair until R1–R8 pass. If no routine fits the budget, the
+ * cheapest safe routine comes back as `over_budget`; if a safety rule still fails (e.g. no
+ * usable SPF), the result is `unavailable` with no routine.
  */
 export function buildRoutine(
   input: BuildRoutineInput,
@@ -305,7 +306,6 @@ export function buildRoutine(
   );
   const steps: Steps = { am: repaired.am, pm: repaired.pm };
   const totalEur = totalFor(steps, catalogue);
-  const budgetMet = profile.budgetEur === null || totalEur <= profile.budgetEur + 1e-9;
 
   // Plan notes about a product that repair later removed would be stale; drop them.
   const inRoutine = new Set([...steps.am, ...steps.pm].map((s) => s.productId));
@@ -327,25 +327,41 @@ export function buildRoutine(
       message: "No retinoids or leave-on salicylic acid, because you're pregnant or breastfeeding.",
     });
   }
-  if (!budgetMet && profile.budgetEur !== null) {
-    all.push({
-      kind: "budget",
-      ruleId: "R6",
-      message: `The cheapest safe routine costs €${totalEur.toFixed(2)}, over your €${profile.budgetEur} budget. Nothing unsafe was added to make it fit.`,
-    });
+  const effectiveBudgetEur = profile.budgetEur;
+  const blocking = repaired.violations.filter((v) => v.ruleId !== "R6");
+  if (blocking.length > 0) {
+    const rules = [...new Set(blocking.map((v) => v.ruleId))].join(", ");
+    return {
+      status: "unavailable",
+      routine: null,
+      violations: repaired.violations,
+      effectiveBudgetEur,
+      reason:
+        `No safe routine is possible with this catalogue and profile: ${rules} still fails after repair. ${blocking[0]?.message ?? ""}`.trim(),
+      explanations: [...planNotes, ...repaired.explanations],
+    };
   }
-
-  return {
-    routine: {
-      am: steps.am,
-      pm: steps.pm,
-      totalEur,
-      currency: "EUR",
-      pricesSynthetic: true,
-      explanations: all,
-    },
-    violations: repaired.violations,
-    budgetMet,
-    effectiveBudgetEur: profile.budgetEur,
+  const routine = {
+    am: steps.am,
+    pm: steps.pm,
+    totalEur,
+    currency: "EUR" as const,
+    pricesSynthetic: true as const,
+    explanations: all,
   };
+  const overBudget = repaired.violations.flatMap((v) =>
+    v.ruleId === "R6" ? [{ ...v, ruleId: "R6" as const }] : [],
+  );
+  if (overBudget.length > 0 && effectiveBudgetEur !== null) {
+    const message = `The cheapest safe routine costs €${totalEur.toFixed(2)}, over your €${effectiveBudgetEur} budget. Nothing unsafe was added to make it fit.`;
+    all.push({ kind: "budget", ruleId: "R6", message });
+    return { status: "over_budget", routine, violations: overBudget, effectiveBudgetEur, message };
+  }
+  return { status: "ok", routine, violations: [], effectiveBudgetEur };
+}
+
+/** The routine from a build result, or an error for `unavailable`. For callers and tests. */
+export function routineOf(out: BuildRoutineOutput): Routine {
+  if (out.status === "unavailable") throw new Error(`No routine: ${out.reason}`);
+  return out.routine;
 }

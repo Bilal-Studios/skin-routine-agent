@@ -29,7 +29,7 @@ describe("Layer A: builder against every persona", () => {
   it.each(personas)("$id $description: zero R1–R8 violations, within budget", (persona) => {
     const result = runPersona(persona, catalogue);
     expect(result.violations).toEqual([]);
-    expect(result.budgetMet).toBe(true);
+    expect(result.status).toBe("ok");
     expect(result.productCount).toBeGreaterThanOrEqual(3);
   });
 

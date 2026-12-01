@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadCatalogue } from "./catalogue/load.ts";
+import { routineOf } from "./routine/build-routine.ts";
 import { CATALOGUE, makeProfile, P } from "./test-fixtures.ts";
 import {
   buildRoutineTool,
@@ -18,8 +19,8 @@ describe("tool wrappers", () => {
   it("run end to end on the committed catalogue", () => {
     const { profile } = profileSkinTool({ text: "oily, acne, not sensitive, budget €50" });
     const built = buildRoutineTool({ profile });
-    expect(built.violations).toEqual([]);
-    expect(checkRoutineTool({ routine: built.routine, profile })).toEqual({
+    expect(built.status).toBe("ok");
+    expect(checkRoutineTool({ routine: routineOf(built), profile })).toEqual({
       ok: true,
       violations: [],
     });
@@ -34,7 +35,7 @@ describe("tool wrappers", () => {
     const profile = makeProfile({ budgetEur: 50 });
     const built = buildRoutineTool({ profile }, CATALOGUE);
     expect(built.effectiveBudgetEur).toBe(50);
-    expect(checkRoutineTool({ routine: built.routine, profile }, CATALOGUE).ok).toBe(true);
+    expect(checkRoutineTool({ routine: routineOf(built), profile }, CATALOGUE).ok).toBe(true);
   });
 
   it("report violations from check_routine", () => {
@@ -61,7 +62,7 @@ describe("end-to-end regressions on the committed catalogue", () => {
     expect(profile.pregnant).toBe(true);
     expect(missing).toEqual([]);
     const built = buildRoutineTool({ profile, requestedProductIds: ["obf-8858229093523"] });
-    const used = usedProducts(built.routine);
+    const used = usedProducts(routineOf(built));
     expect(used.length).toBeGreaterThan(0);
     expect(used.some((p) => p.inci.some((i) => /retin/.test(i)))).toBe(false);
   });
@@ -72,7 +73,7 @@ describe("end-to-end regressions on the committed catalogue", () => {
     });
     expect(profile.avoid).toEqual(["c12-15 alkyl benzoate"]);
     const built = buildRoutineTool({ profile, requestedProductIds: ["obf-0075486112110"] });
-    const used = usedProducts(built.routine);
+    const used = usedProducts(routineOf(built));
     expect(used.map((p) => p.id)).not.toContain("obf-0075486112110");
     expect(used.some((p) => p.inci.includes("c12-15 alkyl benzoate"))).toBe(false);
   });
@@ -81,10 +82,32 @@ describe("end-to-end regressions on the committed catalogue", () => {
     const profile = makeProfile({ sensitive: true, concerns: ["dullness", "acne"] });
     const built = buildRoutineTool({ profile, requestedProductIds: ["obf-3600542433266"] });
     const strong = new Set(
-      usedProducts(built.routine).flatMap((p) => p.actives.filter((a) => a !== "niacinamide")),
+      usedProducts(routineOf(built)).flatMap((p) => p.actives.filter((a) => a !== "niacinamide")),
     );
     expect(strong.size).toBeLessThanOrEqual(1);
-    expect(checkRoutineTool({ routine: built.routine, profile }).ok).toBe(true);
+    expect(checkRoutineTool({ routine: routineOf(built), profile }).ok).toBe(true);
+  });
+
+  it("returns unavailable, not a routine, when no SPF fits the allergies (R2)", () => {
+    const profile = makeProfile({
+      avoid: ["c12-15 alkyl benzoate", "caprylyl glycol", "tocopherol", "fragrance", "zinc oxide"],
+      budgetEur: 100,
+    });
+    const built = buildRoutineTool({ profile });
+    expect(built.status).toBe("unavailable");
+    expect(built.routine).toBeNull();
+    expect(built.violations.map((v) => v.ruleId)).toContain("R2");
+    if (built.status === "unavailable") expect(built.reason).toContain("R2");
+    expect(() => routineOf(built)).toThrow();
+  });
+
+  it("marks an unmeetable budget as over_budget with only R6 violations", () => {
+    const built = buildRoutineTool({ profile: makeProfile({ budgetEur: 3 }) });
+    expect(built.status).toBe("over_budget");
+    expect(built.violations.every((v) => v.ruleId === "R6")).toBe(true);
+    expect(
+      checkRoutineTool({ routine: routineOf(built), profile: makeProfile({ budgetEur: 3 }) }).ok,
+    ).toBe(false);
   });
 
   it("an octinoxate allergy excludes a requested SPF that lists ethylhexyl methoxycinnamate", () => {
@@ -92,7 +115,7 @@ describe("end-to-end regressions on the committed catalogue", () => {
     expect(requested?.inci).toContain("ethylhexyl methoxycinnamate");
     const profile = { ...makeProfile({ avoid: ["octinoxate"] }) };
     const built = buildRoutineTool({ profile, requestedProductIds: ["obf-4005808427635"] });
-    expect(usedProducts(built.routine).map((p) => p.id)).not.toContain("obf-4005808427635");
+    expect(usedProducts(routineOf(built)).map((p) => p.id)).not.toContain("obf-4005808427635");
     const check = checkRoutineTool({
       routine: { am: [{ step: "spf", productId: "obf-4005808427635", schedule: "daily" }], pm: [] },
       profile,

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { Active, Category, Product } from "./product.ts";
 import { BudgetEur, Concern, MissingField, SkinProfile, SkinType } from "./profile.ts";
-import { Routine, RoutineSteps, Violation } from "./routine.ts";
+import { Explanation, Routine, RoutineSteps, Violation } from "./routine.ts";
 
 // Inputs and outputs of the four tools in PLAN.md §4. The MCP server (M2) generates its
 // JSON Schemas from these with z.toJSONSchema.
@@ -65,14 +65,39 @@ export const BuildRoutineInput = z.strictObject({
 });
 export type BuildRoutineInput = z.infer<typeof BuildRoutineInput>;
 
-export const BuildRoutineOutput = z.object({
-  routine: Routine,
-  /** Violations left after repair. Empty unless the budget cannot be met at all (R6). */
-  violations: z.array(Violation),
-  budgetMet: z.boolean(),
-  /** The budget R6 was checked against: always `profile.budgetEur`. */
-  effectiveBudgetEur: BudgetEur.nullable(),
-});
+/**
+ * build_routine's result, tagged by `status` so a client can't mistake a failure for a
+ * routine:
+ * - `ok`: a routine that passes R1–R8.
+ * - `over_budget`: the cheapest safe routine, which passes every rule except R6. Shown
+ *   only with its budget warning.
+ * - `unavailable`: no routine, because a required safety rule (anything but R6) still fails
+ *   after repair, e.g. no SPF 30+ fits the user's allergies. `violations` says which.
+ */
+export const BuildRoutineOutput = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("ok"),
+    routine: Routine,
+    violations: z.array(Violation).max(0),
+    effectiveBudgetEur: BudgetEur.nullable(),
+  }),
+  z.object({
+    status: z.literal("over_budget"),
+    routine: Routine,
+    /** Only R6 violations. */
+    violations: z.array(Violation.extend({ ruleId: z.literal("R6") })).min(1),
+    effectiveBudgetEur: BudgetEur,
+    message: z.string().min(1),
+  }),
+  z.object({
+    status: z.literal("unavailable"),
+    routine: z.null(),
+    violations: z.array(Violation).min(1),
+    effectiveBudgetEur: BudgetEur.nullable(),
+    reason: z.string().min(1),
+    explanations: z.array(Explanation),
+  }),
+]);
 export type BuildRoutineOutput = z.infer<typeof BuildRoutineOutput>;
 
 export const CheckRoutineInput = z.object({

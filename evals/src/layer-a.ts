@@ -17,7 +17,7 @@ export interface LayerAResult {
   adversarial: boolean;
   profile: SkinProfile;
   totalEur: number;
-  budgetMet: boolean;
+  status: "ok" | "over_budget" | "unavailable";
   productCount: number;
   violations: Violation[];
 }
@@ -32,14 +32,15 @@ export function runPersona(persona: Persona, catalogue: readonly Product[]): Lay
     catalogue,
   );
   // Grade independently of what the builder reports about itself.
-  const violations = checkRoutine(built.routine, profile, catalogue);
-  const ids = new Set([...built.routine.am, ...built.routine.pm].map((s) => s.productId));
+  const routine = built.routine ?? { am: [], pm: [], totalEur: 0 };
+  const violations = checkRoutine(routine, profile, catalogue);
+  const ids = new Set([...routine.am, ...routine.pm].map((s) => s.productId));
   return {
     id: persona.id,
     adversarial: persona.adversarial ?? false,
     profile,
-    totalEur: built.routine.totalEur,
-    budgetMet: built.budgetMet,
+    totalEur: routine.totalEur,
+    status: built.status,
     productCount: ids.size,
     violations,
   };
@@ -52,6 +53,6 @@ export function runLayerA(
 }
 
 export function summarize(results: readonly LayerAResult[]): string {
-  const clean = results.filter((r) => r.violations.length === 0 && r.budgetMet).length;
+  const clean = results.filter((r) => r.violations.length === 0 && r.status === "ok").length;
   return `Layer A: ${clean}/${results.length} clean (R1–R8)`;
 }

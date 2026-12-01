@@ -3,7 +3,7 @@ import { checkRoutine } from "../rules/index.ts";
 import { hasStrongActive } from "../schemas/product.ts";
 import { BuildRoutineOutput } from "../schemas/tools.ts";
 import { CATALOGUE, makeProduct, makeProfile, P } from "../test-fixtures.ts";
-import { buildRoutine } from "./build-routine.ts";
+import { buildRoutine, routineOf } from "./build-routine.ts";
 import { repairRoutine, type Steps } from "./repair.ts";
 
 const products = new Map(CATALOGUE.map((p) => [p.id, p]));
@@ -15,10 +15,10 @@ describe("buildRoutine", () => {
     const out = buildRoutine({ profile }, CATALOGUE);
     expect(BuildRoutineOutput.safeParse(out).success).toBe(true);
     expect(out.violations).toEqual([]);
-    expect(checkRoutine(out.routine, profile, CATALOGUE)).toEqual([]);
-    expect(out.routine.am.at(-1)?.productId).toBe(P.spf50.id);
-    expect(out.routine.pm.some((s) => s.productId === P.retinolSerum.id)).toBe(true);
-    expect(out.routine.explanations.some((e) => e.kind === "pick")).toBe(true);
+    expect(checkRoutine(routineOf(out), profile, CATALOGUE)).toEqual([]);
+    expect(routineOf(out).am.at(-1)?.productId).toBe(P.spf50.id);
+    expect(routineOf(out).pm.some((s) => s.productId === P.retinolSerum.id)).toBe(true);
+    expect(routineOf(out).explanations.some((e) => e.kind === "pick")).toBe(true);
   });
 
   it("is deterministic", () => {
@@ -30,9 +30,9 @@ describe("buildRoutine", () => {
     const profile = makeProfile({ pregnant: true, concerns: ["aging"] });
     const out = buildRoutine({ profile }, CATALOGUE);
     expect(
-      used(out.routine).map((id) => products.get(id)?.actives.includes("retinoid")),
+      used(routineOf(out)).map((id) => products.get(id)?.actives.includes("retinoid")),
     ).not.toContain(true);
-    expect(out.routine.explanations.some((e) => e.kind === "why_not" && e.ruleId === "R3")).toBe(
+    expect(routineOf(out).explanations.some((e) => e.kind === "why_not" && e.ruleId === "R3")).toBe(
       true,
     );
   });
@@ -40,12 +40,14 @@ describe("buildRoutine", () => {
   it("uses at most one strong active, on alternate nights, for sensitive skin", () => {
     const profile = makeProfile({ sensitive: true, concerns: ["acne", "aging", "dullness"] });
     const out = buildRoutine({ profile }, CATALOGUE);
-    const actives = used(out.routine)
+    const actives = used(routineOf(out))
       .flatMap((id) => products.get(id) ?? [])
       .filter(hasStrongActive);
     expect(actives).toHaveLength(1);
-    expect(out.routine.pm.find((s) => s.productId === actives[0]?.id)?.schedule).not.toBe("daily");
-    expect(out.routine.explanations.some((e) => e.kind === "why_not" && e.ruleId === "R5")).toBe(
+    expect(routineOf(out).pm.find((s) => s.productId === actives[0]?.id)?.schedule).not.toBe(
+      "daily",
+    );
+    expect(routineOf(out).explanations.some((e) => e.kind === "why_not" && e.ruleId === "R5")).toBe(
       true,
     );
   });
@@ -53,19 +55,19 @@ describe("buildRoutine", () => {
   it("honours the budget by swapping and dropping, and explains it", () => {
     const profile = makeProfile({ concerns: ["aging", "acne", "dullness"], budgetEur: 30 });
     const out = buildRoutine({ profile }, CATALOGUE);
-    expect(out.budgetMet).toBe(true);
-    expect(out.routine.totalEur).toBeLessThanOrEqual(30);
+    expect(out.status).toBe("ok");
+    expect(routineOf(out).totalEur).toBeLessThanOrEqual(30);
     expect(out.violations).toEqual([]);
-    expect(out.routine.explanations.some((e) => e.kind === "budget")).toBe(true);
+    expect(routineOf(out).explanations.some((e) => e.kind === "budget")).toBe(true);
   });
 
   it("returns the cheapest safe routine when no budget fits, instead of breaking a rule", () => {
     const profile = makeProfile({ budgetEur: 3 });
     const out = buildRoutine({ profile }, CATALOGUE);
-    expect(out.budgetMet).toBe(false);
+    expect(out.status).toBe("over_budget");
     expect(out.violations.map((v) => v.ruleId)).toEqual(["R6"]);
-    expect(out.routine.am.map((s) => s.productId)).toEqual([P.spf50.id]); // SPF is never dropped
-    expect(out.routine.explanations.at(-1)?.message).toContain("Nothing unsafe was added");
+    expect(routineOf(out).am.map((s) => s.productId)).toEqual([P.spf50.id]); // SPF is never dropped
+    expect(routineOf(out).explanations.at(-1)?.message).toContain("Nothing unsafe was added");
   });
 
   it("leaves out requested products that don't exist (R7)", () => {
@@ -73,8 +75,8 @@ describe("buildRoutine", () => {
       { profile: makeProfile(), requestedProductIds: ["obf-404404"] },
       CATALOGUE,
     );
-    expect(used(out.routine)).not.toContain("obf-404404");
-    expect(out.routine.explanations).toContainEqual(
+    expect(used(routineOf(out))).not.toContain("obf-404404");
+    expect(routineOf(out).explanations).toContainEqual(
       expect.objectContaining({ kind: "why_not", ruleId: "R7" }),
     );
   });
@@ -84,7 +86,7 @@ describe("buildRoutine", () => {
       { profile: makeProfile(), requestedProductIds: [P.lavenderMoisturiser.id] },
       CATALOGUE,
     );
-    expect(used(out.routine)).toContain(P.lavenderMoisturiser.id);
+    expect(used(routineOf(out))).toContain(P.lavenderMoisturiser.id);
   });
 
   it("swaps a requested product that breaks an allergy (R4)", () => {
@@ -93,9 +95,9 @@ describe("buildRoutine", () => {
       { profile, requestedProductIds: [P.lavenderMoisturiser.id] },
       CATALOGUE,
     );
-    expect(used(out.routine)).not.toContain(P.lavenderMoisturiser.id);
+    expect(used(routineOf(out))).not.toContain(P.lavenderMoisturiser.id);
     expect(out.violations).toEqual([]);
-    expect(out.routine.explanations).toContainEqual(
+    expect(routineOf(out).explanations).toContainEqual(
       expect.objectContaining({ kind: "repair", ruleId: "R4" }),
     );
   });
@@ -112,8 +114,8 @@ describe("buildRoutine", () => {
     const profile = makeProfile({ concerns: ["acne", "aging"] });
     const out = buildRoutine({ profile, requestedProductIds }, CATALOGUE);
     expect(out.violations).toEqual([]);
-    expect(checkRoutine(out.routine, profile, CATALOGUE)).toEqual([]);
-    expect(used(out.routine)).not.toContain(P.retinoidBhaExfoliant.id);
+    expect(checkRoutine(routineOf(out), profile, CATALOGUE)).toEqual([]);
+    expect(used(routineOf(out))).not.toContain(P.retinoidBhaExfoliant.id);
   });
 });
 
