@@ -14,7 +14,8 @@
       "**/*.mjs",
       "**/*.json",
       "!**/*.md",
-      "!data/catalogue*.json"
+      "!data/catalogue*.json",
+      "!evals/results"
     ]
   },
   "formatter": {
