@@ -205,7 +205,7 @@ function mentionSegments(raw: string): Segment[] {
       if (span) parts.push(span);
     }
     const subclauses = clause
-      .split(/\s+and\s+|,\s+|\s+[—–]\s+/)
+      .split(/\s+(?:and|or|plus|alongside|together\s+with|paired\s+with)\s+|,\s+|\s+[—–]\s+/i)
       .map((s) => s.trim())
       .filter(Boolean);
     if (subclauses.length > 1) parts.push(...subclauses);
@@ -235,9 +235,31 @@ export function findMentions(
         .map((e) => ({ e, s: score(e, line, lineTokens, inRoutine) }))
         .filter((x) => x.s > 0)
         .sort((a, b) => b.s - a.s);
+      if (scored.length === 0) continue;
       const best = scored[0]?.s ?? 0;
-      for (const { e, s } of scored) {
-        if (s < best) break;
+      // Keep the best match per distinct brand among strong (non-fallback) matches, or all
+      // ties at `best` when only fallback/brandless matches scored.
+      const winners: typeof scored = [];
+      if (best >= 2) {
+        const bestByBrand = new Map<string, number>();
+        for (const item of scored) {
+          if (item.s < 2) break;
+          const b = item.e.brand || item.e.product.id;
+          const prev = bestByBrand.get(b);
+          if (prev === undefined) {
+            bestByBrand.set(b, item.s);
+            winners.push(item);
+          } else if (item.s === prev) {
+            winners.push(item);
+          }
+        }
+      } else {
+        for (const item of scored) {
+          if (item.s < best) break;
+          winners.push(item);
+        }
+      }
+      for (const { e } of winners) {
         const key = `${e.product.id}|${raw}`;
         if (seen.has(key)) continue;
         seen.add(key);
