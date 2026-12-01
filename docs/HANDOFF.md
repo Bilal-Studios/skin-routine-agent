@@ -5,38 +5,31 @@ end of every session: overwrite "State" and "Next step", and append to "Log".
 
 ## State (2026-12-01)
 
-- The repository exists with the README, LICENSE (MIT), plan, design brief, ADRs and agent
-  instructions. **No code yet.**
-- Approved scope: M0 and M1 from [`PLAN.md`](PLAN.md). M2 onwards needs a go-ahead after M1.
-- Decisions D1–D4 are settled (`PLAN.md` §11): Vercel, `demo.bilalstudio.com/skin-routine-agent`,
-  recorded transcripts only, evals only on free models or existing subscriptions.
+- M0 is done: pnpm workspace, strict TypeScript, Biome, vitest and CI (PR #1). No product code yet.
+- Approved scope: M0–M5 (`PLAN.md` §9 names the lead and reviewer per milestone). The
+  orchestrator merges once CI is green and review findings are fixed; spending money still
+  needs Bilal.
+- Decisions D1–D4 are settled (`PLAN.md` §11).
 
 ## Orchestrator: start here
 
 You're coordinating the build, not necessarily writing all of it. Per milestone:
 
 1. Read `AGENTS.md`, this file, and the milestone's row in `PLAN.md` §9.
-2. Start the lead agent (provider named in §9) on the milestone branch with a brief that
-   quotes the "done when" criteria. One writer at a time, in this checkout.
+2. Start the lead agent named in §9 on the milestone branch with a brief that quotes the
+   "done when" criteria. One writer at a time, in this checkout. Run Gemini leads in the
+   foreground and verify their claims (tests, git log) before accepting them.
 3. When the lead opens the PR, start the reviewer (read-only, comments on the PR diff).
 4. Lead fixes review findings. Small ones you can fix yourself.
-5. Ask Bilal to merge. Update this file. Move to the next milestone only after the merge.
+5. Merge when CI is green. Update this file. Then start the next milestone.
 
 Budget: 2–5 agent runs per milestone, sequential. No extra worktrees unless one is
-unavoidable, then remove it after merge. Never deploy, spend money, or merge without Bilal.
+unavoidable, then remove it after merge. Never spend money without Bilal.
 
-## Next step: M0 Scaffold (lead: Claude)
+## Next step: M1 Core engine (lead: Claude Opus 5.5, review: GPT-6.2 Sol)
 
-1. Branch `m0-scaffold`.
-2. pnpm workspace with `packages/core`, `packages/mcp-server`, `apps/web` (empty Next.js
-   app is fine to defer to M4: a placeholder `package.json` only), and `evals`.
-3. Root `tsconfig.base.json` (strict, `noUncheckedIndexedAccess`), Biome config, vitest.
-4. GitHub Actions workflow `ci.yml`: install → typecheck → lint → test.
-5. One trivial test in `packages/core` so CI goes green.
-6. Pin exact versions. List them in the PR description.
-7. Open the PR `M0: scaffold workspace, tooling and CI` and stop. Bilal merges.
-
-Then **M1 Core engine** (lead: Claude, review: Codex), following `PLAN.md` §4–§7.
+Branch `m1-core-engine`. Follow `PLAN.md` §4–§7. Done when: catalogue snapshot + tagging,
+rules R1–R8 with tests, `build_routine` repairs violations, eval Layer A 30/30 clean in CI.
 
 ## Constraints that apply to every session
 
@@ -49,3 +42,4 @@ Then **M1 Core engine** (lead: Claude, review: Codex), following `PLAN.md` §4�
 
 - 2026-12-01 · Claude · Created the repo, plan, handoff, design brief, ADR-0001 and ADR-0002.
 - 2026-12-01 · Claude · Recorded decisions D1–D4 and added the orchestrator section. Build not started.
+- 2026-12-01 · Claude · M0 scaffold merged (PR #1). Agent roster and merge approval recorded in `PLAN.md`.

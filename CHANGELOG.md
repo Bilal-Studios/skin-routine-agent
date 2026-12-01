@@ -5,6 +5,8 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- pnpm workspace (`packages/core`, `packages/mcp-server`, `apps/web`, `evals`), strict
+  TypeScript, Biome, vitest and a GitHub Actions CI workflow.
 - Project plan, handoff, design brief, agent instructions, ADR-0001 and ADR-0002.
 - MIT license.
 

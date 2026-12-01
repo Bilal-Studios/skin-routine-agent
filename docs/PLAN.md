@@ -1,6 +1,6 @@
 # Plan
 
-Owner: Bilal Alsaadi · Created: 2026-12-01 · Status: approved for M0–M1 · Decisions D1–D4 settled 2026-12-01
+Owner: Bilal Alsaadi · Created: 2026-12-01 · Status: approved for M0–M5 · Decisions D1–D4 settled 2026-12-01
 
 ## 1. Goal
 
@@ -119,12 +119,15 @@ read.
 
 | # | Milestone | Done when | Lead agent | Reviewer |
 |---|---|---|---|---|
-| M0 | Scaffold | Workspaces, TS strict, Biome, vitest, CI green on an empty test | Claude | Bilal |
-| M1 | Core engine | Catalogue snapshot + tagging, rules R1–R8 with tests, `build_routine` repairs violations, Layer A 30/30 clean | Claude | Codex |
-| M2 | MCP server | 4 tools over stdio + HTTP, tested with MCP Inspector and Claude, transcript saved | Codex | Claude |
-| M3 | Evals Layer B | Runner, latency stats, results table in README, "What fails" first draft | Codex | Claude |
-| M4 | Web demo | One page per `docs/DESIGN.md`: chat flow (recorded transcripts), routine card, eval results; deployed to Vercel at `demo.bilalstudio.com/skin-routine-agent` | Gemini (design pass) → Claude (build) | Bilal |
-| M5 | Ship and variants | README final, GIF, 2-min video script, theme/copy config for audience variants | Claude | Bilal |
+| M0 | Scaffold | Workspaces, TS strict, Biome, vitest, CI green on an empty test | Claude Opus 5.5 | Orchestrator |
+| M1 | Core engine | Catalogue snapshot + tagging, rules R1–R8 with tests, `build_routine` repairs violations, Layer A 30/30 clean | Claude Opus 5.5 | GPT-6.2 Sol (Codex) |
+| M2 | MCP server | 4 tools over stdio + HTTP, tested with MCP Inspector, ready to connect from Claude and ChatGPT, transcript saved | Gemini 4 Neon | GPT-6.2 Sol (Codex) |
+| M3 | Evals Layer B | Runner, latency stats, results table in README, "What fails" first draft | Claude Opus 5.5 | GPT-6.2 Sol (Codex) |
+| M4 | Web demo | One page per `docs/DESIGN.md`: chat flow (recorded transcripts), routine card, eval results; deployed to Vercel at `demo.bilalstudio.com/skin-routine-agent` | GPT-6.2 Sol (design guidance) → Gemini 4 Neon (build); images rendered by GPT-6 Luna from prompts written by the lead | GPT-6.2 Sol (Codex) |
+| M5 | Ship and variants | README final, GIF, 2-min video script, theme/copy config for audience variants | Claude Opus 5.5 | GPT-6.2 Sol (Codex) |
+
+Claude (Opus 5.5) orchestrates every milestone: it writes the briefs, starts the lead and the
+reviewer, verifies the result itself (tests, CI, git log) and merges.
 
 ## 10. Orchestration rules
 
@@ -136,8 +139,10 @@ read.
   diff → lead fixes → merge.
 - Every agent starts by reading `AGENTS.md`, then `docs/HANDOFF.md`, and ends by updating
   `docs/HANDOFF.md` (state, next step, open questions).
-- Bilal approves: anything public-facing (deploys, README results), anything that spends money
-  (LLM eval runs over the free tier, hosting upgrades), and every merge to `main`.
+- The orchestrator merges a milestone PR once CI is green and the review findings are fixed,
+  and deploys the M4 demo. Bilal approved this for M0–M5 on 2026-12-01.
+- Bilal approves anything that spends money (LLM eval runs over the free tier, hosting
+  upgrades, paid services).
 
 ## 11. Decisions (settled 2026-12-01)
 
@@ -146,7 +151,7 @@ read.
 | D1 | Hosting | **Vercel.** The demo page and the HTTP MCP endpoint are both public |
 | D2 | Live chat or recorded | **Recorded real transcripts** only. No server-side LLM key, no per-message cost. The page also explains how to connect the MCP server in Claude/ChatGPT |
 | D3 | Models for eval Layer B | **Only free models or subscriptions Bilal already has** (e.g. Claude via the Agent SDK on the existing subscription, Codex on its subscription, free-tier Gemini). No pay-per-token API keys. The results table names the model and the access route, because latency over a subscription isn't API latency |
-| D4 | Domain | **`demo.bilalstudio.com/<slug>`**, generic slug `skin-routine-agent`. Audience variants (M5) get their own slug. DNS: Bilal adds the CNAME at the registrar when M4 deploys |
+| D4 | Domain | **`demo.bilalstudio.com/<slug>`**, generic slug `skin-routine-agent`. Audience variants (M5) get their own slug. The CNAME is added when M4 deploys |
 
 ## 12. Risks
 
