@@ -1,0 +1,46 @@
+# Skin Routine Agent
+
+> Public engineering demo of an MCP server and deterministic TypeScript safety core that builds explainable skincare routines from a short conversation. The LLM handles conversation; deterministic code enforces safety rules R1–R8 over a 210-product Open Beauty Facts snapshot.
+
+## Live Endpoints
+
+- [Demo page](https://demo.bilalstudio.com/skin-routine-agent) — Static one-page demo with a recorded Claude Code transcript replay, checked routine card, eval results, and setup instructions.
+- [Hosted MCP endpoint](https://demo.bilalstudio.com/skin-routine-agent/mcp) — Stateless Streamable HTTP MCP server (`POST` for JSON-RPC, `OPTIONS` for CORS preflight; `GET`/`DELETE` return `405`). No authentication required.
+- [MCP discovery document](https://demo.bilalstudio.com/skin-routine-agent/.well-known/mcp.json) — Machine-readable Streamable HTTP transport and tool metadata.
+
+## MCP Tools (Read-Only, Level 0)
+
+All four tools are pure, deterministic, idempotent, read-only computations against the bundled 210-product catalogue. They do not store user data, mutate external state, spend money, or require authentication.
+
+1. `profile_skin` — Parses free text and optional structured answers into a `SkinProfile` plus `missing[]` fields that require follow-up.
+2. `search_products` — Filters and ranks products from the local Open Beauty Facts snapshot by category, concerns, exclusions, and maximum price (synthetic EUR). Returns catalogue IDs only.
+3. `build_routine` — Builds an AM/PM routine with alternate-night active scheduling, checks it against rules R1–R8, repairs violations, and returns `status: "ok" | "over_budget" | "unavailable"` with explanations.
+4. `check_routine` — Validates any routine and `SkinProfile` against rules R1–R8 and returns structured `Violation[]` records.
+
+## Safety Rules (Deterministic Core)
+
+- `R1` — No retinoid in the same routine as AHA/BHA or benzoyl peroxide; alternate nights instead.
+- `R2` — AM routine must end with SPF 30+.
+- `R3` — Pregnancy or breastfeeding flag excludes retinoids and high-strength salicylic acid.
+- `R4` — Allergies and sensitivities exclude matching INCI ingredients, including aliases (parfum, essential oils).
+- `R5` — Sensitive skin or new to actives allows at most one active, introduced on alternate nights.
+- `R6` — Total cost must stay within the stated budget.
+- `R7` — Every product ID must exist in the local catalogue (no invented products).
+- `R8` — At most one product per step type in a routine.
+
+## Source & Documentation
+
+- [GitHub repository](https://github.com/Bilal-Studios/skin-routine-agent) — Full MIT-licensed source code (`packages/core`, `packages/mcp-server`, `apps/web`, `evals`).
+- [README](https://github.com/Bilal-Studios/skin-routine-agent/blob/main/README.md) — Architecture, quickstart, Layer A/B eval tables, and honest "What fails" notes.
+- [Connect guide](https://github.com/Bilal-Studios/skin-routine-agent/blob/main/docs/CONNECT.md) — Stdio (Claude Code, Claude Desktop), Streamable HTTP (remote clients), and MCP Inspector commands.
+- [Project plan](https://github.com/Bilal-Studios/skin-routine-agent/blob/main/docs/PLAN.md) — Spec, non-goals, decisions D1–D4, and milestones.
+- [Audience variants](https://github.com/Bilal-Studios/skin-routine-agent/blob/main/docs/VARIANTS.md) — Config-only theme and copy variants without changing core rules.
+- [Catalogue snapshot](https://github.com/Bilal-Studios/skin-routine-agent/blob/main/data/README.md) — Open Beauty Facts source, snapshot date, ODbL 1.0 attribution, and known data gaps.
+
+## Agent Behavior & Claim Boundaries
+
+- Start with `profile_skin`, ask follow-up questions only for fields in `missing[]`, and never present a routine unless it passed `check_routine` (or came cleanly from `build_routine` with `status !== "unavailable"`).
+- Use only real product IDs returned by the tools. Never invent products, real retail prices, or medical claims.
+- Always state that catalogue prices are synthetic and that product data comes from crowd-sourced Open Beauty Facts (ODbL 1.0).
+- **Not medical advice:** This is an engineering demo for general cosmetic routines only. Do not diagnose skin conditions or prescribe treatments; advise anyone with a skin condition, medication conflict, or pregnancy to consult a dermatologist.
+- No accounts, no persistent server-side conversation storage, and no image/selfie analysis.

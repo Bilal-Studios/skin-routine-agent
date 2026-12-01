@@ -49,6 +49,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={theme.links.llmsTxt}
+          title="AI Agent Docs"
+        />
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static theme script and tokens built from theme.ts, no user input */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static CSS tokens built from theme.ts */}
