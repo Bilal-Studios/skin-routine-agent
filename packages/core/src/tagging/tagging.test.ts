@@ -29,6 +29,8 @@ describe("tagIngredients: actives", () => {
     ["Aqua, Retinaldehyde", "retinoid"],
     ["Aqua, Retinyl Palmitate", "retinoid"],
     ["Aqua, Retinyl Acetate", "retinoid"],
+    ["Aqua, Retinyl-Retinoate", "retinoid"],
+    ["Aqua, Retinyl_Palmitate", "retinoid"],
     ["Aqua, Hydroxypinacolone Retinoate", "retinoid"],
     ["Aqua, Adapalene", "retinoid"],
     ["Aqua, Vitamin A Palmitate", "retinoid"],
@@ -75,6 +77,9 @@ describe("tagIngredients: flags", () => {
     ["Aqua, Citronellol", "fragrance"],
     ["Aqua, Hexyl Cinnamal", "fragrance"],
     ["Aqua, Benzyl Alcohol", "fragrance"],
+    ["Aqua, Linalyl Acetate", "fragrance"],
+    ["Aqua, Alpha Isomethyl Ionone", "fragrance"],
+    ["Aqua, Terpineol", "fragrance"],
     ["Aqua, Alcohol Denat.", "alcohol_denat"],
     ["Aqua, Alcohol", "alcohol_denat"],
     ["Aqua, SD Alcohol 40-B", "alcohol_denat"],
@@ -152,6 +157,32 @@ describe("resolveAvoid", () => {
     expect(avoidHits(product("Aqua, Propolis Extract"), resolveAvoid("Propolis"))).toHaveLength(1);
     expect(avoidHits(product("Aqua, Lanolin"), resolveAvoid("lanolins"))).toHaveLength(1);
     expect(avoidHits(product("Aqua, Glycerin"), resolveAvoid("propolis"))).toEqual([]);
+  });
+
+  it("expands synonyms in both directions", () => {
+    const pairs = [
+      ["octinoxate", "Aqua, Ethylhexyl Methoxycinnamate"],
+      ["ethylhexyl methoxycinnamate", "Aqua, Octinoxate"],
+      ["avobenzone", "Aqua, Butyl Methoxydibenzoylmethane"],
+      ["butyl methoxydibenzoylmethane", "Aqua, Avobenzone"],
+      ["octisalate", "Aqua, Ethylhexyl Salicylate"],
+      ["titanium dioxide", "Aqua, CI 77891"],
+      ["vitamin E", "Aqua, Tocopheryl Acetate"],
+      ["castor oil", "Ricinus Communis Seed Oil"],
+      ["Tinosorb S", "Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine"],
+    ] as const;
+    for (const [term, text] of pairs) {
+      expect(avoidHits(product(text), resolveAvoid(term)), term).toHaveLength(1);
+    }
+  });
+
+  it("matches digit-bearing INCI names regardless of spaces or hyphens", () => {
+    const p = product("Aqua, C12-15 Alkyl Benzoate, Glycerin");
+    expect(avoidHits(p, resolveAvoid("C12-15 alkyl benzoate"))).toEqual(["c12-15 alkyl benzoate"]);
+    expect(avoidHits(p, resolveAvoid("c12 15 alkyl benzoate"))).toHaveLength(1);
+    expect(
+      avoidHits(product("Aqua, C12-15 Alkyl Lactate"), resolveAvoid("c12-15 alkyl benzoate")),
+    ).toEqual([]);
   });
 
   it("does not let alcohol avoidance exclude fatty alcohols", () => {

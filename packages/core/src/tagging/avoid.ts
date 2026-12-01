@@ -1,6 +1,6 @@
 import type { Active, Flag, Product } from "../schemas/product.ts";
 import { ACTIVE_PATTERNS, FLAG_PATTERNS } from "./aliases.ts";
-import { escapeRegExp, normalizeText } from "./normalize.ts";
+import { escapeRegExp, matchForm, normalizeText } from "./normalize.ts";
 
 /** What one "avoid" term from a profile expands to. */
 export interface AvoidMatcher {
@@ -88,6 +88,45 @@ const GROUPS: readonly GroupDef[] = [
   { match: /^(?:propylene glycol)$/, patterns: [/\bpropylene glycol\b/] },
 ];
 
+/**
+ * Synonym groups: INCI names, common names and trade names for the same ingredient. A
+ * term matching any name in a group excludes every name in it, in both directions. Each
+ * group has at least one spelling that occurs in the catalogue snapshot (tested).
+ */
+export const SYNONYM_GROUPS: readonly (readonly string[])[] = [
+  ["octinoxate", "ethylhexyl methoxycinnamate", "octyl methoxycinnamate"],
+  ["avobenzone", "butyl methoxydibenzoylmethane"],
+  ["octisalate", "ethylhexyl salicylate", "octyl salicylate"],
+  ["ensulizole", "phenylbenzimidazole sulfonic acid"],
+  ["bemotrizinol", "tinosorb s", "bis-ethylhexyloxyphenol methoxyphenyl triazine"],
+  ["bisoctrizole", "tinosorb m", "methylene bis-benzotriazolyl tetramethylbutylphenol"],
+  ["uvinul a plus", "diethylamino hydroxybenzoyl hexyl benzoate"],
+  ["uvinul t 150", "octyl triazone", "ethylhexyl triazone"],
+  ["ecamsule", "mexoryl sx", "terephthalylidene dicamphor sulfonic acid"],
+  ["mexoryl xl", "drometrizole trisiloxane"],
+  ["titanium dioxide", "ci 77891"],
+  ["zinc oxide", "ci 77947"],
+  ["vitamin e", "tocopherol", "tocopheryl acetate"],
+  ["glycerin", "glycerine", "glycerol"],
+  ["castor oil", "ricinus communis"],
+  ["jojoba", "simmondsia chinensis"],
+  ["beeswax", "cera alba"],
+  ["aloe vera", "aloe barbadensis"],
+  ["sunflower oil", "helianthus annuus"],
+  ["olive oil", "olea europaea"],
+  ["witch hazel", "hamamelis virginiana"],
+  ["panthenol", "provitamin b5", "dexpanthenol"],
+];
+
+/** A regex for a literal name that tolerates space/hyphen differences ("c12 15" = "c12-15"). */
+function literal(name: string): RegExp {
+  const body = matchForm(name)
+    .split(/[\s-]+/)
+    .map(escapeRegExp)
+    .join("[\\s-]*");
+  return new RegExp(`(?:^|[^a-z0-9])${body}(?![a-z0-9])`);
+}
+
 /** Normalise a user's avoid term: lowercase, no accents, no "allergic to"-style lead-ins. */
 export function normalizeAvoidTerm(term: string): string {
   return normalizeText(term)
@@ -108,14 +147,15 @@ export function resolveAvoid(rawTerm: string): AvoidMatcher {
       patterns: group.patterns ?? [],
     };
   }
-  // Unknown term: match it literally against INCI names, singular or plural.
   const singular = term.endsWith("s") && term.length > 3 ? term.slice(0, -1) : term;
-  return {
-    term,
-    actives: [],
-    flags: [],
-    patterns: [new RegExp(`\\b(?:${escapeRegExp(term)}|${escapeRegExp(singular)})\\b`)],
-  };
+  const synonyms = SYNONYM_GROUPS.find((g) =>
+    g.some(
+      (name) => matchForm(name) === matchForm(term) || matchForm(name) === matchForm(singular),
+    ),
+  );
+  if (synonyms) return { term, actives: [], flags: [], patterns: synonyms.map(literal) };
+  // Unknown term: match it literally against INCI names, singular or plural.
+  return { term, actives: [], flags: [], patterns: [literal(term), literal(singular)] };
 }
 
 /** INCI names in a product that an avoid term excludes. Empty means the product is fine. */
@@ -125,5 +165,5 @@ export function avoidHits(product: Pick<Product, "inci">, matcher: AvoidMatcher)
     ...matcher.actives.flatMap((a) => ACTIVE_PATTERNS[a]),
     ...matcher.flags.flatMap((f) => FLAG_PATTERNS[f]),
   ];
-  return product.inci.filter((name) => patterns.some((p) => p.test(name)));
+  return product.inci.filter((name) => patterns.some((p) => p.test(matchForm(name))));
 }

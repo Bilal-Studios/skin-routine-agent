@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES } from "../schemas/product.ts";
+import { avoidHits, resolveAvoid, SYNONYM_GROUPS } from "../tagging/avoid.ts";
 import { classifyProduct, isFacialSkincare } from "./classify.ts";
+import { loadCatalogue } from "./load.ts";
 import { PRICE_RANGES_EUR, syntheticPriceEur } from "./prices.ts";
 
 const base = { categoriesTags: [] as string[], spf: null, actives: [] };
@@ -69,6 +71,17 @@ describe("syntheticPriceEur", () => {
         expect(price).toBeLessThan(max);
         expect([49, 99]).toContain(Math.round((price % 1) * 100));
       }
+    }
+  });
+});
+
+describe("synonym groups against the snapshot", () => {
+  it("each group has a spelling that occurs in the catalogue", () => {
+    const products = loadCatalogue().products;
+    for (const group of SYNONYM_GROUPS) {
+      const term = group[0] ?? "";
+      const hit = products.some((p) => avoidHits(p, resolveAvoid(term)).length > 0);
+      expect(hit, group.join(" / ")).toBe(true);
     }
   });
 });

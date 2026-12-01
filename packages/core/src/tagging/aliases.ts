@@ -1,5 +1,5 @@
 import type { Active, Flag } from "../schemas/product.ts";
-import { escapeRegExp } from "./normalize.ts";
+import { escapeRegExp, matchForm } from "./normalize.ts";
 
 // Alias tables: each pattern is tested against one normalised INCI name (lowercase, no
 // accents). Tagging errs on the side of over-flagging, because a missed tag can produce an
@@ -44,7 +44,7 @@ export const ACTIVE_PATTERNS: Record<Active, readonly RegExp[]> = {
   niacinamide: [/\bniacinamide\b/, /\bnicotinamide\b/],
 };
 
-/** The 26 EU-declarable fragrance allergens (Annex III), plus generic fragrance names. */
+/** EU-declarable fragrance allergens (Annex III): the original 26 plus the 2023 additions. */
 const FRAGRANCE_ALLERGENS = [
   "amyl cinnamal",
   "amylcinnamyl alcohol",
@@ -72,6 +72,33 @@ const FRAGRANCE_ALLERGENS = [
   "alpha-isomethyl ionone",
   "evernia prunastri",
   "evernia furfuracea",
+  // Added by Regulation (EU) 2023/1545. Over-flagging is intended: some are also used as
+  // cooling agents or solvents (menthol, camphor, trimethylbenzenepropanol).
+  "acetyl cedrene",
+  "amyl salicylate",
+  "anethole",
+  "benzaldehyde",
+  "camphor",
+  "carvone",
+  "caryophyllene",
+  "damascone",
+  "eugenyl acetate",
+  "geranyl acetate",
+  "hexadecanolactone",
+  "hexamethylindanopyran",
+  "ionone",
+  "isoeugenyl acetate",
+  "linalyl acetate",
+  "menthol",
+  "methyl salicylate",
+  "salicylaldehyde",
+  "santalol",
+  "sclareol",
+  "terpineol",
+  "terpinolene",
+  "tetramethyl acetyloctahydronaphthalenes",
+  "trimethylbenzenepropanol",
+  "vanillin",
 ];
 
 /** Plants whose oils are essential oils. Matched only when the same INCI name says "oil". */
@@ -125,7 +152,7 @@ export const FLAG_PATTERNS: Record<Flag, readonly RegExp[]> = {
     /\bfragrance\b/,
     /\bperfume\b/,
     /\baroma\b/,
-    ...FRAGRANCE_ALLERGENS.map((name) => new RegExp(`\\b${escapeRegExp(name)}\\b`)),
+    ...FRAGRANCE_ALLERGENS.map((name) => new RegExp(`\\b${escapeRegExp(matchForm(name))}\\b`)),
   ],
   alcohol_denat: [
     // Plain "alcohol" on an INCI list is ethanol. Fatty alcohols (cetyl, cetearyl) don't match.
