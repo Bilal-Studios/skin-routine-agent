@@ -18,8 +18,9 @@ internal/
 # eval scratch (published results live in evals/results/)
 evals/.runs/
 
-# OS / editors
+# OS / editors / local agent state
 .DS_Store
 .idea/
 .vscode/*
 !.vscode/extensions.json
+.claude/
