@@ -75,6 +75,8 @@ export function routineTotalEur(
   return Math.round(sum * 100) / 100;
 }
 
-export function label(p: Product): string {
-  return p.brand ? `${p.brand} ${p.name}` : p.name;
+/** "Brand Name", without repeating a brand the name already starts with. */
+export function label(p: Pick<Product, "brand" | "name">): string {
+  if (!p.brand || p.name.toLowerCase().startsWith(p.brand.toLowerCase())) return p.name;
+  return `${p.brand} ${p.name}`;
 }
