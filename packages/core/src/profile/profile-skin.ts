@@ -55,8 +55,11 @@ const SENSITIVE =
   /\b(?:sensitive|reactive|irritat\w*|stings?|stinging|burns|burning|rosacea|eczema|easily red\w*)\b(?! to\b)/;
 const NO_REACTIONS =
   /\b(?:no (?:known )?(?:allergies|allergy|reactions|sensitivities)|nothing irritates|tolerates? everything|never react\w*|not sensitive)\b/;
+// Separators vary ("breast-feeding", "breast feeding", "breastfeeding"), so allow any.
 const PREGNANT =
-  /\b(?:pregnan\w*|expecting a baby|breast ?feeding|nursing|trying to conceive|ttc)\b/;
+  /\b(?:pregnan\w*|expecting (?:a baby|a child)|i'm expecting|breast[\s-]*fe(?:e|d)\w*|chest[\s-]*feed\w*|nursing|lactating|trying (?:to conceive|for a baby)|ttc)\b/;
+const NOT_PREGNANT =
+  /\b(?:not (?:pregnant|breast[\s-]*feeding|nursing)|no pregnancy|not trying to conceive)\b/;
 const NEW_TO_ACTIVES =
   /\b(?:new to (?:actives|skin ?care|acids|retinol|retinoids|exfoliants?)|beginner|never used (?:actives|acids|retinol|retinoids|exfoliants?)|first (?:routine|skincare routine|time)|never tried (?:actives|acids|retinol|anything))\b/;
 const ALLERGY_LEAD =
@@ -80,15 +83,21 @@ function splitTerms(list: string): string[] {
     .filter(
       (t) =>
         t.length >= 2 &&
-        t.split(" ").length <= 3 &&
+        t.length <= 60 &&
+        t.split(" ").length <= 6 &&
         !/^(?:it|them|things|everything|nothing|anything)$/.test(t) &&
+        // Vague descriptions aren't ingredient names; the clause is reported as unparsed.
+        !/\b(?:of|the|stuff|things?|something|some|products?|creams?|brands?|old|certain)\b/.test(
+          t,
+        ) &&
         !looksLikeProfile(t),
     );
 }
 
 /** Allergy lists run to the end of the sentence; drop items that describe the skin instead. */
 function looksLikeProfile(term: string): boolean {
-  if (/\d|€|\b(?:skin|budget|euros?|eur|routine|face)\b/.test(term)) return true;
+  // Digits alone are a budget or age; digits inside a name ("c12-15 alkyl benzoate") are INCI.
+  if (/^[\d\s.,%-]+$|€|\b(?:skin|budget|euros?|eur|routine|face)\b/.test(term)) return true;
   return [
     ...Object.values(CONCERN_PATTERNS),
     ...Object.values(SKIN_TYPE_PATTERNS),
@@ -97,22 +106,33 @@ function looksLikeProfile(term: string): boolean {
   ].some((p) => p.test(term));
 }
 
-function parseAvoid(text: string): { terms: string[]; known: boolean } {
+/**
+ * Explicit allergy and avoid clauses, parsed on their own so full INCI names survive.
+ * `unparsed` is true when a clause was stated but yielded no ingredient name.
+ */
+function parseAvoid(text: string): { terms: string[]; known: boolean; unparsed: boolean } {
   const terms: string[] = [];
+  let unparsed = false;
   for (const m of text.matchAll(ALLERGY_LEAD)) {
     // "sensitive skin" and "reactive skin" describe the skin, not an allergen.
     const list = m[1] ?? m[2] ?? "";
     if (/^\s*skin\b/.test(list)) continue;
     const before = text.slice(Math.max(0, (m.index ?? 0) - 30), m.index);
-    if (NEGATION.test(before)) continue;
-    terms.push(...splitTerms(list));
+    if (NEGATION.test(before) || /^\s*(?:anything|nothing)\b/.test(list)) continue;
+    const found = splitTerms(list);
+    if (found.length === 0) unparsed = true;
+    terms.push(...found);
   }
-  for (const m of text.matchAll(AVOID_LEAD)) terms.push(...splitTerms(m[1] ?? ""));
+  for (const m of text.matchAll(AVOID_LEAD)) {
+    const found = splitTerms(m[1] ?? "");
+    if (found.length === 0) unparsed = true;
+    terms.push(...found);
+  }
   for (const m of text.matchAll(FREE_OF)) {
     const word = m[1] ?? m[0].replace(/[- ]free$/, "");
     terms.push(normalizeAvoidTerm(word));
   }
-  return { terms: [...new Set(terms)], known: terms.length > 0 };
+  return { terms: [...new Set(terms)], known: terms.length > 0 || unparsed, unparsed };
 }
 
 function parseBudget(text: string): number | null {
@@ -177,6 +197,12 @@ export function profileSkin(input: ProfileSkinInput): ProfileSkinOutput {
     textNotSensitive ||
     avoid.known;
   const budgetEur = answers.budgetEur ?? parseBudget(text);
+  const textPregnant = positive(text, PREGNANT).length > 0;
+  const pregnancyKnown =
+    answers.pregnant !== undefined ||
+    textPregnant ||
+    positive(text, NOT_PREGNANT).length > 0 ||
+    negated(text, PREGNANT);
 
   const concerns = new Set<Concern>([...parseConcerns(text), ...(answers.concerns ?? [])]);
   if (/\brosacea\b/.test(text)) concerns.add("redness");
@@ -185,7 +211,7 @@ export function profileSkin(input: ProfileSkinInput): ProfileSkinOutput {
     skinType: skinType ?? "normal",
     sensitive: sensitive ?? false,
     newToActives: answers.newToActives ?? positive(text, NEW_TO_ACTIVES).length > 0,
-    pregnant: answers.pregnant ?? positive(text, PREGNANT).length > 0,
+    pregnant: answers.pregnant ?? textPregnant,
     concerns: CONCERNS.filter((c) => concerns.has(c)),
     avoid: [...new Set(allergies)].filter((t) => t.length >= 2).slice(0, 20),
     budgetEur,
@@ -195,5 +221,7 @@ export function profileSkin(input: ProfileSkinInput): ProfileSkinOutput {
   if (skinType === null) missing.push("skinType");
   if (!reactionsKnown) missing.push("reactions");
   if (budgetEur === null) missing.push("budget");
+  if (!pregnancyKnown) missing.push("pregnancy");
+  if (answers.allergies === undefined && avoid.unparsed) missing.push("allergies");
   return { profile, missing };
 }

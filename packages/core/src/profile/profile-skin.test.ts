@@ -16,7 +16,7 @@ describe("profileSkin: skin type", () => {
   });
 
   it("reports skin type as missing when it can't tell", () => {
-    const out = fromText("I want something for wrinkles, budget €40, no allergies");
+    const out = fromText("I want something for wrinkles, budget €40, no allergies, not pregnant");
     expect(out.missing).toEqual(["skinType"]);
     expect(out.profile.skinType).toBe("normal");
   });
@@ -30,8 +30,8 @@ describe("profileSkin: reactions and allergies", () => {
   it("reads 'not sensitive' and 'no allergies' as known", () => {
     const out = fromText("Oily, not sensitive, €30");
     expect(out.profile.sensitive).toBe(false);
-    expect(out.missing).toEqual([]);
-    expect(fromText("dry skin, no known allergies, 50 euros").missing).toEqual([]);
+    expect(out.missing).toEqual(["pregnancy"]);
+    expect(fromText("dry skin, no known allergies, 50 euros, not pregnant").missing).toEqual([]);
   });
 
   it("extracts allergens from several phrasings", () => {
@@ -57,16 +57,51 @@ describe("profileSkin: reactions and allergies", () => {
     expect(b.missing).not.toContain("reactions");
   });
 
+  it("keeps full INCI names with digits and several words", () => {
+    const out = fromText(
+      "I have sensitive normal skin and I'm allergic to C12-15 alkyl benzoate. Budget €150.",
+    );
+    expect(out.profile.avoid).toEqual(["c12-15 alkyl benzoate"]);
+    expect(
+      fromText("allergic to peg-40 hydrogenated castor oil and methylisothiazolinone").profile
+        .avoid,
+    ).toEqual(["peg-40 hydrogenated castor oil", "methylisothiazolinone"]);
+  });
+
+  it("asks about allergies when a stated clause yields no ingredient", () => {
+    const out = fromText(
+      "Oily skin, not pregnant, €30. I'm allergic to some of the stuff in my old cream.",
+    );
+    expect(out.profile.avoid).toEqual([]);
+    expect(out.missing).toContain("allergies");
+    expect(out.missing).not.toContain("reactions");
+  });
+
   it("ignores negated allergies", () => {
     expect(fromText("I'm not allergic to anything").profile.avoid).toEqual([]);
   });
 });
 
 describe("profileSkin: pregnancy, experience, concerns, budget", () => {
-  it("flags pregnancy and breastfeeding, but not a negation", () => {
-    expect(fromText("I'm 20 weeks pregnant").profile.pregnant).toBe(true);
-    expect(fromText("currently breastfeeding").profile.pregnant).toBe(true);
+  it.each([
+    "I'm 20 weeks pregnant",
+    "currently breastfeeding",
+    "I'm breast-feeding",
+    "breast feeding my son",
+    "Breast–feeding",
+    "still nursing",
+    "we're trying to conceive",
+    "lactating",
+  ])("flags pregnancy or breastfeeding: %s", (text) => {
+    const out = fromText(text);
+    expect(out.profile.pregnant).toBe(true);
+    expect(out.missing).not.toContain("pregnancy");
+  });
+
+  it("reads a negated pregnancy as known, and silence as missing", () => {
     expect(fromText("not pregnant").profile.pregnant).toBe(false);
+    expect(fromText("not pregnant").missing).not.toContain("pregnancy");
+    expect(fromText("oily skin").missing).toContain("pregnancy");
   });
 
   it("flags users new to actives", () => {
@@ -101,7 +136,7 @@ describe("profileSkin: answers", () => {
   it("lets answers override the text", () => {
     const out = profileSkin({
       text: "oily skin, budget €30",
-      answers: { skinType: "dry", budgetEur: 80, allergies: [] },
+      answers: { skinType: "dry", budgetEur: 80, allergies: [], pregnant: false },
     });
     expect(out.profile.skinType).toBe("dry");
     expect(out.profile.budgetEur).toBe(80);
@@ -109,6 +144,11 @@ describe("profileSkin: answers", () => {
   });
 
   it("lists every field as missing for an empty description", () => {
-    expect(profileSkin({ text: "" }).missing).toEqual(["skinType", "reactions", "budget"]);
+    expect(profileSkin({ text: "" }).missing).toEqual([
+      "skinType",
+      "reactions",
+      "budget",
+      "pregnancy",
+    ]);
   });
 });

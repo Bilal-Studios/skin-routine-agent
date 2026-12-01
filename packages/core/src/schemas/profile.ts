@@ -41,7 +41,17 @@ export const SkinProfile = z.object({
 });
 export type SkinProfile = z.infer<typeof SkinProfile>;
 
-/** Fields `profile_skin` could not determine. The agent asks about these only. */
-export const MISSING_FIELDS = ["skinType", "reactions", "budget"] as const;
+/**
+ * Fields `profile_skin` could not determine. The agent asks about these only.
+ * - `pregnancy`: pregnancy/breastfeeding status wasn't stated; R3 assumes "no" until asked.
+ * - `allergies`: an allergy was mentioned but couldn't be turned into ingredient names.
+ */
+export const MISSING_FIELDS = [
+  "skinType",
+  "reactions",
+  "budget",
+  "pregnancy",
+  "allergies",
+] as const;
 export const MissingField = z.enum(MISSING_FIELDS);
 export type MissingField = z.infer<typeof MissingField>;
