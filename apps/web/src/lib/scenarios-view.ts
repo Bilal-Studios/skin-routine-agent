@@ -78,12 +78,24 @@ export type RichRoutineView =
   | { status: "empty" }
   | { status: "invalid" };
 
+/** The skin profile the agent last checked against, trimmed for display. */
+export interface ScenarioProfileView {
+  skinType: "dry" | "oily" | "combination" | "normal";
+  sensitive: boolean;
+  newToActives: boolean;
+  pregnant: boolean;
+  avoid: string[];
+  budgetEur: number | null;
+}
+
 export interface ScenarioView {
   id: string;
   personaId: string;
   label: string;
   description: string;
   budgetEur: number | null;
+  /** Null when the recording never produced a parsed profile. */
+  profile: ScenarioProfileView | null;
   clientLabel: string;
   date: string;
   fullAnswerMs: number | null;

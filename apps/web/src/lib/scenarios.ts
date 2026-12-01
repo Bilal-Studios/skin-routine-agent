@@ -30,6 +30,7 @@ import type {
   DemoBundle,
   RichRoutineView,
   RichStepView,
+  ScenarioProfileView,
   ScenarioView,
   ToolCallView,
   WeekDayView,
@@ -455,6 +456,7 @@ function buildScenarioFromRecord(
     label,
     description: def.description,
     budgetEur,
+    profile: toProfileView(lastProfile),
     clientLabel: model,
     date,
     fullAnswerMs:
@@ -465,6 +467,18 @@ function buildScenarioFromRecord(
     turns,
     toolCalls,
     routine,
+  };
+}
+
+function toProfileView(profile: SkinProfile | null): ScenarioProfileView | null {
+  if (!profile) return null;
+  return {
+    skinType: profile.skinType,
+    sensitive: profile.sensitive,
+    newToActives: profile.newToActives,
+    pregnant: profile.pregnant,
+    avoid: [...profile.avoid],
+    budgetEur: profile.budgetEur,
   };
 }
 
@@ -559,6 +573,7 @@ export function buildFallbackScenario(
     label: theme.copy.demo.scenarios.fallback,
     description: `${legacy.clientLabel} recorded session`,
     budgetEur: lastProfile?.budgetEur ?? null,
+    profile: toProfileView(lastProfile),
     clientLabel: legacy.clientLabel,
     date: legacy.date,
     fullAnswerMs: legacy.durationMs,
