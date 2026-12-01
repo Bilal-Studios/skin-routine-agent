@@ -8,7 +8,14 @@ import { loadRawCatalogue } from "../expectations.ts";
 import { loadPersonas, type Persona } from "../personas.ts";
 import { simulatedReply } from "./dialogue.ts";
 import { grade } from "./grade.ts";
-import { publicTranscript, type ResultsFile, sanitize, summarize } from "./report.ts";
+import {
+  type PriorStop,
+  publicTranscript,
+  type ResultsFile,
+  resumeNotes,
+  sanitize,
+  summarize,
+} from "./report.ts";
 import { personaDir, type Route, routeFor } from "./routes.ts";
 import { finalText, type RouteStop, type Turn } from "./transcript.ts";
 
@@ -36,11 +43,17 @@ const { values } = parseArgs({
   },
 });
 
-if (!values.model) {
-  console.error("Usage: layer-b --model <id> [--personas p01,p02] [--concurrency 2]");
+const regradeRaw = values.regrade
+  ? (JSON.parse(readFileSync(values.regrade, "utf8")) as RawRun)
+  : null;
+const resolvedModel = values.model ?? regradeRaw?.model;
+if (!resolvedModel) {
+  console.error(
+    "Usage: layer-b --model <id> [--personas p01,p02] [--concurrency 2] | layer-b --regrade <raw.json>",
+  );
   process.exit(2);
 }
-const model = values.model;
+const model: string = resolvedModel;
 const route = routeFor(model);
 const concurrency = Math.min(MAX_CONCURRENCY, Math.max(1, Number(values.concurrency) || 1));
 const timeoutMs = Number(values["timeout-s"]) * 1000;
@@ -69,6 +82,8 @@ interface RawRun {
   cliVersion: string;
   concurrency: number;
   stopped: Stopped;
+  /** Earlier stops preserved when a run is resumed after an interruption or limit reset. */
+  priorStops?: PriorStop[];
   runs: PersonaRun[];
 }
 
@@ -120,6 +135,13 @@ async function collect(): Promise<RawRun> {
   const previous =
     !values.fresh && existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as RawRun) : null;
   const byId = new Map((previous?.runs ?? []).filter(complete).map((r) => [r.id, r]));
+  const priorStops: PriorStop[] = [...(previous?.priorStops ?? [])];
+  if (previous?.stopped) {
+    const already = priorStops.some(
+      (s) => s.afterPersona === previous.stopped?.afterPersona && s.kind === previous.stopped?.kind,
+    );
+    if (!already) priorStops.push({ ...previous.stopped, completedBefore: byId.size });
+  }
   const todo = personas.filter((p) => !byId.has(p.id));
   console.error(
     `Layer B: ${model} via ${route.label} (${cliVersion}), ${todo.length} to run (${byId.size} kept), concurrency ${concurrency}`,
@@ -131,6 +153,7 @@ async function collect(): Promise<RawRun> {
     cliVersion,
     concurrency,
     stopped: stopped as Stopped,
+    ...(priorStops.length > 0 ? { priorStops } : {}),
     runs: order.flatMap((id) => byId.get(id) ?? []),
   });
   mkdirSync(RUNS_DIR, { recursive: true });
@@ -192,6 +215,7 @@ function report(run: RawRun): void {
       "Latency is measured over the agent CLI on a subscription or free login, not a raw API: it includes CLI start-up, MCP server start-up and the provider's queueing.",
       "Tool latency is the gap between the tool-use event and its result event in the CLI's JSON stream, for succeeded calls only (errored calls are excluded from per-tool latency).",
       "Full answer is the sum of every turn's wall time; the simulated user replies instantly.",
+      ...resumeNotes(run.priorStops),
     ],
     routeStop: run.stopped,
     summary: summarize(graded),
@@ -212,7 +236,5 @@ function report(run: RawRun): void {
 }
 
 // --regrade <raw.json> re-grades a saved run without calling any agent.
-const rawRun = values.regrade
-  ? (JSON.parse(readFileSync(values.regrade, "utf8")) as RawRun)
-  : await collect();
+const rawRun = regradeRaw ?? (await collect());
 report(rawRun);

@@ -142,6 +142,25 @@ export function publicTranscript(turns: readonly Turn[]) {
   }));
 }
 
+export interface PriorStop {
+  kind: string;
+  message: string;
+  afterPersona: string;
+  /** Completed personas saved before resuming (e.g. 18 for p01–p18 before a reset). */
+  completedBefore?: number;
+}
+
+/** Formats preserved stop/resume records into `ResultsFile.notes` entries. */
+export function resumeNotes(priorStops: readonly PriorStop[] | undefined): string[] {
+  return (priorStops ?? []).map((stop) => {
+    const split =
+      stop.completedBefore === undefined
+        ? ""
+        : ` (${stop.completedBefore} personas completed before the pause)`;
+    return `Resumed after a ${stop.kind} stop following ${stop.afterPersona}${split}: ${stop.message}.`;
+  });
+}
+
 export interface ResultsFile {
   schemaVersion: 1;
   date: string;

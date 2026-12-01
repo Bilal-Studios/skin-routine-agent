@@ -9,6 +9,7 @@ import {
   type ResultsFile,
   renderTable,
   renderToolTable,
+  resumeNotes,
   sanitize,
   summarize,
 } from "./report.ts";
@@ -723,5 +724,21 @@ describe("reporting", () => {
       "| `m1` | 4.2 s / 4.2 s | 60 ms / 60 ms (n=1) | 40 ms / 40 ms (n=1) | 3000 / 300 |",
     );
     expect(lines[3]).toContain("| `m2` | 3.1 s / 3.1 s | – | 15 ms / 15 ms (n=1) | 500 / 50 |");
+  });
+
+  it("formats preserved stop/resume metadata into results notes", () => {
+    expect(resumeNotes(undefined)).toEqual([]);
+    expect(
+      resumeNotes([
+        {
+          kind: "limit",
+          message: "5-hour subscription usage limit (p01–p18 ran before reset, p19–p30 after)",
+          afterPersona: "p18",
+          completedBefore: 18,
+        },
+      ]),
+    ).toEqual([
+      "Resumed after a limit stop following p18 (18 personas completed before the pause): 5-hour subscription usage limit (p01–p18 ran before reset, p19–p30 after).",
+    ]);
   });
 });
