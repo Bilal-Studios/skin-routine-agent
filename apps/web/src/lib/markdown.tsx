@@ -1,15 +1,19 @@
 import type { ReactNode } from "react";
 
 /**
- * A small Markdown renderer for the recorded reply: paragraphs, bold, `- ` lists and pipe
- * tables. Everything is rendered as React text, so raw HTML in the source is never parsed.
+ * A small, safe Markdown renderer for recorded assistant replies: paragraphs, headings,
+ * bold, inline code, unordered (`- `) and ordered (`1. `) lists, and pipe tables.
+ * Everything is rendered as React text nodes, so raw HTML in the source is never parsed.
  */
 
 function inline(text: string, key: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) => {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) => {
     const id = `${key}-${i}`;
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return <strong key={id}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return <code key={id}>{part.slice(1, -1)}</code>;
     }
     return part;
   });
@@ -26,6 +30,9 @@ function cells(row: string): string[] {
 
 const isRow = (line: string) => line.trim().startsWith("|");
 const isDivider = (line: string) => /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$/.test(line.trim());
+const isUnordered = (line: string) => /^\s*[-*]\s+/.test(line);
+const isOrdered = (line: string) => /^\s*\d+\.\s+/.test(line);
+const isHeading = (line: string) => /^#{1,3}\s+/.test(line.trim());
 
 export function Markdown({ source, tableClass }: { source: string; tableClass?: string }) {
   const lines = source.replace(/\r\n/g, "\n").split("\n");
@@ -45,53 +52,83 @@ export function Markdown({ source, tableClass }: { source: string; tableClass?: 
       i += 2;
       while (i < lines.length && isRow(lines[i] ?? "")) rows.push(cells(lines[i++] ?? ""));
       blocks.push(
-        <table key={key} className={tableClass}>
-          {caption ? <caption>{caption}</caption> : null}
-          <thead>
-            <tr>
-              {head.map((h) => (
-                <th key={h} scope="col">
-                  {inline(h, `${key}h${h}`)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r, ri) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: static rows rendered once at build time
-              <tr key={ri}>
-                {r.map((c, ci) => {
-                  const label = head[ci] ?? "";
-                  return ci === 0 ? (
-                    <th key={label} scope="row" data-label={label}>
-                      {inline(c, `${key}${ri}${ci}`)}
-                    </th>
-                  ) : (
-                    <td key={label} data-label={label}>
-                      {inline(c, `${key}${ri}${ci}`)}
-                    </td>
-                  );
-                })}
+        <div key={key} className="md-table-wrap">
+          <table className={tableClass}>
+            {caption ? <caption>{caption}</caption> : null}
+            <thead>
+              <tr>
+                {head.map((h, hi) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: static markdown table columns
+                  <th key={`${hi}-${h}`} scope="col">
+                    {inline(h, `${key}h${hi}`)}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>,
+            </thead>
+            <tbody>
+              {rows.map((r, ri) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: static markdown rows
+                <tr key={ri}>
+                  {r.map((c, ci) => {
+                    const label = head[ci] ?? "";
+                    return ci === 0 ? (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: static markdown cells
+                      <th key={`${ci}-${label}`} scope="row" data-label={label}>
+                        {inline(c, `${key}${ri}${ci}`)}
+                      </th>
+                    ) : (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: static markdown cells
+                      <td key={`${ci}-${label}`} data-label={label}>
+                        {inline(c, `${key}${ri}${ci}`)}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
       );
       caption = null;
       continue;
     }
-    if (/^\s*-\s+/.test(line)) {
+    if (isHeading(line)) {
+      const text = line.trim().replace(/^#{1,3}\s+/, "");
+      blocks.push(
+        <p key={key} className="md-heading">
+          <strong>{inline(text, key)}</strong>
+        </p>,
+      );
+      i++;
+      continue;
+    }
+    if (isUnordered(line)) {
       const items: string[] = [];
-      while (i < lines.length && /^\s*-\s+/.test(lines[i] ?? "")) {
-        items.push((lines[i++] ?? "").replace(/^\s*-\s+/, ""));
+      while (i < lines.length && isUnordered(lines[i] ?? "")) {
+        items.push((lines[i++] ?? "").replace(/^\s*[-*]\s+/, ""));
       }
       blocks.push(
-        <ul key={key}>
+        <ul key={key} className="md-list">
           {items.map((item, ii) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: static list rendered once at build time
+            // biome-ignore lint/suspicious/noArrayIndexKey: static markdown list items
             <li key={ii}>{inline(item, `${key}${ii}`)}</li>
           ))}
         </ul>,
+      );
+      continue;
+    }
+    if (isOrdered(line)) {
+      const items: string[] = [];
+      while (i < lines.length && isOrdered(lines[i] ?? "")) {
+        items.push((lines[i++] ?? "").replace(/^\s*\d+\.\s+/, ""));
+      }
+      blocks.push(
+        <ol key={key} className="md-olist">
+          {items.map((item, ii) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: static markdown ordered list items
+            <li key={ii}>{inline(item, `${key}${ii}`)}</li>
+          ))}
+        </ol>,
       );
       continue;
     }
@@ -107,7 +144,9 @@ export function Markdown({ source, tableClass }: { source: string; tableClass?: 
       i < lines.length &&
       (lines[i] ?? "").trim() !== "" &&
       !isRow(lines[i] ?? "") &&
-      !/^\s*-\s+/.test(lines[i] ?? "")
+      !isUnordered(lines[i] ?? "") &&
+      !isOrdered(lines[i] ?? "") &&
+      !isHeading(lines[i] ?? "")
     ) {
       para.push(lines[i++] ?? "");
     }
