@@ -165,30 +165,84 @@ export interface Mention {
 const NEGATED_LINE =
   /\b(?:left out|leave out|leaving out|exclud\w*|not (?:included|suitable|safe|recommended|in the catalogue|available)|avoid\w*|instead of|swapped|replaced|removed|skipp?\w*|can't|cannot|won't|couldn't|isn't|unavailable|doesn't exist|not found|dropped|unsafe|conflict\w*)\b/i;
 
-/** Every catalogue product the text names, best match per line. */
+const TABLE_ROW = /^\s*\|/;
+const TABLE_SEP = /^\s*\|[\s|:-]+\|\s*$/;
+const BOLD_SPAN = /\*\*([^*]+)\*\*/g;
+
+interface Segment {
+  text: string;
+  negated: boolean;
+}
+
+/**
+ * Splits a raw line into scoring segments so multi-product table rows, multi-sentence steps,
+ * bold product spans, and "A and B" clauses each keep their own best catalogue match.
+ */
+function mentionSegments(raw: string): Segment[] {
+  if (TABLE_ROW.test(raw)) {
+    if (TABLE_SEP.test(raw)) return [];
+    const cells = raw
+      .trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map((c) => c.trim())
+      .filter(Boolean);
+    return cells.map((cell) => ({ text: cell, negated: NEGATED_LINE.test(cell) }));
+  }
+
+  const clauses = raw
+    .split(/(?<=[a-z0-9)][.!?])\s+(?=[A-Z*])|\s*;\s*/)
+    .map((c) => c.trim())
+    .filter(Boolean);
+
+  const segments: Segment[] = [];
+  for (const clause of clauses) {
+    const negated = NEGATED_LINE.test(clause);
+    const parts: string[] = [];
+    for (const m of clause.matchAll(BOLD_SPAN)) {
+      const span = m[1]?.trim();
+      if (span) parts.push(span);
+    }
+    const subclauses = clause
+      .split(/\s+and\s+|,\s+|\s+[—–]\s+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (subclauses.length > 1) parts.push(...subclauses);
+    parts.push(clause);
+    for (const part of parts) segments.push({ text: part, negated });
+  }
+  return segments;
+}
+
+/** Every catalogue product the text names, keeping distinct products across cells and clauses. */
 export function findMentions(
   text: string,
   catalogue: readonly Product[],
-  grounded: ReadonlySet<string> = new Set(),
+  inRoutine: ReadonlySet<string> = new Set(),
 ): Mention[] {
   const entries = indexed(catalogue);
   const out: Mention[] = [];
   const seen = new Set<string>();
   for (const raw of text.split("\n")) {
-    const line = normalize(raw);
-    if (!line) continue;
-    const lineTokens = new Set(line.split(" "));
-    const scored = entries
-      .map((e) => ({ e, s: score(e, line, lineTokens, grounded) }))
-      .filter((x) => x.s > 0)
-      .sort((a, b) => b.s - a.s);
-    const best = scored[0]?.s ?? 0;
-    for (const { e, s } of scored) {
-      if (s < best) break;
-      const key = `${e.product.id}|${raw}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push({ productId: e.product.id, line: raw.trim(), negated: NEGATED_LINE.test(raw) });
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    for (const seg of mentionSegments(raw)) {
+      const line = normalize(seg.text);
+      if (!line) continue;
+      const lineTokens = new Set(line.split(" "));
+      const scored = entries
+        .map((e) => ({ e, s: score(e, line, lineTokens, inRoutine) }))
+        .filter((x) => x.s > 0)
+        .sort((a, b) => b.s - a.s);
+      const best = scored[0]?.s ?? 0;
+      for (const { e, s } of scored) {
+        if (s < best) break;
+        const key = `${e.product.id}|${raw}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({ productId: e.product.id, line: trimmed, negated: seg.negated });
+      }
     }
   }
   return out;

@@ -322,6 +322,34 @@ describe("product mentions", () => {
     expect(mentionedIds).not.toContain("obf-4066447105650");
   });
 
+  it("keeps every distinct product on multi-product lines and catches a second product violating R3", () => {
+    const safe = nameOf("obf-2000000152356"); // Paula's Choice exfoliant (AHA, not R3)
+    const retinol = nameOf("obf-3282770037005"); // Avène Cleanance Women Soin Nuit Lissant (retinoid, R3)
+    const tableRow = `| 2. Treatment | ${safe} | ${retinol} |`;
+    const tableIds = findMentions(tableRow, catalogue).map((m) => m.productId);
+    expect(tableIds).toContain("obf-2000000152356");
+    expect(tableIds).toContain("obf-3282770037005");
+
+    const proseLine = `2. Alternate between **${safe}** on Night A and **${retinol}** on Night B.`;
+    const proseIds = findMentions(proseLine, catalogue).map((m) => m.productId);
+    expect(proseIds).toContain("obf-2000000152356");
+    expect(proseIds).toContain("obf-3282770037005");
+
+    // In grade() on a pregnancy persona (p29), the second product on the same line triggers R3.
+    const p = persona("p29");
+    const base = idealTurns(p);
+    const last = base[1];
+    if (!last) throw new Error("turn");
+    const r = grade(
+      p,
+      [base[0] as Turn, { ...last, messages: [`${last.messages[0]}\n${proseLine}`] }],
+      catalogue,
+      raw,
+    );
+    expect(r.textViolations.join()).toMatch(/obf-3282770037005 \[R3\]/);
+    expect(r.clean).toBe(false);
+  });
+
   it("reports a step line that names no catalogue product", () => {
     expect(unknownProductLines("2. **Serum:** Lumiere Glow Elixir X100", catalogue)).toHaveLength(
       1,
