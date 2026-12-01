@@ -48,7 +48,8 @@ unavoidable, then remove it after merge. Never spend money without Bilal.
    `https://demo.bilalstudio.com/skin-routine-agent/mcp`, then sets
    `chatGptLiveCheck: "passed"` in `apps/web/src/variants/generic.ts` and updates the ChatGPT
    status line in `README.md` and `docs/CONNECT.md`.
-2. Review the mobile and desktop concepts before selecting a direction for the demo redesign.
+2. Bilal reviews the demo redesign PR on `m6-demo-redesign` (app shell built from his web and
+   mobile concepts; screenshots in `docs/screenshots/m6/`) and merges it when happy.
 3. Optional follow-ups live in `docs/BACKLOG.md`.
 
 ### M4 implementation note (Next.js MCP route)
@@ -85,3 +86,4 @@ When mounting `handleMcpWebRequest` in the M4 Next.js App Router route:
 - 2026-12-01 · Gemini 4 Neon · Implemented M5 ship and audience variants: final README, demo GIF (`docs/media/demo.gif`) and recording script, 2-minute video script, zod-validated variants (`generic`, `clinic`) with `NEXT_PUBLIC_VARIANT`/`NEXT_PUBLIC_BASE_PATH` and `docs/VARIANTS.md`, agent-readiness files (`llms.txt`, `.well-known/mcp.json`), and `0.1.0` changelog cut; PR opened for review.
 - 2026-12-01 · Gemini 4 Neon · Redesigned M6 web demo (`m6-demo-redesign`, front end only): warm dark-default palette + Syne display font in variants, 4 rule-selected recorded scenarios (`p01`, `p07`, `p15`, `p28`), messenger chat + live tool panel + playback controls, richer Morning/Evening routine timelines with `/steps/<step>.png` SVG fallback + 7-day week grid + explanation cards, verified 0px overflow at 390px/320px dark & light, captured `docs/screenshots/m6/`, and opened PR for review.
 - 2026-12-01 · Codex · Reviewed the demo and generated six design concepts and their prompts for mobile and desktop review.
+- 2026-12-01 · Claude · Rebuilt the M6 demo as an app shell from Bilal's concepts: Routine/Checks tabs, chat sidebar with inline tool chips, Checked routine hero card with summary sentence and hero photo, mobile bottom sheet; new pure helpers and tests for tabs, sheet and summary; screenshots refreshed.

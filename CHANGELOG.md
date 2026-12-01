@@ -23,6 +23,17 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
     explanation cards.
   - Restyled hero, architecture strip, eval results, what-fails, connect and footer; M6 desktop
     and mobile screenshots (including mid-playback) in `docs/screenshots/m6/`.
+  - Rebuilt the demo as an app shell following the owner's concept: a top bar with Routine |
+    Checks tabs (a keyboard tablist with `?tab=checks` / `#checks` deep links), a scenario picker,
+    Restart and theme control; a 380 px Conversation sidebar with tool calls as inline chips
+    (gold glow while running, check and latency when done, JSON popover on click) and a composer
+    with Play/Pause, 1×/2× and Skip; and a "Checked routine" hero card with a profile-based summary
+    sentence, a Skin type / Exclusions / Budget row, a faded product photo, Morning and Evening
+    (Night A / Night B) cards with "How to use" disclosures, a total-cost budget bar, and Week at a
+    glance and Why these choices below. The routine shows a skeleton until playback finishes.
+  - Mobile (< 1024 px): chat on top with the routine in a draggable bottom sheet (tap, drag or
+    keyboard; AM | PM tabs inside). The technical proof (architecture, rules, evals, failures,
+    connect, footer) moved to the Checks tab. Without JavaScript both tabs render stacked.
 
 ## [0.1.0] - 2026-12-01
 
