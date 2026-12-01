@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Product } from "../schemas/product.ts";
 import type { AmStep, PmSchedule, PmStep, RoutineSteps } from "../schemas/routine.ts";
-import { CATALOGUE, makeProfile, P } from "../test-fixtures.ts";
+import { CATALOGUE, makeProduct, makeProfile, P } from "../test-fixtures.ts";
 import { checkRoutine, RULES } from "./index.ts";
 
 const am = (...products: Product[]): AmStep[] =>
@@ -101,6 +101,20 @@ describe("R3 pregnancy", () => {
     const r = { ...base(), pm: pm([P.cleanser], [P.retinolSerum, "night_a"], [P.moisturiser]) };
     expect(ids(r, pregnant)).toEqual(["R3"]);
     expect(ids(r)).toEqual([]);
+  });
+
+  it("treats an advertised or strong salicylic acid wash as high strength", () => {
+    const named = makeProduct("cleanser", "Aqua, Salicylic Acid", {
+      name: "10% Salicylic Acid Wash",
+    });
+    const unnamedStrong = makeProduct("cleanser", "Aqua, Salicylic Acid (3%)", {
+      name: "Daily Gel",
+    });
+    const catalogue = [...CATALOGUE, named, unnamedStrong];
+    for (const p of [named, unnamedStrong]) {
+      const r = { ...base(), am: am(p, P.moisturiser, P.spf50) };
+      expect(checkRoutine(r, pregnant, catalogue).map((v) => v.ruleId)).toEqual(["R3"]);
+    }
   });
 
   it("flags leave-on BHA but allows a rinse-off BHA cleanser", () => {

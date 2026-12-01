@@ -1,9 +1,9 @@
 import { MIN_SPF } from "../rules/r2-spf-last.ts";
+import { isHighStrengthBha } from "../rules/r3-pregnancy.ts";
 import {
   type Active,
   type Category,
   hasStrongActive,
-  isLeaveOn,
   type Product,
   STRONG_ACTIVES,
 } from "../schemas/product.ts";
@@ -25,11 +25,11 @@ export function exclusionFor(p: Product, profile: SkinProfile): Exclusion | null
       reason: "it contains a retinoid, which is avoided in pregnancy and breastfeeding",
     };
   }
-  if (profile.pregnant && p.actives.includes("bha") && isLeaveOn(p.category)) {
+  if (profile.pregnant && isHighStrengthBha(p)) {
     return {
       ruleId: "R3",
       reason:
-        "it is a leave-on salicylic acid product, which is avoided in pregnancy and breastfeeding",
+        "it counts as high-strength salicylic acid, which is avoided in pregnancy and breastfeeding",
     };
   }
   for (const term of profile.avoid) {
