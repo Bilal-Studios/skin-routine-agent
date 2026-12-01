@@ -14,6 +14,7 @@ export const ACTIVE_PATTERNS: Record<Active, readonly RegExp[]> = {
     /\bhydroxypinacolone retinoate\b/,
     /\bretinoic acid\b/,
     /\b(?:tretinoin|isotretinoin|adapalene|tazarotene|trifarotene)\b/,
+    /\bvitamin a\b/, // non-INCI label wording, e.g. "vitamin a palmitate"
   ],
   aha: [
     /\bglycolic acid\b/,
@@ -37,6 +38,7 @@ export const ACTIVE_PATTERNS: Record<Active, readonly RegExp[]> = {
     /\b(?:sodium|magnesium) ascorbyl phosphate\b/,
     /\bascorbyl (?:glucoside|tetraisopalmitate)\b/,
     /\btetrahexyldecyl ascorbate\b/,
+    /\bvitamin c\b/, // non-INCI label wording, found in the M1 spot-check
     // Ascorbyl palmitate and sodium ascorbate are left out: trace antioxidants, not actives.
   ],
   niacinamide: [/\bniacinamide\b/, /\bnicotinamide\b/],

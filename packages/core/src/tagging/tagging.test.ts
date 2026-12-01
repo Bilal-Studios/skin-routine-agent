@@ -31,6 +31,7 @@ describe("tagIngredients: actives", () => {
     ["Aqua, Retinyl Acetate", "retinoid"],
     ["Aqua, Hydroxypinacolone Retinoate", "retinoid"],
     ["Aqua, Adapalene", "retinoid"],
+    ["Aqua, Vitamin A Palmitate", "retinoid"],
     ["Aqua, Glycolic Acid", "aha"],
     ["Aqua, Lactic Acid", "aha"],
     ["Aqua, Mandelic Acid", "aha"],
@@ -45,6 +46,7 @@ describe("tagIngredients: actives", () => {
     ["Aqua, Sodium Ascorbyl Phosphate", "vitamin_c"],
     ["Aqua, Ascorbyl Glucoside", "vitamin_c"],
     ["Aqua, Tetrahexyldecyl Ascorbate", "vitamin_c"],
+    ["Sodium Chloride, Fragrance, Vitamin C", "vitamin_c"],
     ["Aqua, Niacinamide", "niacinamide"],
   ] as const)("%s -> %s", (text, active) => {
     expect(tag(text).actives).toContain(active);
@@ -56,6 +58,8 @@ describe("tagIngredients: actives", () => {
     ["Aqua, Sodium Lactate", "aha"],
     ["Aqua, Ascorbyl Palmitate", "vitamin_c"],
     ["Aqua, Sodium Hyaluronate", "bha"],
+    ["Aqua, Ethylhexyl Salicylate", "bha"],
+    ["Aqua, Methyl Lactate", "aha"],
   ] as const)("%s is not %s", (text, active) => {
     expect(tag(text).actives).not.toContain(active);
   });
@@ -88,6 +92,9 @@ describe("tagIngredients: flags", () => {
     ["Aqua, Simmondsia Chinensis Seed Oil, Helianthus Annuus Seed Oil", "essential_oils"],
     ["Aqua, Olea Europaea Fruit Oil", "essential_oils"],
     ["Aqua, Glycerin", "fragrance"],
+    ["Aqua, Phenethyl Alcohol", "alcohol_denat"],
+    ["Aqua, Rosmarinus Officinalis Leaf Extract", "essential_oils"],
+    ["Aqua, Citrus Limon Fruit Extract", "essential_oils"],
   ] as const)("%s is not %s", (text, flag) => {
     expect(tag(text).flags).not.toContain(flag);
   });
