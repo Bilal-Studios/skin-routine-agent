@@ -1,0 +1,1038 @@
+{
+  "tools": [
+    {
+      "name": "profile_skin",
+      "title": "Profile Skin",
+      "description": "Call this first when a user describes their skin, concerns, reactions, pregnancy status, or budget in free text or structured answers. Maps text and/or answers deterministically into a validated SkinProfile and returns `missing[]` for any fields that fell back to defaults. Ask follow-up questions ONLY for the fields listed in `missing[]` (including `pregnancy` or `allergies` when present), then call `profile_skin` again with `answers` or pass the completed profile to `build_routine`.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "answers": {
+                "type": "object",
+                "properties": {
+                  "skinType": {
+                    "type": "string",
+                    "enum": ["dry", "oily", "combination", "normal"]
+                  },
+                  "sensitive": {
+                    "type": "boolean"
+                  },
+                  "newToActives": {
+                    "type": "boolean"
+                  },
+                  "pregnant": {
+                    "type": "boolean"
+                  },
+                  "concerns": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "acne",
+                        "hyperpigmentation",
+                        "aging",
+                        "dullness",
+                        "texture",
+                        "redness",
+                        "dryness"
+                      ]
+                    }
+                  },
+                  "allergies": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 60
+                    }
+                  },
+                  "budgetEur": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 2000
+                  }
+                }
+              }
+            },
+            "required": ["text"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "answers": {
+                "type": "object",
+                "properties": {
+                  "skinType": {
+                    "type": "string",
+                    "enum": ["dry", "oily", "combination", "normal"]
+                  },
+                  "sensitive": {
+                    "type": "boolean"
+                  },
+                  "newToActives": {
+                    "type": "boolean"
+                  },
+                  "pregnant": {
+                    "type": "boolean"
+                  },
+                  "concerns": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "acne",
+                        "hyperpigmentation",
+                        "aging",
+                        "dullness",
+                        "texture",
+                        "redness",
+                        "dryness"
+                      ]
+                    }
+                  },
+                  "allergies": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 60
+                    }
+                  },
+                  "budgetEur": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 2000
+                  }
+                }
+              }
+            },
+            "required": ["answers"]
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "object",
+            "properties": {
+              "skinType": {
+                "type": "string",
+                "enum": ["dry", "oily", "combination", "normal"]
+              },
+              "sensitive": {
+                "type": "boolean"
+              },
+              "newToActives": {
+                "type": "boolean"
+              },
+              "pregnant": {
+                "type": "boolean"
+              },
+              "concerns": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "acne",
+                    "hyperpigmentation",
+                    "aging",
+                    "dullness",
+                    "texture",
+                    "redness",
+                    "dryness"
+                  ]
+                }
+              },
+              "avoid": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 60
+                }
+              },
+              "budgetEur": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 2000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "skinType",
+              "sensitive",
+              "newToActives",
+              "pregnant",
+              "concerns",
+              "avoid",
+              "budgetEur"
+            ],
+            "additionalProperties": false
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["skinType", "reactions", "budget", "pregnancy", "allergies"]
+            }
+          }
+        },
+        "required": ["profile", "missing"],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_products",
+      "title": "Search Products",
+      "description": "Call this when the user wants to browse products in the local catalogue by category, skin concerns, excluded ingredients or actives, or maximum price, or to look up valid catalogue product IDs before passing `requestedProductIds` to `build_routine`. Returns only real products from the catalogue (with synthetic EUR prices); never invent product IDs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": ["cleanser", "exfoliant", "serum", "moisturiser", "spf"]
+          },
+          "concerns": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "acne",
+                "hyperpigmentation",
+                "aging",
+                "dullness",
+                "texture",
+                "redness",
+                "dryness"
+              ]
+            }
+          },
+          "exclude": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 60
+            }
+          },
+          "excludeActives": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["retinoid", "aha", "bha", "bpo", "vitamin_c", "niacinamide"]
+            }
+          },
+          "maxPriceEur": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^obf-\\d{6,14}$"
+                },
+                "barcode": {
+                  "type": "string",
+                  "pattern": "^\\d{6,14}$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "brand": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string",
+                  "enum": ["cleanser", "exfoliant", "serum", "moisturiser", "spf"]
+                },
+                "inci": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "actives": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": ["retinoid", "aha", "bha", "bpo", "vitamin_c", "niacinamide"]
+                  }
+                },
+                "flags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": ["fragrance", "alcohol_denat", "essential_oils"]
+                  }
+                },
+                "declaredActives": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": ["retinoid", "aha", "bha", "bpo", "vitamin_c", "niacinamide"]
+                  }
+                },
+                "strengths": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "active": {
+                        "type": "string",
+                        "enum": ["retinoid", "aha", "bha", "bpo", "vitamin_c", "niacinamide"]
+                      },
+                      "percent": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100
+                      }
+                    },
+                    "required": ["active", "percent"],
+                    "additionalProperties": false
+                  }
+                },
+                "spf": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "priceEur": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "priceSynthetic": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "sourceUrl": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "id",
+                "barcode",
+                "name",
+                "brand",
+                "category",
+                "inci",
+                "actives",
+                "flags",
+                "declaredActives",
+                "strengths",
+                "spf",
+                "priceEur",
+                "priceSynthetic",
+                "sourceUrl"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["products"],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "build_routine",
+      "title": "Build Routine",
+      "description": "Call this once you have a SkinProfile (with any `missing[]` fields clarified) to generate a safe AM/PM skincare routine from the catalogue. `build_routine` already runs `check_routine` (deterministic safety rules R1-R8) and automatically repairs violations, so you do not need to call `check_routine` on its output. Budget comes solely from `profile.budgetEur`. Check `status`: `ok` passes R1-R8; `over_budget` is the cheapest safe routine (only R6 budget warning — surface the warning); `unavailable` means no safe routine could be built (`routine` is null — tell the user plainly and do not present a routine).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "object",
+            "properties": {
+              "skinType": {
+                "type": "string",
+                "enum": ["dry", "oily", "combination", "normal"]
+              },
+              "sensitive": {
+                "type": "boolean"
+              },
+              "newToActives": {
+                "type": "boolean"
+              },
+              "pregnant": {
+                "type": "boolean"
+              },
+              "concerns": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "acne",
+                    "hyperpigmentation",
+                    "aging",
+                    "dullness",
+                    "texture",
+                    "redness",
+                    "dryness"
+                  ]
+                }
+              },
+              "avoid": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 60
+                }
+              },
+              "budgetEur": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 2000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "skinType",
+              "sensitive",
+              "newToActives",
+              "pregnant",
+              "concerns",
+              "avoid",
+              "budgetEur"
+            ]
+          },
+          "requestedProductIds": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          }
+        },
+        "required": ["profile"],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "ok"
+              },
+              "routine": {
+                "type": "object",
+                "properties": {
+                  "am": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "step": {
+                          "type": "string",
+                          "enum": ["cleanser", "exfoliant", "serum", "moisturiser", "spf"]
+                        },
+                        "productId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "schedule": {
+                          "type": "string",
+                          "const": "daily"
+                        }
+                      },
+                      "required": ["step", "productId", "schedule"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "pm": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "step": {
+                          "type": "string",
+                          "enum": ["cleanser", "exfoliant", "serum", "moisturiser", "spf"]
+                        },
+                        "productId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "schedule": {
+                          "type": "string",
+                          "enum": ["daily", "night_a", "night_b"]
+                        }
+                      },
+                      "required": ["step", "productId", "schedule"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "totalEur": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "currency": {
+                    "type": "string",
+                    "const": "EUR"
+                  },
+                  "pricesSynthetic": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "explanations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": ["pick", "why_not", "schedule", "repair", "budget"]
+                        },
+                        "message": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "productId": {
+                          "type": "string"
+                        },
+                        "ruleId": {
+                          "type": "string",
+                          "enum": ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"]
+                        }
+                      },
+                      "required": ["kind", "message"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["am", "pm", "totalEur", "currency", "pricesSynthetic", "explanations"],
+                "additionalProperties": false
+              },
+              "violations": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ruleId": {
+                      "type": "string",
+                      "enum": ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"]
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": ["error", "warning"]
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "productIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": ["ruleId", "severity", "message", "productIds"],
+                  "additionalProperties": false
+                }
+              },
+              "effectiveBudgetEur": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 2000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": ["status", "routine", "violations", "effectiveBudgetEur"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "over_budget"
+              },
+              "routine": {
+                "type": "object",
+                "properties": {
+                  "am": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "step": {
+                          "type": "string",
+                          "enum": ["cleanser", "exfoliant", "serum", "moisturiser", "spf"]
+                        },
+                        "productId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "schedule": {
+                          "type": "string",
+                          "const": "daily"
+                        }
+                      },
+                      "required": ["step", "productId", "schedule"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "pm": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "step": {
+                          "type": "string",
+                          "enum": ["cleanser", "exfoliant", "serum", "moisturiser", "spf"]
+                        },
+                        "productId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "schedule": {
+                          "type": "string",
+                          "enum": ["daily", "night_a", "night_b"]
+                        }
+                      },
+                      "required": ["step", "productId", "schedule"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "totalEur": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "currency": {
+                    "type": "string",
+                    "const": "EUR"
+                  },
+                  "pricesSynthetic": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "explanations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": ["pick", "why_not", "schedule", "repair", "budget"]
+                        },
+                        "message": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "productId": {
+                          "type": "string"
+                        },
+                        "ruleId": {
+                          "type": "string",
+                          "enum": ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"]
+                        }
+                      },
+                      "required": ["kind", "message"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["am", "pm", "totalEur", "currency", "pricesSynthetic", "explanations"],
+                "additionalProperties": false
+              },
+              "violations": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ruleId": {
+                      "type": "string",
+                      "const": "R6"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": ["error", "warning"]
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "productIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": ["ruleId", "severity", "message", "productIds"],
+                  "additionalProperties": false
+                }
+              },
+              "effectiveBudgetEur": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 2000
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["status", "routine", "violations", "effectiveBudgetEur", "message"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "unavailable"
+              },
+              "routine": {
+                "type": "null"
+              },
+              "violations": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ruleId": {
+                      "type": "string",
+                      "enum": ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"]
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": ["error", "warning"]
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "productIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": ["ruleId", "severity", "message", "productIds"],
+                  "additionalProperties": false
+                }
+              },
+              "effectiveBudgetEur": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 2000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "explanations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": ["pick", "why_not", "schedule", "repair", "budget"]
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "productId": {
+                      "type": "string"
+                    },
+                    "ruleId": {
+                      "type": "string",
+                      "enum": ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"]
+                    }
+                  },
+                  "required": ["kind", "message"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "status",
+              "routine",
+              "violations",
+              "effectiveBudgetEur",
+              "reason",
+              "explanations"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "check_routine",
+      "title": "Check Routine",
+      "description": "Call this to audit an existing or user-proposed routine against deterministic safety rules R1-R8 (retinoid/acid/BPO conflicts, AM SPF 30+, pregnancy restrictions, allergen exclusions, sensitive/new-to-actives limits, budget, catalogue ID validity, and duplicate steps). You do not need to call this after `build_routine`, which already runs `check_routine` and repairs violations.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "routine": {
+            "type": "object",
+            "properties": {
+              "am": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "step": {
+                      "type": "string",
+                      "enum": ["cleanser", "exfoliant", "serum", "moisturiser", "spf"]
+                    },
+                    "productId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "schedule": {
+                      "type": "string",
+                      "const": "daily"
+                    }
+                  },
+                  "required": ["step", "productId", "schedule"]
+                }
+              },
+              "pm": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "step": {
+                      "type": "string",
+                      "enum": ["cleanser", "exfoliant", "serum", "moisturiser", "spf"]
+                    },
+                    "productId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "schedule": {
+                      "type": "string",
+                      "enum": ["daily", "night_a", "night_b"]
+                    }
+                  },
+                  "required": ["step", "productId", "schedule"]
+                }
+              },
+              "totalEur": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": ["am", "pm"]
+          },
+          "profile": {
+            "type": "object",
+            "properties": {
+              "skinType": {
+                "type": "string",
+                "enum": ["dry", "oily", "combination", "normal"]
+              },
+              "sensitive": {
+                "type": "boolean"
+              },
+              "newToActives": {
+                "type": "boolean"
+              },
+              "pregnant": {
+                "type": "boolean"
+              },
+              "concerns": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "acne",
+                    "hyperpigmentation",
+                    "aging",
+                    "dullness",
+                    "texture",
+                    "redness",
+                    "dryness"
+                  ]
+                }
+              },
+              "avoid": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 60
+                }
+              },
+              "budgetEur": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 2000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "skinType",
+              "sensitive",
+              "newToActives",
+              "pregnant",
+              "concerns",
+              "avoid",
+              "budgetEur"
+            ]
+          }
+        },
+        "required": ["routine", "profile"],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "violations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ruleId": {
+                  "type": "string",
+                  "enum": ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"]
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": ["error", "warning"]
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "productIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": ["ruleId", "severity", "message", "productIds"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["ok", "violations"],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

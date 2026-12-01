@@ -1,0 +1,110 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Routine built (ok): total €59.45 (synthetic EUR prices vs €60 budget).\nAM:\n- cleanser [daily]: Eau thermale Avène Trixéra+ (obf-3282779178624, €15.99)\n- moisturiser [daily]: Decubal Decubal Face Vital Kuru ve Hassas Ciltler İçin Ekstra Besleyici Yüz Kremi 50 ml (obf-7350087738338, €5.49)\n- spf [daily]: Ana Maria Protector solar crema gel SPF 50+ (obf-7702678101098, €5.49)\nPM:\n- cleanser [daily]: Eau thermale Avène Trixéra+ (obf-3282779178624, €15.99)\n- exfoliant [night_b]: corsx salicylic acid daily gentle cleanse (obf-8809416471112, €7.49)\n- serum [night_a]: INGU INGU Green Tea Retinol Serum Shot (obf-8858229093523, €24.99)\n- moisturiser [daily]: Decubal Decubal Face Vital Kuru ve Hassas Ciltler İçin Ekstra Besleyici Yüz Kremi 50 ml (obf-7350087738338, €5.49)\nNotes:\n- (pick) AM cleanser: Eau thermale Avène Trixéra+, a gentle base step with no strong actives, no fragrance, drying alcohol or essential oils.\n- (pick) AM moisturiser: Decubal Face Vital Kuru ve Hassas Ciltler İçin Ekstra Besleyici Yüz Kremi 50 ml, niacinamide for breakouts, no fragrance, drying alcohol or essential oils.\n- (pick) AM spf: Ana Maria Protector solar crema gel SPF 50+, SPF 50, the last morning step, no fragrance, drying alcohol or essential oils.\n- (pick) PM night B exfoliant: corsx salicylic acid daily gentle cleanse, a BHA (salicylic acid) exfoliant for breakouts, no fragrance, drying alcohol or essential oils.\n- (pick) PM night A serum: INGU Green Tea Retinol Serum Shot, a retinoid for breakouts, no fragrance, drying alcohol or essential oils.\n- (schedule) Night A and night B alternate. Steps marked for one night are never used on the other.\n- (schedule) Patch-test new products and introduce one at a time.\n- (budget) Left out Balea Serum Glow BE YOU (€16.99) to stay within your €60 budget.\n- (budget) Swapped Balea Niacinamide Face Cream SPF 30 (€27.99) for Ana Maria Protector solar crema gel SPF 50+ (€5.49) to fit your €60 budget.\n- (budget) Swapped Nestlé Cetaphil Gentle Skin Cleanser (€19.99) for Eau thermale Avène Trixéra+ (€15.99) to fit your €60 budget."
+    }
+  ],
+  "structuredContent": {
+    "status": "ok",
+    "routine": {
+      "am": [
+        {
+          "step": "cleanser",
+          "productId": "obf-3282779178624",
+          "schedule": "daily"
+        },
+        {
+          "step": "moisturiser",
+          "productId": "obf-7350087738338",
+          "schedule": "daily"
+        },
+        {
+          "step": "spf",
+          "productId": "obf-7702678101098",
+          "schedule": "daily"
+        }
+      ],
+      "pm": [
+        {
+          "step": "cleanser",
+          "productId": "obf-3282779178624",
+          "schedule": "daily"
+        },
+        {
+          "step": "exfoliant",
+          "productId": "obf-8809416471112",
+          "schedule": "night_b"
+        },
+        {
+          "step": "serum",
+          "productId": "obf-8858229093523",
+          "schedule": "night_a"
+        },
+        {
+          "step": "moisturiser",
+          "productId": "obf-7350087738338",
+          "schedule": "daily"
+        }
+      ],
+      "totalEur": 59.45,
+      "currency": "EUR",
+      "pricesSynthetic": true,
+      "explanations": [
+        {
+          "kind": "pick",
+          "message": "AM cleanser: Eau thermale Avène Trixéra+, a gentle base step with no strong actives, no fragrance, drying alcohol or essential oils.",
+          "productId": "obf-3282779178624"
+        },
+        {
+          "kind": "pick",
+          "message": "AM moisturiser: Decubal Face Vital Kuru ve Hassas Ciltler İçin Ekstra Besleyici Yüz Kremi 50 ml, niacinamide for breakouts, no fragrance, drying alcohol or essential oils.",
+          "productId": "obf-7350087738338"
+        },
+        {
+          "kind": "pick",
+          "message": "AM spf: Ana Maria Protector solar crema gel SPF 50+, SPF 50, the last morning step, no fragrance, drying alcohol or essential oils.",
+          "productId": "obf-7702678101098"
+        },
+        {
+          "kind": "pick",
+          "message": "PM night B exfoliant: corsx salicylic acid daily gentle cleanse, a BHA (salicylic acid) exfoliant for breakouts, no fragrance, drying alcohol or essential oils.",
+          "productId": "obf-8809416471112"
+        },
+        {
+          "kind": "pick",
+          "message": "PM night A serum: INGU Green Tea Retinol Serum Shot, a retinoid for breakouts, no fragrance, drying alcohol or essential oils.",
+          "productId": "obf-8858229093523"
+        },
+        {
+          "kind": "schedule",
+          "message": "Night A and night B alternate. Steps marked for one night are never used on the other."
+        },
+        {
+          "kind": "schedule",
+          "message": "Patch-test new products and introduce one at a time."
+        },
+        {
+          "kind": "budget",
+          "message": "Left out Balea Serum Glow BE YOU (€16.99) to stay within your €60 budget.",
+          "productId": "obf-4066447882643",
+          "ruleId": "R6"
+        },
+        {
+          "kind": "budget",
+          "message": "Swapped Balea Niacinamide Face Cream SPF 30 (€27.99) for Ana Maria Protector solar crema gel SPF 50+ (€5.49) to fit your €60 budget.",
+          "productId": "obf-7702678101098",
+          "ruleId": "R6"
+        },
+        {
+          "kind": "budget",
+          "message": "Swapped Nestlé Cetaphil Gentle Skin Cleanser (€19.99) for Eau thermale Avène Trixéra+ (€15.99) to fit your €60 budget.",
+          "productId": "obf-3282779178624",
+          "ruleId": "R6"
+        }
+      ]
+    },
+    "violations": [],
+    "effectiveBudgetEur": 60
+  }
+}
