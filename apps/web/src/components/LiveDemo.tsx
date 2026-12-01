@@ -87,12 +87,21 @@ export function LiveDemo({ scenario, onReadyChange }: LiveDemoProps) {
     if (el) el.scrollTop = el.scrollHeight;
   }, []);
 
-  // Reset to the final state whenever the selected scenario changes.
+  // First render shows the finished conversation (SSR, no-JS, behind the intro). Picking a
+  // different recording afterwards plays it from the start instead of jumping to the result.
+  const firstTimeline = useRef(true);
   useEffect(() => {
     stopLoops();
-    setPlaying(false);
-    setCurrentMs(timeline?.totalMs ?? 0);
-    window.requestAnimationFrame(scrollToEnd);
+    if (firstTimeline.current || !timeline) {
+      firstTimeline.current = false;
+      setPlaying(false);
+      setCurrentMs(timeline?.totalMs ?? 0);
+      window.requestAnimationFrame(scrollToEnd);
+      return;
+    }
+    setCurrentMs(0);
+    setPlaying(true);
+    announce(copy.started);
   }, [timeline, stopLoops, scrollToEnd]);
 
   const startFromBeginning = useCallback(() => {
