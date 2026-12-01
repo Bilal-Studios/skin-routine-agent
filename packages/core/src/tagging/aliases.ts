@@ -23,7 +23,8 @@ export const ACTIVE_PATTERNS: Record<Active, readonly RegExp[]> = {
     /\blactic acid\b/,
     /\bmandelic acid\b/,
     /\balpha[- ]hydroxy ?acids?\b/,
-    // Citric, malic and tartaric acid are left out: almost always pH adjusters.
+    // Citric, malic and tartaric acid are usually pH adjusters; they count as AHA only when
+    // the product declares an acid or peel (CONDITIONAL_AHA below).
   ],
   bha: [
     /\bsalicylic acid\b/, // also matches capryloyl salicylic acid (LHA)
@@ -169,4 +170,20 @@ export const FLAG_PATTERNS: Record<Flag, readonly RegExp[]> = {
     /\b(?:leaf|peel|flower|herb|bark|root|wood|needle|twig|berry|resin) oil\b/,
     new RegExp(`\\b(?:${ESSENTIAL_OIL_PLANTS.map(escapeRegExp).join("|")})\\b.*\\boil\\b`),
   ],
+};
+
+/** Acids that are AHAs only when the product declares itself an acid or peel product. */
+export const CONDITIONAL_AHA: readonly RegExp[] = [/\b(?:citric|malic|tartaric) acid\b/];
+
+/**
+ * What a product name advertises. A declared active is a principal ingredient, not a trace:
+ * it turns a conditional AHA into an AHA and makes a salicylic acid wash high strength (R3).
+ */
+export const DECLARED_PATTERNS: Record<Active, RegExp> = {
+  retinoid: /\b(?:retinol|retinal|retinoids?|retinyl|retinoate|adapalene|tretinoin|vitamin a)\b/,
+  aha: /\b(?:aha|glycolic|lactic|mandelic|citric|malic|tartaric|fruit acids?|alpha hydroxy|peel|peeling|resurfacing)\b/,
+  bha: /\b(?:bha|salicylic|salicylate|beta hydroxy)\b/,
+  bpo: /\bbenzoyl\b/,
+  vitamin_c: /\b(?:vitamin c|vitamina c|vit c|ascorbic|ascorbyl)\b/,
+  niacinamide: /\b(?:niacinamide|nicotinamide|vitamin b3)\b/,
 };

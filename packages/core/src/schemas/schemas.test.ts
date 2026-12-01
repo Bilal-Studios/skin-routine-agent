@@ -50,6 +50,8 @@ describe("schemas", () => {
       inci: ["aqua"],
       actives: [],
       flags: [],
+      declaredActives: [],
+      strengths: [],
       spf: null,
       priceEur: 5,
       priceSynthetic: false,

@@ -32,6 +32,10 @@ export const Product = z.object({
   inci: z.array(z.string().min(1)).min(1),
   actives: z.array(Active),
   flags: z.array(Flag),
+  /** Actives the product name advertises (principal ingredients, not traces). */
+  declaredActives: z.array(Active),
+  /** Highest stated percentage per active, from the name or label. Usually empty. */
+  strengths: z.array(z.object({ active: Active, percent: z.number().positive().max(100) })),
   /** SPF parsed from the product name; null when the product states none. */
   spf: z.number().int().positive().nullable(),
   /** Deterministic synthetic price. Not a real retail price. */

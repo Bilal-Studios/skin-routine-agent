@@ -23,10 +23,9 @@ import {
   normalizeText,
   type Product,
   parseCatalogue,
-  parseInci,
   STRONG_ACTIVES,
   syntheticPriceEur,
-  tagIngredients,
+  tagProduct,
 } from "@skin-routine-agent/core";
 import { z } from "zod";
 
@@ -148,9 +147,8 @@ function toProduct(raw: ObfProduct): (Product & { categoriesTags: string[] }) | 
   const categoriesTags = raw.categories_tags ?? [];
   if (!isFacialSkincare(name, categoriesTags)) return null;
 
-  const inci = parseInci(text);
+  const { inci, actives, flags, declaredActives, strengths } = tagProduct(name, text);
   if (inci.length < MIN_INGREDIENTS) return null;
-  const { actives, flags } = tagIngredients(inci);
   const spf = detectSpf(name);
   const category = classifyProduct({ name, categoriesTags, spf, actives });
   if (!category) return null;
@@ -164,6 +162,8 @@ function toProduct(raw: ObfProduct): (Product & { categoriesTags: string[] }) | 
     inci,
     actives,
     flags,
+    declaredActives,
+    strengths,
     spf,
     priceEur: syntheticPriceEur(raw.code, category),
     priceSynthetic: true,

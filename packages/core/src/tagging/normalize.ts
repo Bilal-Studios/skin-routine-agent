@@ -17,13 +17,21 @@ export function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+export interface InciItem {
+  name: string;
+  /** Percentage stated next to the ingredient on the label, if any. */
+  percent: number | null;
+}
+
 /**
- * Split a label's ingredient text into normalised INCI names, in label order.
+ * Split a label's ingredient text into normalised INCI items, in label order, keeping any
+ * stated percentage as strength evidence.
  *
  * Commas inside parentheses or brackets (e.g. "Parfum (Fragrance, Linalool)") don't split.
- * Percentages, asterisks, footnote markers and a leading "Ingredients:" are removed.
+ * Percentages, asterisks, footnote markers and a leading "Ingredients:" are removed from
+ * the names.
  */
-export function parseInci(text: string): string[] {
+export function parseInciItems(text: string): InciItem[] {
   const cleaned = normalizeText(text)
     .replace(/^.*?\b(?:ingredients?|ingredientes|inci)\s*:\s*/, "")
     .replace(/[•·;]/g, ",");
@@ -43,8 +51,9 @@ export function parseInci(text: string): string[] {
   }
   parts.push(current);
 
-  const out: string[] = [];
+  const out: InciItem[] = [];
   for (const raw of parts) {
+    const pct = raw.match(/(\d+(?:[.,]\d+)?)\s*%/);
     const name = raw
       .replace(/\(?\s*\d+(?:[.,]\d+)?\s*%\s*\)?/g, " ")
       .replace(/[*†‡]+/g, " ")
@@ -53,7 +62,17 @@ export function parseInci(text: string): string[] {
       .trim();
     // "May contain" lists colourants; drop the lead-in, keep the names.
     const stripped = name.replace(/^(?:\+\/-|may contain|peut contenir)\s*:?\s*/, "");
-    if (stripped.length >= 2) out.push(stripped);
+    if (stripped.length < 2) continue;
+    const percent = pct?.[1] ? Number(pct[1].replace(",", ".")) : null;
+    out.push({
+      name: stripped,
+      percent: percent !== null && percent > 0 && percent <= 100 ? percent : null,
+    });
   }
   return out;
+}
+
+/** Normalised INCI names, in label order. */
+export function parseInci(text: string): string[] {
+  return parseInciItems(text).map((i) => i.name);
 }

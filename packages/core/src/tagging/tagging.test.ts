@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { avoidHits, resolveAvoid } from "./avoid.ts";
 import { parseInci } from "./normalize.ts";
-import { detectSpf, tagIngredients } from "./tag.ts";
+import { detectSpf, tagIngredients, tagProduct } from "./tag.ts";
 
 const tag = (text: string) => tagIngredients(parseInci(text));
 
@@ -187,5 +187,39 @@ describe("resolveAvoid", () => {
 
   it("does not let alcohol avoidance exclude fatty alcohols", () => {
     expect(avoidHits(product("Aqua, Cetearyl Alcohol"), resolveAvoid("alcohol"))).toEqual([]);
+  });
+});
+
+describe("tagProduct: declared actives and strength evidence", () => {
+  it("tags citric acid as AHA only when the product declares an acid or peel", () => {
+    expect(tagProduct("Fruit Acid Peel", "Aqua, Citric Acid, Glycerin").actives).toContain("aha");
+    expect(tagProduct("Citric Acid 10% Resurfacing", "Aqua, Citric Acid").actives).toContain("aha");
+    expect(tagProduct("Gentle Gel", "Aqua, Citric Acid (8%), Glycerin").actives).toContain("aha");
+    expect(tagProduct("Day Cream", "Aqua, Glycerin, Citric Acid").actives).not.toContain("aha");
+  });
+
+  it("keeps stated strengths from the label and the name", () => {
+    expect(tagProduct("Wash", "Aqua, Salicylic Acid (2%)").strengths).toEqual([
+      { active: "bha", percent: 2 },
+    ]);
+    expect(tagProduct("10% Salicylic Acid Wash", "Aqua, Salicylic Acid").strengths).toEqual([
+      { active: "bha", percent: 10 },
+    ]);
+    expect(
+      tagProduct(
+        "Skin Perfecting 6% Mandelic Acid + 2% Lactic Acid",
+        "Aqua, Mandelic Acid, Lactic Acid",
+      ).strengths,
+    ).toEqual([{ active: "aha", percent: 6 }]);
+    expect(
+      tagProduct("Niacinamide 10% + Zinc 1%", "Aqua, Niacinamide, Zinc PCA").strengths,
+    ).toEqual([{ active: "niacinamide", percent: 10 }]);
+  });
+
+  it("records what the name advertises, limited to actives the label contains", () => {
+    expect(tagProduct("Salicylic Acid Daily Wash", "Aqua, Salicylic Acid").declaredActives).toEqual(
+      ["bha"],
+    );
+    expect(tagProduct("Retinol Night Cream", "Aqua, Glycerin").declaredActives).toEqual([]);
   });
 });

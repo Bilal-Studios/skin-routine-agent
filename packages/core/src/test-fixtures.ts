@@ -1,8 +1,7 @@
 // Shared fixtures for unit tests. Not exported from the package.
 import type { Category, Product } from "./schemas/product.ts";
 import type { SkinProfile } from "./schemas/profile.ts";
-import { parseInci } from "./tagging/normalize.ts";
-import { detectSpf, tagIngredients } from "./tagging/tag.ts";
+import { detectSpf, tagProduct } from "./tagging/tag.ts";
 
 let next = 1000000;
 
@@ -13,15 +12,13 @@ export function makeProduct(
 ): Product {
   const barcode = String(next++);
   const name = overrides.name ?? `${category} ${barcode}`;
-  const inci = parseInci(inciText);
   return {
     id: `obf-${barcode}`,
     barcode,
     name,
     brand: "Test",
     category,
-    inci,
-    ...tagIngredients(inci),
+    ...tagProduct(name, inciText),
     spf: detectSpf(name),
     priceEur: 10,
     priceSynthetic: true,
