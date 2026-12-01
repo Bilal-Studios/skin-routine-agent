@@ -71,7 +71,11 @@ describe("MCP server (in-memory transport)", () => {
     }
 
     const byName = new Map(tools.map((t) => [t.name, t]));
-    expect(byName.get("profile_skin")?.description).toContain("missing[]");
+    const profileDesc = byName.get("profile_skin")?.description ?? "";
+    expect(profileDesc).toContain("missing[]");
+    expect(profileDesc).toContain("original `text`");
+    expect(profileDesc).toContain("previous `answers`");
+    expect(profileDesc).toContain("every remaining field");
     expect(byName.get("build_routine")?.description).toContain("check_routine");
     expect(byName.get("build_routine")?.description).toContain("unavailable");
   });

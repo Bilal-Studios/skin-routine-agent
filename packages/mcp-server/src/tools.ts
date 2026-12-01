@@ -64,7 +64,9 @@ export const TOOL_DEFINITIONS: readonly Tool[] = [
     description:
       "Call this first when a user describes their skin, concerns, reactions, pregnancy status, or budget in free text or structured answers. " +
       "Maps text and/or answers deterministically into a validated SkinProfile and returns `missing[]` for any fields that fell back to defaults. " +
-      "Ask follow-up questions ONLY for the fields listed in `missing[]` (including `pregnancy` or `allergies` when present), then call `profile_skin` again with `answers` or pass the completed profile to `build_routine`.",
+      "Ask follow-up questions ONLY for the fields listed in `missing[]` (including `pregnancy` or `allergies` when present). " +
+      "When calling `profile_skin` again to fill `missing[]`, pass the original `text` and all previous `answers` plus the new answers so earlier details are not lost. " +
+      "Ask about every remaining field in `missing[]` before calling `build_routine`.",
     inputSchema: toObjectJsonSchema(ProfileSkinInput, "input", true),
     outputSchema: toObjectJsonSchema(ProfileSkinOutput, "output", true),
     annotations: READ_ONLY_ANNOTATIONS,

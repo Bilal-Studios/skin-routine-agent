@@ -8,7 +8,9 @@ export const SERVER_VERSION = "0.0.0";
 
 export const SERVER_INSTRUCTIONS =
   "Build safe, explainable skincare routines using deterministic safety rules R1-R8. " +
-  "Start with profile_skin, ask follow-up questions only for fields in missing[], then call build_routine " +
+  "Start with profile_skin and ask follow-up questions only for fields in missing[]. " +
+  "When calling profile_skin again to fill missing[], pass the original text and all previous answers plus the new ones, " +
+  "and ask about every remaining missing field before calling build_routine " +
   "(which already runs check_routine and repairs violations). Never invent product IDs, and never present " +
   "a routine when build_routine returns status 'unavailable'.";
 
