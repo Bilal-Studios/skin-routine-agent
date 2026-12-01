@@ -26,6 +26,17 @@ describe("tool wrappers", () => {
     expect(searchProductsTool({ category: "spf", limit: 3 }).products).toHaveLength(3);
   });
 
+  it("use one budget for build_routine and check_routine", () => {
+    // A separate budget override is rejected; the profile's budget is the only budget.
+    expect(() =>
+      buildRoutineTool({ profile: makeProfile({ budgetEur: 3 }), budgetEur: 50 }, CATALOGUE),
+    ).toThrow();
+    const profile = makeProfile({ budgetEur: 50 });
+    const built = buildRoutineTool({ profile }, CATALOGUE);
+    expect(built.effectiveBudgetEur).toBe(50);
+    expect(checkRoutineTool({ routine: built.routine, profile }, CATALOGUE).ok).toBe(true);
+  });
+
   it("report violations from check_routine", () => {
     const routine = {
       am: [{ step: "cleanser", productId: P.cleanser.id, schedule: "daily" }],

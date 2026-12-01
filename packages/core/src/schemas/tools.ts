@@ -54,10 +54,12 @@ export const SearchProductsOutput = z.object({
 });
 export type SearchProductsOutput = z.infer<typeof SearchProductsOutput>;
 
-export const BuildRoutineInput = z.object({
+/**
+ * The budget is `profile.budgetEur` and nothing else, so build_routine and check_routine
+ * always judge R6 against the same number. To change the budget, change the profile.
+ */
+export const BuildRoutineInput = z.strictObject({
   profile: SkinProfile,
-  /** Overrides `profile.budgetEur` when given. */
-  budgetEur: BudgetEur.optional(),
   /** Catalogue IDs the user asked for. Included only when every rule still passes. */
   requestedProductIds: z.array(z.string().min(1).max(40)).max(10).optional(),
 });
@@ -68,6 +70,8 @@ export const BuildRoutineOutput = z.object({
   /** Violations left after repair. Empty unless the budget cannot be met at all (R6). */
   violations: z.array(Violation),
   budgetMet: z.boolean(),
+  /** The budget R6 was checked against: always `profile.budgetEur`. */
+  effectiveBudgetEur: BudgetEur.nullable(),
 });
 export type BuildRoutineOutput = z.infer<typeof BuildRoutineOutput>;
 

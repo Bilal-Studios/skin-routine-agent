@@ -279,10 +279,7 @@ export function buildRoutine(
   input: BuildRoutineInput,
   catalogue: readonly Product[],
 ): BuildRoutineOutput {
-  const profile: SkinProfile = {
-    ...input.profile,
-    budgetEur: input.budgetEur ?? input.profile.budgetEur,
-  };
+  const { profile } = input;
   const products = new Map(catalogue.map((p) => [p.id, p]));
   const explanations: Explanation[] = [];
 
@@ -349,5 +346,6 @@ export function buildRoutine(
     },
     violations: repaired.violations,
     budgetMet,
+    effectiveBudgetEur: profile.budgetEur,
   };
 }
