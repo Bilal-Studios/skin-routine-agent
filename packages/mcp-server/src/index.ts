@@ -2,10 +2,16 @@ export {
   CORS_HEADERS,
   createHttpServer,
   createMcpHttpHandler,
+  DEFAULT_ALLOWED_ORIGINS,
+  DEFAULT_HTTP_HOST,
   DEFAULT_HTTP_PORT,
   type HttpHandlerOptions,
   handleMcpWebRequest,
+  isAllowedOrigin,
   MCP_ENDPOINT_PATH,
+  type McpWebRequestOptions,
+  resolveAllowedOrigins,
+  resolveHttpHost,
 } from "./http.ts";
 export {
   type CreateServerOptions,
