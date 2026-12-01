@@ -1989,8 +1989,8 @@ button {
   }
 }
 
-/* Narrow phones: logo only in the brand, compact controls. */
-@media (max-width: 379.98px) {
+/* Phones: logo only in the brand, so the tabs never squeeze the title. */
+@media (max-width: 479.98px) {
   .brand span {
     position: absolute;
     width: 1px;
