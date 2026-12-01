@@ -14,7 +14,10 @@ end of every session: overwrite "State" and "Next step", and append to "Log".
   input and output with zod and default to `data/catalogue.json`. Tool schemas convert with
   `z.toJSONSchema` (tested).
 - Sources use `.ts` import specifiers and run under plain Node (`node file.ts`); no TS loader.
-- Known data gaps (no benzoyl peroxide products, no concentrations) are in `data/README.md`.
+- Known data gaps (no benzoyl peroxide products, few concentrations) and the conservative
+  R3 salicylic acid policy are in `data/README.md`.
+- `build_routine` returns a `status` union (`ok` / `over_budget` / `unavailable`); the M2
+  server should pass it through as-is and never show an `unavailable` result as a routine.
 - Approved scope: M0–M5 (`PLAN.md` §9 names the lead and reviewer per milestone). The
   orchestrator merges once CI is green and review findings are fixed; spending money still
   needs Bilal.
@@ -56,3 +59,4 @@ tool JSON Schemas with `z.toJSONSchema`; don't re-implement any logic in the ser
 - 2026-12-01 · Claude · Recorded decisions D1–D4 and added the orchestrator section. Build not started.
 - 2026-12-01 · Claude · M0 scaffold merged (PR #1). Agent roster and merge approval recorded in `PLAN.md`.
 - 2026-12-01 · Claude · M1 core engine, catalogue snapshot and rules R1–R8 built; Layer A 30/30; PR opened for review.
+- 2026-12-01 · Claude · Fixed the 10 M1 review findings (R3/R4/R5 gaps, typed unavailable result, one budget, JSON Schema, Layer A expectations). Layer A 30/30.

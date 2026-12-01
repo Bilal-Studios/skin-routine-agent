@@ -11,7 +11,12 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
   violation repair and explanations; zod-validated tool wrappers.
 - Catalogue snapshot of 210 Open Beauty Facts products (`data/catalogue.json`, ODbL) with
   synthetic prices, built by `pnpm catalogue:fetch`.
-- 30 eval personas and eval Layer A, run in CI by `pnpm test` (30/30 clean).
+- 30 eval personas and eval Layer A, run in CI by `pnpm test` (30/30 clean), with
+  hand-authored expectations checked against raw INCI.
+- `build_routine` returns `status`: `ok`, `over_budget` (cheapest safe routine, R6 only) or
+  `unavailable` (no routine when a safety rule can't be repaired). The profile's budget is
+  the only budget. `profile_skin` reports unknown pregnancy status and unparsed allergies
+  in `missing`.
 - pnpm workspace (`packages/core`, `packages/mcp-server`, `apps/web`, `evals`), strict
   TypeScript, Biome, vitest and a GitHub Actions CI workflow.
 - Project plan, handoff, design brief, agent instructions, ADR-0001 and ADR-0002.
