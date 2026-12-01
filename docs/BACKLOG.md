@@ -23,3 +23,4 @@ decision.
 - Layer B: LLM-as-judge for tone and clarity (`--judge`, via a subscription CLI, never for
   safety), and a stricter hallucination check that doesn't accept a known brand alone.
 - Layer B on Gemini: needs a headless-capable free login for the Gemini CLI.
+- M5 variants: regenerate the OG image per variant from the theme (rendered by the image model from a prompt built from theme tokens), and generate `apps/web/src/app/fonts.ts` from the theme's font choices (`next/font` needs literal options).
