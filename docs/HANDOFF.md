@@ -5,7 +5,16 @@ end of every session: overwrite "State" and "Next step", and append to "Log".
 
 ## State (2026-12-01)
 
-- M0 is done: pnpm workspace, strict TypeScript, Biome, vitest and CI (PR #1). No product code yet.
+- M0 is merged (PR #1). M1 "Core engine" is implemented on branch `m1-core-engine` and open
+  as a PR for review: zod schemas, INCI tagging, rules R1–R8 with `checkRoutine`,
+  `profileSkin`, `searchProducts`, `buildRoutine` with repair, a 210-product Open Beauty
+  Facts snapshot, and eval Layer A (30/30 clean, runs in CI via `pnpm test`).
+- The four tools are ready to wire up as `profileSkinTool`, `searchProductsTool`,
+  `buildRoutineTool` and `checkRoutineTool` in `packages/core/src/tools.ts`. They validate
+  input and output with zod and default to `data/catalogue.json`. Tool schemas convert with
+  `z.toJSONSchema` (tested).
+- Sources use `.ts` import specifiers and run under plain Node (`node file.ts`); no TS loader.
+- Known data gaps (no benzoyl peroxide products, no concentrations) are in `data/README.md`.
 - Approved scope: M0–M5 (`PLAN.md` §9 names the lead and reviewer per milestone). The
   orchestrator merges once CI is green and review findings are fixed; spending money still
   needs Bilal.
@@ -26,10 +35,13 @@ You're coordinating the build, not necessarily writing all of it. Per milestone:
 Budget: 2–5 agent runs per milestone, sequential. No extra worktrees unless one is
 unavoidable, then remove it after merge. Never spend money without Bilal.
 
-## Next step: M1 Core engine (lead: Claude Opus 5.5, review: GPT-6.2 Sol)
+## Next step: M2 MCP server (lead: Gemini 4 Neon, review: GPT-6.2 Sol)
 
-Branch `m1-core-engine`. Follow `PLAN.md` §4–§7. Done when: catalogue snapshot + tagging,
-rules R1–R8 with tests, `build_routine` repairs violations, eval Layer A 30/30 clean in CI.
+First merge the M1 PR once its review (GPT-6.2 Sol) is addressed. Then branch
+`m2-mcp-server`. Follow `PLAN.md` §4 and ADR-0002. Done when: the 4 tools work over stdio and
+Streamable HTTP, are tested with MCP Inspector, are ready to connect from Claude and ChatGPT,
+and a transcript is saved. Use the tool wrappers in `packages/core/src/tools.ts` and generate
+tool JSON Schemas with `z.toJSONSchema`; don't re-implement any logic in the server.
 
 ## Constraints that apply to every session
 
@@ -43,3 +55,4 @@ rules R1–R8 with tests, `build_routine` repairs violations, eval Layer A 30/30
 - 2026-12-01 · Claude · Created the repo, plan, handoff, design brief, ADR-0001 and ADR-0002.
 - 2026-12-01 · Claude · Recorded decisions D1–D4 and added the orchestrator section. Build not started.
 - 2026-12-01 · Claude · M0 scaffold merged (PR #1). Agent roster and merge approval recorded in `PLAN.md`.
+- 2026-12-01 · Claude · M1 core engine, catalogue snapshot and rules R1–R8 built; Layer A 30/30; PR opened for review.
