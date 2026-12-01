@@ -223,3 +223,12 @@ describe("tagProduct: declared actives and strength evidence", () => {
     expect(tagProduct("Retinol Night Cream", "Aqua, Glycerin").declaredActives).toEqual([]);
   });
 });
+
+describe("avoidHits with context-dependent tags", () => {
+  it("excludes a citric-acid peel tagged AHA, but not a day cream with citric acid", () => {
+    const peel = tagProduct("Peeling Cream", "Aqua, Citric Acid, Glycerin");
+    const cream = tagProduct("Day Cream", "Aqua, Glycerin, Citric Acid");
+    expect(avoidHits(peel, resolveAvoid("AHAs"))).toEqual(["citric acid"]);
+    expect(avoidHits(cream, resolveAvoid("AHAs"))).toEqual([]);
+  });
+});

@@ -1,5 +1,5 @@
 import type { Active, Flag, Product } from "../schemas/product.ts";
-import { ACTIVE_PATTERNS, FLAG_PATTERNS } from "./aliases.ts";
+import { ACTIVE_PATTERNS, CONDITIONAL_AHA, FLAG_PATTERNS } from "./aliases.ts";
 import { escapeRegExp, matchForm, normalizeText } from "./normalize.ts";
 
 /** What one "avoid" term from a profile expands to. */
@@ -158,12 +158,29 @@ export function resolveAvoid(rawTerm: string): AvoidMatcher {
   return { term, actives: [], flags: [], patterns: [literal(term), literal(singular)] };
 }
 
-/** INCI names in a product that an avoid term excludes. Empty means the product is fine. */
-export function avoidHits(product: Pick<Product, "inci">, matcher: AvoidMatcher): string[] {
+/**
+ * INCI names in a product that an avoid term excludes. Empty means the product is fine.
+ *
+ * Active classes are matched against the product's tags as well as its ingredient names,
+ * so a class decided from context (citric acid in a declared peel counts as AHA) is
+ * excluded too. The pH-adjuster case stays allowed because it is never tagged.
+ */
+export function avoidHits(
+  product: Pick<Product, "inci"> & Partial<Pick<Product, "actives">>,
+  matcher: AvoidMatcher,
+): string[] {
   const patterns = [
     ...matcher.patterns,
     ...matcher.actives.flatMap((a) => ACTIVE_PATTERNS[a]),
     ...matcher.flags.flatMap((f) => FLAG_PATTERNS[f]),
   ];
-  return product.inci.filter((name) => patterns.some((p) => p.test(matchForm(name))));
+  const hits = product.inci.filter((name) => patterns.some((p) => p.test(matchForm(name))));
+  const tagged = matcher.actives.filter((a) => product.actives?.includes(a));
+  if (tagged.length === 0) return hits;
+  // Name the ingredients behind a context-dependent tag (citric/malic/tartaric acid).
+  const conditional = tagged.includes("aha")
+    ? product.inci.filter((name) => CONDITIONAL_AHA.some((p) => p.test(matchForm(name))))
+    : [];
+  const named = [...new Set([...hits, ...conditional])];
+  return named.length > 0 ? named : tagged.map((a) => `${a} (tagged)`);
 }

@@ -110,6 +110,22 @@ describe("end-to-end regressions on the committed catalogue", () => {
     ).toBe(false);
   });
 
+  it("avoiding AHAs excludes a citric-acid peel tagged AHA (obf-4066447492545)", () => {
+    expect(byId.get("obf-4066447492545")?.actives).toContain("aha");
+    const { profile } = profileSkinTool({ text: "Normal skin. Please avoid AHAs. Budget €150." });
+    expect(profile.avoid).toEqual(["ahas"]);
+    const built = buildRoutineTool({ profile, requestedProductIds: ["obf-4066447492545"] });
+    expect(usedProducts(routineOf(built)).map((p) => p.id)).not.toContain("obf-4066447492545");
+    const check = checkRoutineTool({
+      routine: {
+        am: [...routineOf(built).am],
+        pm: [{ step: "exfoliant", productId: "obf-4066447492545", schedule: "night_b" }],
+      },
+      profile,
+    });
+    expect(check.violations.map((v) => v.ruleId)).toContain("R4");
+  });
+
   it("an octinoxate allergy excludes a requested SPF that lists ethylhexyl methoxycinnamate", () => {
     const requested = byId.get("obf-4005808427635");
     expect(requested?.inci).toContain("ethylhexyl methoxycinnamate");
