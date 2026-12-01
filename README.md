@@ -4,10 +4,10 @@ An MCP server and agent that build **safe, explainable skincare routines** from 
 conversation. It runs in any MCP client (Claude, ChatGPT apps) and in a chat-style web flow.
 An **eval harness** checks every answer for safety and reports latency.
 
-> **Status: in development.** The core engine, safety rules and catalogue (M1) are built; the
-> MCP server is next. The spec is in [`docs/PLAN.md`](docs/PLAN.md) and the current state is
-> in [`docs/HANDOFF.md`](docs/HANDOFF.md). The sections below describe the target. They get
-> filled in as each milestone ships. The live demo will be at
+> **Status: in development.** The core engine, safety rules, catalogue (M1) and MCP server (M2)
+> are built; eval Layer B is next. The spec is in [`docs/PLAN.md`](docs/PLAN.md) and the current
+> state is in [`docs/HANDOFF.md`](docs/HANDOFF.md). The sections below describe the target. They
+> get filled in as each milestone ships. The live demo will be at
 > `demo.bilalstudio.com/skin-routine-agent`.
 
 ## Why this exists
@@ -50,6 +50,12 @@ the agent, checks each answer against the same rules, and reports p50/p95 latenc
 | `data` | A small, documented slice of the Open Beauty Facts catalogue |
 | `scripts` | `fetch-catalogue.ts`, which rebuilds `data/catalogue.json` from Open Beauty Facts |
 | `docs` | Plan, handoff, design brief, and architecture decision records |
+
+## Connect
+
+Connect the MCP server to Claude Code, Claude Desktop, MCP Inspector, or (starting in M4) ChatGPT
+over Streamable HTTP. See [`docs/CONNECT.md`](docs/CONNECT.md) for setup commands and config
+snippets.
 
 ## Results
 
