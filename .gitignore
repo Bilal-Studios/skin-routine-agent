@@ -1,0 +1,25 @@
+# dependencies / build
+node_modules/
+dist/
+.next/
+.turbo/
+.vercel/
+coverage/
+*.tsbuildinfo
+
+# env and secrets
+.env
+.env.*
+!.env.example
+
+# private notes: target companies, branding variants, outreach. Never commit.
+internal/
+
+# eval scratch (published results live in evals/results/)
+evals/.runs/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
