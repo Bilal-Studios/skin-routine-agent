@@ -1,95 +1,26 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { AppShell } from "../components/AppShell.tsx";
 import { Architecture } from "../components/Architecture.tsx";
 import { STATUS_REGION_ID } from "../components/announce.ts";
 import { CopyButton } from "../components/CopyButton.tsx";
-import { DemoReplay } from "../components/DemoReplay.tsx";
 import { EvalResults } from "../components/EvalResults.tsx";
-import { RoutineCard } from "../components/RoutineCard.tsx";
-import { ThemeSelect } from "../components/ThemeSelect.tsx";
 import { loadEvals } from "../lib/evals.ts";
-import { count, euro, longDate } from "../lib/format.ts";
-import { Markdown } from "../lib/markdown.tsx";
-import { type DemoView, loadDemoView } from "../lib/transcript.ts";
-import { fill, theme } from "../theme.ts";
+import { repoRoot } from "../lib/repo.ts";
+import { loadDemoBundle } from "../lib/scenarios.ts";
+import { theme } from "../theme.ts";
 
 export const dynamic = "force-static";
 
-const { copy, identity, links } = theme;
-
-function Logo() {
-  const { logo } = identity;
-  return (
-    <svg
-      className="logo"
-      viewBox={logo.viewBox}
-      width="20"
-      height="20"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d={logo.frame} strokeWidth={logo.strokeWidth} />
-      <path d={logo.check} strokeWidth={logo.strokeWidth} />
-    </svg>
-  );
-}
-
-function Demo({ view }: { view: DemoView }) {
-  if (view.status !== "ok") {
-    const message = view.status === "empty" ? copy.demo.empty : copy.demo.invalid;
-    return (
-      <div className="split">
-        <section className="panel" aria-labelledby="demo-title">
-          <h2 id="demo-title" tabIndex={-1}>
-            {copy.section.demo}
-          </h2>
-          <p className="muted">{message}</p>
-        </section>
-        <section className="panel routine" aria-labelledby="routine-title">
-          <h2 id="routine-title">{copy.section.routine}</h2>
-          <p className="muted">{copy.routine.empty}</p>
-        </section>
-      </div>
-    );
-  }
-  const meta =
-    view.durationMs !== null
-      ? fill(copy.demo.meta, {
-          client: view.clientLabel,
-          date: longDate(view.date),
-          duration: count(view.durationMs),
-        })
-      : `${view.clientLabel} · ${longDate(view.date)}`;
-  const r = view.routine;
-  const summary =
-    r.status === "passed" && r.budgetEur !== null
-      ? fill(theme.recording.replySummary, {
-          total: euro(r.totalEur),
-          budget: euro(r.budgetEur),
-        })
-      : null;
-  return (
-    <DemoReplay
-      meta={meta}
-      durationMs={view.durationMs}
-      userPrompt={view.userPrompt}
-      chips={view.chips}
-      midMessage={view.midMessage}
-      midAfter={view.midAfter}
-      summary={summary}
-      fullReply={
-        view.fullReply !== null ? (
-          <Markdown source={view.fullReply} tableClass="reply-table" />
-        ) : null
-      }
-      routineBody={<RoutineCard routine={view.routine} />}
-    />
-  );
-}
+const { copy, links } = theme;
 
 function Evals() {
   const load = loadEvals();
   return (
-    <section className="ruled" aria-labelledby="evals-title">
-      <h2 id="evals-title">{copy.section.evals}</h2>
+    <section className="check-card" aria-labelledby="evals-title">
+      <h2 id="evals-title" className="card-title">
+        {copy.section.evals}
+      </h2>
       {load.status === "ok" ? (
         <EvalResults reports={load.reports} partial={load.partial} />
       ) : (
@@ -101,8 +32,10 @@ function Evals() {
 
 function Failures() {
   return (
-    <section className="ruled" aria-labelledby="failures-title">
-      <h2 id="failures-title">{copy.section.failures}</h2>
+    <section className="check-card" aria-labelledby="failures-title">
+      <h2 id="failures-title" className="card-title">
+        {copy.section.failures}
+      </h2>
       <div className="cases">
         {theme.failures.map((f) => (
           <article key={f.heading} className="case">
@@ -110,7 +43,7 @@ function Failures() {
             <p>{f.body}</p>
             {f.href ? (
               <p className="caption">
-                <a href={f.href}>
+                <a href={f.href} target="_blank" rel="noreferrer">
                   {copy.failures.source}
                   <span className="sr-only">: {f.heading}</span>
                 </a>
@@ -127,14 +60,18 @@ function Footer() {
   const c = copy.connect;
   const f = copy.footer;
   return (
-    <footer className="shell footer">
-      <div className="ruled">
+    <footer className="check-card footer">
+      <div>
         <div className="footer-head">
-          <h2 id="connect-title">{copy.section.connect}</h2>
-          <a href={links.github}>{c.github}</a>
+          <h2 id="connect-title" className="card-title">
+            {copy.section.connect}
+          </h2>
+          <a href={links.github} target="_blank" rel="noreferrer">
+            {c.github}
+          </a>
         </div>
         <div className="connect">
-          <div className="connect-col">
+          <div className="connect-col connect-card">
             <h3 className="h3">{c.claudeTitle}</h3>
             <p>{c.claudeIntro}</p>
             <pre className="code">
@@ -144,10 +81,12 @@ function Footer() {
             <p className="caption muted">{c.claudeReplace}</p>
             <p className="caption muted">{c.claudeDesktop}</p>
             <p className="caption">
-              <a href={links.connect}>{c.claudeGuide}</a>
+              <a href={links.connect} target="_blank" rel="noreferrer">
+                {c.claudeGuide}
+              </a>
             </p>
           </div>
-          <div className="connect-col">
+          <div className="connect-col connect-card">
             <h3 className="h3">{c.chatGptTitle}</h3>
             <p>{c.chatGptIntro}</p>
             <p className="caption muted">{c.chatGptPlan}</p>
@@ -159,7 +98,9 @@ function Footer() {
               <p className="caption muted">{c.awaitingCheck}</p>
             ) : null}
             <p className="caption">
-              <a href={links.chatGptHelp}>{c.chatGptGuide}</a>
+              <a href={links.chatGptHelp} target="_blank" rel="noreferrer">
+                {c.chatGptGuide}
+              </a>
             </p>
           </div>
         </div>
@@ -167,11 +108,17 @@ function Footer() {
           <p className="caption muted">{f.disclaimer}</p>
           <p className="caption muted">
             {f.dataPrefix}
-            <a href={links.dataSource}>{f.dataSource}</a>
+            <a href={links.dataSource} target="_blank" rel="noreferrer">
+              {f.dataSource}
+            </a>
             {f.dataMiddle}
-            <a href={links.dataLicense}>{f.dataLicense}</a>
+            <a href={links.dataLicense} target="_blank" rel="noreferrer">
+              {f.dataLicense}
+            </a>
             {f.dataEnd}
-            <a href={links.dataSnapshot}>{f.dataSnapshot}</a>
+            <a href={links.dataSnapshot} target="_blank" rel="noreferrer">
+              {f.dataSnapshot}
+            </a>
             {f.dataTail}
           </p>
           <p className="caption muted">
@@ -186,34 +133,41 @@ function Footer() {
   );
 }
 
+function Checks() {
+  return (
+    <div className="checks">
+      <section className="check-card" aria-labelledby="arch-title">
+        <h2 id="arch-title" className="card-title">
+          {copy.section.architecture}
+        </h2>
+        <Architecture />
+      </section>
+      <Evals />
+      <Failures />
+      <Footer />
+    </div>
+  );
+}
+
+function heroImage(basePath: string): string | null {
+  const file = path.join(/*turbopackIgnore: true*/ repoRoot(), "apps/web/public/hero.jpg");
+  return existsSync(file) ? `${basePath}/hero.jpg` : null;
+}
+
 export default function Page() {
-  const view = loadDemoView();
+  const bundle = loadDemoBundle();
   return (
     <>
-      <a className="skip" href="#demo-title">
+      <a className="skip" href="#main">
         {copy.skip}
       </a>
-      <header className="shell site-header">
-        <p className="brand">
-          <Logo />
-          <span>{identity.name}</span>
-        </p>
-        <ThemeSelect />
-      </header>
-      <main className="shell">
-        <div className="hero">
-          <h1>{identity.title}</h1>
-          <p className="lead">{identity.description}</p>
-        </div>
-        <Demo view={view} />
-        <section className="section" aria-labelledby="arch-title">
-          <h2 id="arch-title">{copy.section.architecture}</h2>
-          <Architecture />
-        </section>
-        <Evals />
-        <Failures />
-      </main>
-      <Footer />
+      <AppShell
+        scenarios={bundle.scenarios}
+        availableStepImages={bundle.availableStepImages}
+        basePath={bundle.basePath}
+        heroSrc={heroImage(bundle.basePath)}
+        checks={<Checks />}
+      />
       <div id={STATUS_REGION_ID} className="sr-only" role="status" aria-live="polite" />
     </>
   );

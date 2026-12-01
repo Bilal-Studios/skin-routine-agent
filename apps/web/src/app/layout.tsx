@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { themeScript, tokenCss } from "../lib/tokens.ts";
 import { theme } from "../theme.ts";
-import { mono, sans } from "./fonts.ts";
+import { display, mono, sans } from "./fonts.ts";
 import "./globals.css";
 
 const { identity } = theme;
@@ -40,14 +40,18 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: theme.color.light.page },
     { media: "(prefers-color-scheme: dark)", color: theme.color.dark.page },
+    { media: "(prefers-color-scheme: light)", color: theme.color.light.page },
   ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${display.variable} ${sans.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <link
           rel="alternate"

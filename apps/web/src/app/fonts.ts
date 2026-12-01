@@ -1,6 +1,13 @@
-import { IBM_Plex_Mono, Instrument_Sans } from "next/font/google";
+import { IBM_Plex_Mono, Instrument_Sans, Syne } from "next/font/google";
 
-// next/font needs literal options. Keep these in step with `theme.type` in src/theme.ts.
+// next/font needs literal options. Keep these in step with `theme.type` in src/variants/generic.ts.
+export const display = Syne({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  display: "swap",
+  variable: "--font-display-face",
+});
+
 export const sans = Instrument_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],

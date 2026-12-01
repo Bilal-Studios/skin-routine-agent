@@ -1,0 +1,344 @@
+"use client";
+
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { buildChatFeed } from "../lib/app-state.ts";
+import { Markdown } from "../lib/markdown.tsx";
+import { buildPlaybackTimeline, evaluatePlayback, nextStepMs } from "../lib/playback.ts";
+import type { ScenarioView } from "../lib/scenarios-view.ts";
+import { theme } from "../theme.ts";
+import { announce } from "./announce.ts";
+import { ToolChipRow } from "./ToolChips.tsx";
+
+const copy = theme.copy.demo;
+const app = theme.copy.app;
+
+/** Dispatched by the top-bar Restart button to replay the selected conversation. */
+export const WATCH_DEMO_EVENT = "sra:watch-demo";
+
+export interface LiveDemoProps {
+  scenario: ScenarioView | undefined;
+  /** Called with true once the recorded conversation has finished (the routine exists). */
+  onReadyChange: (ready: boolean) => void;
+}
+
+function UserAvatar() {
+  return (
+    <span className="avatar avatar-user" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+        <circle cx="10" cy="7" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <path
+          d="M4 16.5c.9-3 3.2-4.5 6-4.5s5.1 1.5 6 4.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+      </svg>
+    </span>
+  );
+}
+
+function AssistantAvatar() {
+  return (
+    <span className="avatar avatar-assistant" aria-hidden="true">
+      {copy.avatarLabel}
+    </span>
+  );
+}
+
+export function LiveDemo({ scenario, onReadyChange }: LiveDemoProps) {
+  const timeline = useMemo(() => (scenario ? buildPlaybackTimeline(scenario) : null), [scenario]);
+
+  // Default to the final state so SSR, no-JS, and reduced-motion visitors see the full conversation.
+  const [currentMs, setCurrentMs] = useState<number>(() => timeline?.totalMs ?? 0);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState<1 | 2>(1);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  const listRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
+  const timerRef = useRef<number | null>(null);
+  const lastFrameRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = () => setReducedMotion(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  const stopLoops = useCallback(() => {
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    lastFrameRef.current = null;
+  }, []);
+
+  const scrollToEnd = useCallback(() => {
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, []);
+
+  // Reset to the final state whenever the selected scenario changes.
+  useEffect(() => {
+    stopLoops();
+    setPlaying(false);
+    setCurrentMs(timeline?.totalMs ?? 0);
+    window.requestAnimationFrame(scrollToEnd);
+  }, [timeline, stopLoops, scrollToEnd]);
+
+  const startFromBeginning = useCallback(() => {
+    if (!timeline) return;
+    stopLoops();
+    setCurrentMs(0);
+    setPlaying(true);
+    announce(copy.started);
+  }, [timeline, stopLoops]);
+
+  useEffect(() => {
+    const onWatch = () => startFromBeginning();
+    window.addEventListener(WATCH_DEMO_EVENT, onWatch);
+    return () => window.removeEventListener(WATCH_DEMO_EVENT, onWatch);
+  }, [startFromBeginning]);
+
+  const finish = useCallback(() => {
+    setPlaying(false);
+    announce(copy.complete);
+  }, []);
+
+  // Under reduced motion each step re-arms the timer from the current position.
+  const stepFromMs = reducedMotion ? currentMs : 0;
+
+  // Playback loop: rAF for normal motion, discrete jumps for reduced motion.
+  useEffect(() => {
+    if (!playing || !timeline) {
+      stopLoops();
+      return;
+    }
+    if (reducedMotion) {
+      timerRef.current = window.setTimeout(
+        () => {
+          const next = nextStepMs(timeline, stepFromMs);
+          if (next >= timeline.totalMs) {
+            setCurrentMs(timeline.totalMs);
+            finish();
+          } else {
+            setCurrentMs(next);
+          }
+        },
+        Math.round(450 / speed),
+      );
+      return () => stopLoops();
+    }
+    const tick = (now: number) => {
+      if (lastFrameRef.current === null) lastFrameRef.current = now;
+      const delta = Math.min(100, Math.max(0, now - lastFrameRef.current));
+      lastFrameRef.current = now;
+      let finished = false;
+      setCurrentMs((prev) => {
+        const next = prev + delta * speed;
+        if (next >= timeline.totalMs) {
+          finished = true;
+          return timeline.totalMs;
+        }
+        return next;
+      });
+      if (finished) {
+        stopLoops();
+        finish();
+        return;
+      }
+      rafRef.current = window.requestAnimationFrame(tick);
+    };
+    rafRef.current = window.requestAnimationFrame(tick);
+    return () => stopLoops();
+  }, [playing, speed, reducedMotion, timeline, stopLoops, finish, stepFromMs]);
+
+  const snapshot = useMemo(
+    () => (timeline ? evaluatePlayback(timeline, currentMs, { reducedMotion }) : null),
+    [timeline, currentMs, reducedMotion],
+  );
+  const feed = useMemo(
+    () => (timeline && snapshot ? buildChatFeed(timeline, snapshot) : []),
+    [timeline, snapshot],
+  );
+
+  const completed = snapshot?.completed ?? true;
+  useEffect(() => {
+    onReadyChange(completed);
+  }, [completed, onReadyChange]);
+
+  // Keep the newest message in view during playback, scrolling only the chat list.
+  const scrollSignal =
+    feed.length * 10000 +
+    (snapshot?.messages.at(-1)?.text.length ?? 0) +
+    (snapshot?.showTypingDots ? 1 : 0);
+  useEffect(() => {
+    if (!playing || scrollSignal < 0) return;
+    scrollToEnd();
+  }, [playing, scrollSignal, scrollToEnd]);
+
+  if (!scenario || !timeline || !snapshot) {
+    return (
+      <aside className="convo" aria-labelledby="convo-title">
+        <h2 id="convo-title" className="panel-title">
+          {app.conversation}
+        </h2>
+        <p className="muted">{copy.empty}</p>
+      </aside>
+    );
+  }
+
+  function handlePlayPause() {
+    if (!timeline) return;
+    if (playing) {
+      stopLoops();
+      setPlaying(false);
+      announce(copy.paused);
+      return;
+    }
+    if (currentMs >= timeline.totalMs) {
+      startFromBeginning();
+      return;
+    }
+    setPlaying(true);
+    announce(copy.started);
+  }
+
+  function handleSkip() {
+    if (!timeline) return;
+    stopLoops();
+    setCurrentMs(timeline.totalMs);
+    finish();
+    window.requestAnimationFrame(scrollToEnd);
+  }
+
+  return (
+    <aside className="convo" aria-labelledby="convo-title" data-playing={playing}>
+      <div className="convo-head">
+        <h2 id="convo-title" className="panel-title">
+          {app.conversation}
+        </h2>
+        <p className="convo-sub caption">{scenario.description}</p>
+      </div>
+
+      <div ref={listRef} className="chat" role="log" aria-live="off" aria-label={app.conversation}>
+        {feed.map((item) => {
+          if (item.kind === "tools") {
+            return (
+              <ToolChipRow
+                key={`${scenario.id}-${item.id}`}
+                calls={item.calls}
+                toolCalls={scenario.toolCalls}
+                scenarioId={scenario.id}
+              />
+            );
+          }
+          const msg = item.message;
+          const user = msg.role === "user";
+          return (
+            <div key={msg.id} className={user ? "msg msg-user" : "msg msg-assistant"}>
+              {user ? <UserAvatar /> : <AssistantAvatar />}
+              <div className="bubble">
+                <span className="sr-only">{`${user ? copy.roleUser : copy.roleClaude}: `}</span>
+                {user ? (
+                  <p>{msg.text}</p>
+                ) : (
+                  <div className="md">
+                    <Markdown source={msg.text} tableClass="md-table" />
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+        {snapshot.showTypingDots ? (
+          <div className="msg msg-assistant" data-typing="true">
+            <AssistantAvatar />
+            <div className="bubble bubble-typing" role="status" aria-label={copy.typingLabel}>
+              <span className="typing-dots" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="composer" aria-hidden="true">
+        <div className="composer-field">
+          {snapshot.composerText ? (
+            <span className="composer-typed">
+              {snapshot.composerText}
+              <span className="composer-caret" />
+            </span>
+          ) : (
+            <span className="composer-placeholder">{copy.composerPlaceholder}</span>
+          )}
+        </div>
+        <span className="composer-send" data-active={snapshot.composerText ? "true" : undefined}>
+          <svg
+            viewBox="0 0 20 20"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M17 3 8.5 11.5M17 3l-5.5 14-3-5.5L3 8.5 17 3Z" />
+          </svg>
+        </span>
+      </div>
+
+      <fieldset className="playback">
+        <legend className="sr-only">{app.playbackControls}</legend>
+        <button type="button" className="ctl" onClick={handlePlayPause}>
+          {playing ? (
+            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false">
+              <path d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z" fill="currentColor" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false">
+              <path d="M4.5 2.8v10.4L13 8 4.5 2.8Z" fill="currentColor" />
+            </svg>
+          )}
+          <span>{playing ? copy.pause : copy.play}</span>
+        </button>
+        <span className="ctl-sep" aria-hidden="true" />
+        {([1, 2] as const).map((s) => (
+          <Fragment key={s}>
+            <button
+              type="button"
+              className="ctl ctl-speed mono"
+              aria-pressed={speed === s}
+              aria-label={`${copy.speedLabel} ${s}×`}
+              onClick={() => setSpeed(s)}
+            >
+              {`${s}×`}
+            </button>
+          </Fragment>
+        ))}
+        <span className="ctl-sep" aria-hidden="true" />
+        <button
+          type="button"
+          className="ctl"
+          disabled={snapshot.completed && !playing}
+          onClick={handleSkip}
+        >
+          {copy.skipToResult}
+        </button>
+      </fieldset>
+    </aside>
+  );
+}
