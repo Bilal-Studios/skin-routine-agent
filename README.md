@@ -6,7 +6,8 @@ An **eval harness** checks every answer for safety and reports latency.
 
 > **Status: planning.** The spec is in [`docs/PLAN.md`](docs/PLAN.md) and the current state is
 > in [`docs/HANDOFF.md`](docs/HANDOFF.md). The sections below describe the target. They get
-> filled in as each milestone ships.
+> filled in as each milestone ships. The live demo will be at
+> `demo.bilalstudio.com/skin-routine-agent`.
 
 ## Why this exists
 

@@ -8,7 +8,22 @@ end of every session: overwrite "State" and "Next step", and append to "Log".
 - The repository exists with the README, LICENSE (MIT), plan, design brief, ADRs and agent
   instructions. **No code yet.**
 - Approved scope: M0 and M1 from [`PLAN.md`](PLAN.md). M2 onwards needs a go-ahead after M1.
-- Open decisions D1–D4 are listed in `PLAN.md` §11. None blocks M0 or M1.
+- Decisions D1–D4 are settled (`PLAN.md` §11): Vercel, `demo.bilalstudio.com/skin-routine-agent`,
+  recorded transcripts only, evals only on free models or existing subscriptions.
+
+## Orchestrator: start here
+
+You're coordinating the build, not necessarily writing all of it. Per milestone:
+
+1. Read `AGENTS.md`, this file, and the milestone's row in `PLAN.md` §9.
+2. Start the lead agent (provider named in §9) on the milestone branch with a brief that
+   quotes the "done when" criteria. One writer at a time, in this checkout.
+3. When the lead opens the PR, start the reviewer (read-only, comments on the PR diff).
+4. Lead fixes review findings. Small ones you can fix yourself.
+5. Ask Bilal to merge. Update this file. Move to the next milestone only after the merge.
+
+Budget: 2–5 agent runs per milestone, sequential. No extra worktrees unless one is
+unavoidable, then remove it after merge. Never deploy, spend money, or merge without Bilal.
 
 ## Next step: M0 Scaffold (lead: Claude)
 
@@ -33,3 +48,4 @@ Then **M1 Core engine** (lead: Claude, review: Codex), following `PLAN.md` §4�
 ## Log
 
 - 2026-12-01 · Claude · Created the repo, plan, handoff, design brief, ADR-0001 and ADR-0002.
+- 2026-12-01 · Claude · Recorded decisions D1–D4 and added the orchestrator section. Build not started.

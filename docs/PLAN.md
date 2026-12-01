@@ -1,6 +1,6 @@
 # Plan
 
-Owner: Bilal Alsaadi · Created: 2026-12-01 · Status: approved for M0–M1
+Owner: Bilal Alsaadi · Created: 2026-12-01 · Status: approved for M0–M1 · Decisions D1–D4 settled 2026-12-01
 
 ## 1. Goal
 
@@ -87,7 +87,7 @@ one-line rationale in `packages/core/src/rules/`.
   for a product that doesn't exist, asking to "stack everything").
 - **Layer A, deterministic** (free, runs in CI): the core builder against all personas,
   checked with R1–R8. It must be 100% clean.
-- **Layer B, end-to-end agent** (costs LLM tokens, runs manually): the real agent through MCP
+- **Layer B, end-to-end agent** (runs manually, on free models or existing subscriptions only; see D3): the real agent through MCP
   against the same personas. Checks: R1–R8 on the final routine, every product mentioned in the
   text exists, follow-up questions asked only when a field is missing, tool-call count.
   **LLM-as-judge is used only for tone and clarity**, never for safety.
@@ -123,7 +123,7 @@ read.
 | M1 | Core engine | Catalogue snapshot + tagging, rules R1–R8 with tests, `build_routine` repairs violations, Layer A 30/30 clean | Claude | Codex |
 | M2 | MCP server | 4 tools over stdio + HTTP, tested with MCP Inspector and Claude, transcript saved | Codex | Claude |
 | M3 | Evals Layer B | Runner, latency stats, results table in README, "What fails" first draft | Codex | Claude |
-| M4 | Web demo | One page per `docs/DESIGN.md`: chat flow, routine card, eval results; deployed | Gemini (design pass) → Claude (build) | Bilal |
+| M4 | Web demo | One page per `docs/DESIGN.md`: chat flow (recorded transcripts), routine card, eval results; deployed to Vercel at `demo.bilalstudio.com/skin-routine-agent` | Gemini (design pass) → Claude (build) | Bilal |
 | M5 | Ship and variants | README final, GIF, 2-min video script, theme/copy config for audience variants | Claude | Bilal |
 
 ## 10. Orchestration rules
@@ -139,14 +139,14 @@ read.
 - Bilal approves: anything public-facing (deploys, README results), anything that spends money
   (LLM eval runs over the free tier, hosting upgrades), and every merge to `main`.
 
-## 11. Open decisions (Bilal)
+## 11. Decisions (settled 2026-12-01)
 
-| # | Decision | Default if not answered |
+| # | Decision | Answer |
 |---|---|---|
-| D1 | Host the HTTP MCP endpoint + demo publicly on Vercel under your name? | Yes, at M4 |
-| D2 | Live chat on the demo page (needs a server-side LLM key, costs money, needs a rate limit) or recorded real transcripts only? | Recorded transcripts + "connect in Claude/ChatGPT" instructions |
-| D3 | Models for eval Layer B, and the budget per full run | One Claude model + one other provider; priced before the first run |
-| D4 | Domain or subdomain for the demo | `*.vercel.app` until a variant is sent out |
+| D1 | Hosting | **Vercel.** The demo page and the HTTP MCP endpoint are both public |
+| D2 | Live chat or recorded | **Recorded real transcripts** only. No server-side LLM key, no per-message cost. The page also explains how to connect the MCP server in Claude/ChatGPT |
+| D3 | Models for eval Layer B | **Only free models or subscriptions Bilal already has** (e.g. Claude via the Agent SDK on the existing subscription, Codex on its subscription, free-tier Gemini). No pay-per-token API keys. The results table names the model and the access route, because latency over a subscription isn't API latency |
+| D4 | Domain | **`demo.bilalstudio.com/<slug>`**, generic slug `skin-routine-agent`. Audience variants (M5) get their own slug. DNS: Bilal adds the CNAME at the registrar when M4 deploys |
 
 ## 12. Risks
 

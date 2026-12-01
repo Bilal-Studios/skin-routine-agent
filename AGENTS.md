@@ -30,6 +30,9 @@ humans too.
 
 ## Money and publishing
 
+- **No pay-per-token API keys.** LLM calls (evals, transcripts) use free models or Bilal's
+  existing subscriptions only.
+
 - No deploys, no LLM eval runs that cost money, no paid services, and no changes to repo
   visibility or settings without explicit approval from Bilal. Quote the expected cost first.
 
