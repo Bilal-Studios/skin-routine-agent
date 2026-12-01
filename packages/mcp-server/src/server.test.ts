@@ -1,5 +1,6 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import {
   BuildRoutineOutput,
   CheckRoutineOutput,
@@ -269,12 +270,17 @@ describe("MCP server (in-memory transport)", () => {
     expect(extraBudgetKey.isError).toBe(true);
     expect(firstText(extraBudgetKey)).toContain('Invalid input for "build_routine"');
 
-    const unknownTool = await client.callTool({
-      name: "nonexistent_tool",
-      arguments: {},
-    });
-    expect(unknownTool.isError).toBe(true);
-    expect(firstText(unknownTool)).toContain("Unknown tool");
+    await expect(
+      client.callTool({
+        name: "nonexistent_tool",
+        arguments: {},
+      }),
+    ).rejects.toSatisfy(
+      (error: unknown) =>
+        error instanceof McpError &&
+        error.code === ErrorCode.InvalidParams &&
+        error.message.includes("Unknown tool"),
+    );
 
     // Server remains healthy after errors.
     const followUp = await client.callTool({

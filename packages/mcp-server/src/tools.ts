@@ -1,4 +1,9 @@
-import type { CallToolResult, Tool } from "@modelcontextprotocol/sdk/types.js";
+import {
+  type CallToolResult,
+  ErrorCode,
+  McpError,
+  type Tool,
+} from "@modelcontextprotocol/sdk/types.js";
 import {
   BuildRoutineInput,
   BuildRoutineOutput,
@@ -245,9 +250,15 @@ export function executeTool(
         return toolSuccess(formatCheckSummary(result), result);
       }
       default:
-        return toolError(`Unknown tool "${name}". Available tools: ${TOOL_NAMES.join(", ")}.`);
+        throw new McpError(
+          ErrorCode.InvalidParams,
+          `Unknown tool "${name}". Available tools: ${TOOL_NAMES.join(", ")}.`,
+        );
     }
   } catch (error) {
+    if (error instanceof McpError) {
+      throw error;
+    }
     if (error instanceof z.ZodError) {
       return toolError(`Invalid input for "${name}": ${formatZodError(error)}`);
     }
