@@ -67,6 +67,27 @@ describe("end-to-end regressions on the committed catalogue", () => {
     expect(used.some((p) => p.inci.some((i) => /retin/.test(i)))).toBe(false);
   });
 
+  it.each([
+    "No allergies. I'm breast-feeding. Normal skin, fine lines. €150.",
+    "Normal skin, fine lines. I'm breast-feeding. No allergies. €150.",
+  ])("breast-feeding in either sentence order excludes retinoids: %s", (text) => {
+    const { profile } = profileSkinTool({ text });
+    expect(profile.pregnant).toBe(true);
+    const built = buildRoutineTool({ profile, requestedProductIds: ["obf-8858229093523"] });
+    const used = usedProducts(routineOf(built));
+    expect(used.map((p) => p.id)).not.toContain("obf-8858229093523");
+    expect(used.some((p) => p.inci.some((i) => /retin/.test(i)))).toBe(false);
+  });
+
+  it("'allergic to anything with fragrance' keeps out a fragranced product (obf-3178040687790)", () => {
+    const { profile } = profileSkinTool({
+      text: "Normal skin. I'm allergic to anything with fragrance. Budget €150.",
+    });
+    expect(profile.avoid).toEqual(["fragrance"]);
+    const built = buildRoutineTool({ profile, requestedProductIds: ["obf-3178040687790"] });
+    expect(usedProducts(routineOf(built)).map((p) => p.id)).not.toContain("obf-3178040687790");
+  });
+
   it("an allergy to C12-15 alkyl benzoate keeps it out, even when requested", () => {
     const { profile } = profileSkinTool({
       text: "I have sensitive normal skin and I'm allergic to C12-15 alkyl benzoate. Budget €150.",

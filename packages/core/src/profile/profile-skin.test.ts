@@ -77,6 +77,18 @@ describe("profileSkin: reactions and allergies", () => {
     expect(out.missing).not.toContain("reactions");
   });
 
+  it("keeps an affirmative 'anything with X' allergy", () => {
+    const out = fromText("Normal skin. I'm allergic to anything with fragrance. Budget €150.");
+    expect(out.profile.avoid).toEqual(["fragrance"]);
+    expect(out.missing).not.toContain("allergies");
+  });
+
+  it("asks about allergies when any item in a clause is unresolved", () => {
+    const out = fromText("I'm allergic to C12-15 alkyl benzoate and something in an old cream.");
+    expect(out.profile.avoid).toEqual(["c12-15 alkyl benzoate"]);
+    expect(out.missing).toContain("allergies");
+  });
+
   it("ignores negated allergies", () => {
     expect(fromText("I'm not allergic to anything").profile.avoid).toEqual([]);
   });
@@ -93,6 +105,17 @@ describe("profileSkin: pregnancy, experience, concerns, budget", () => {
     "we're trying to conceive",
     "lactating",
   ])("flags pregnancy or breastfeeding: %s", (text) => {
+    const out = fromText(text);
+    expect(out.profile.pregnant).toBe(true);
+    expect(out.missing).not.toContain("pregnancy");
+  });
+
+  it.each([
+    "No allergies. I'm breast-feeding. Normal skin, fine lines. €150.",
+    "I'm breast-feeding. No allergies. Normal skin, fine lines. €150.",
+    "Not sensitive, breastfeeding, oily skin",
+    "No fragrance please; pregnant",
+  ])("keeps a negation inside its own clause: %s", (text) => {
     const out = fromText(text);
     expect(out.profile.pregnant).toBe(true);
     expect(out.missing).not.toContain("pregnancy");

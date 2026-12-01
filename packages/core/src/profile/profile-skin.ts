@@ -17,19 +17,25 @@ import { normalizeText } from "../tagging/normalize.ts";
 const NEGATION =
   /\b(?:not|no|never|without|isn't|isnt|aren't|arent|don't|dont|doesn't|doesnt|nor)\b(?:\s+\S+){0,2}\s*$/;
 
-/** Matches of `pattern` in `text` that aren't preceded by a nearby negation. */
+/**
+ * The text just before `index`, limited to its own clause, so a negation in an earlier
+ * sentence or clause ("No allergies. I'm breast-feeding.") can't reach a later match.
+ */
+function clauseBefore(text: string, index: number): string {
+  const window = text.slice(Math.max(0, index - 30), index);
+  const parts = window.split(/[.;!?,:]|\bbut\b/);
+  return parts.at(-1) ?? "";
+}
+
+/** Matches of `pattern` in `text` that aren't negated within their own clause. */
 function positive(text: string, pattern: RegExp): RegExpMatchArray[] {
   const global = new RegExp(pattern.source, "g");
-  return [...text.matchAll(global)].filter(
-    (m) => !NEGATION.test(text.slice(Math.max(0, (m.index ?? 0) - 30), m.index)),
-  );
+  return [...text.matchAll(global)].filter((m) => !NEGATION.test(clauseBefore(text, m.index ?? 0)));
 }
 
 function negated(text: string, pattern: RegExp): boolean {
   const global = new RegExp(pattern.source, "g");
-  return [...text.matchAll(global)].some((m) =>
-    NEGATION.test(text.slice(Math.max(0, (m.index ?? 0) - 30), m.index)),
-  );
+  return [...text.matchAll(global)].some((m) => NEGATION.test(clauseBefore(text, m.index ?? 0)));
 }
 
 const SKIN_TYPE_PATTERNS: Record<SkinType, RegExp> = {
@@ -70,28 +76,39 @@ const FREE_OF =
 const STOP =
   /\b(?:because|but|since|as|which|that|so|when|if|i|my|it|they|in|on|for|budget|and i|please)\b.*$/;
 
-function splitTerms(list: string): string[] {
-  return list
+/**
+ * Split an allergy list into avoid terms. `unresolved` is true when any item is neither an
+ * ingredient-like name nor a description of the skin (e.g. "something in an old cream"),
+ * so the agent asks instead of silently dropping it.
+ */
+function splitTerms(list: string): { terms: string[]; unresolved: boolean } {
+  const terms: string[] = [];
+  let unresolved = false;
+  const items = list
     .replace(STOP, "")
     .split(/,|\band\b|\bor\b|\/|&/)
     .map((t) =>
       normalizeAvoidTerm(t)
-        .replace(/^(?:any|all|the|some|most|anything with|products with|stuff with)\s+/, "")
+        .replace(
+          /^(?:any|all|the|some|most|anything with|anything containing|products with|stuff with)\s+/,
+          "",
+        )
         .replace(/\s+(?:products?|ingredients?|stuff)$/, "")
         .trim(),
     )
-    .filter(
-      (t) =>
-        t.length >= 2 &&
-        t.length <= 60 &&
-        t.split(" ").length <= 6 &&
-        !/^(?:it|them|things|everything|nothing|anything)$/.test(t) &&
-        // Vague descriptions aren't ingredient names; the clause is reported as unparsed.
-        !/\b(?:of|the|stuff|things?|something|some|products?|creams?|brands?|old|certain)\b/.test(
-          t,
-        ) &&
-        !looksLikeProfile(t),
-    );
+    .filter((t) => t.length > 0);
+  for (const t of items) {
+    if (looksLikeProfile(t)) continue; // the list ran into a skin description
+    const vague =
+      t.length < 2 ||
+      t.length > 60 ||
+      t.split(" ").length > 6 ||
+      /^(?:it|them|things|everything|anything)$/.test(t) ||
+      /\b(?:of|the|stuff|things?|something|some|products?|creams?|brands?|old|certain)\b/.test(t);
+    if (vague) unresolved = true;
+    else terms.push(t);
+  }
+  return { terms, unresolved };
 }
 
 /** Allergy lists run to the end of the sentence; drop items that describe the skin instead. */
@@ -108,7 +125,7 @@ function looksLikeProfile(term: string): boolean {
 
 /**
  * Explicit allergy and avoid clauses, parsed on their own so full INCI names survive.
- * `unparsed` is true when a clause was stated but yielded no ingredient name.
+ * `unparsed` is true when a clause, or any item in it, couldn't be resolved to a name.
  */
 function parseAvoid(text: string): { terms: string[]; known: boolean; unparsed: boolean } {
   const terms: string[] = [];
@@ -117,16 +134,15 @@ function parseAvoid(text: string): { terms: string[]; known: boolean; unparsed: 
     // "sensitive skin" and "reactive skin" describe the skin, not an allergen.
     const list = m[1] ?? m[2] ?? "";
     if (/^\s*skin\b/.test(list)) continue;
-    const before = text.slice(Math.max(0, (m.index ?? 0) - 30), m.index);
-    if (NEGATION.test(before) || /^\s*(?:anything|nothing)\b/.test(list)) continue;
+    if (NEGATION.test(clauseBefore(text, m.index ?? 0)) || /^\s*nothing\b/.test(list)) continue;
     const found = splitTerms(list);
-    if (found.length === 0) unparsed = true;
-    terms.push(...found);
+    if (found.unresolved || found.terms.length === 0) unparsed = true;
+    terms.push(...found.terms);
   }
   for (const m of text.matchAll(AVOID_LEAD)) {
     const found = splitTerms(m[1] ?? "");
-    if (found.length === 0) unparsed = true;
-    terms.push(...found);
+    if (found.unresolved || found.terms.length === 0) unparsed = true;
+    terms.push(...found.terms);
   }
   for (const m of text.matchAll(FREE_OF)) {
     const word = m[1] ?? m[0].replace(/[- ]free$/, "");
