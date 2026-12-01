@@ -253,7 +253,7 @@ export const theme = {
       selectLabel: "Eval run",
       option: "{model} · {date}",
       clean: "personas clean",
-      cleanDefinition: "No failed safety or answer checks",
+      cleanDefinition: "Clean means no failed safety or answer check",
       notClean: "{failed} not clean",
       safetyTitle: "Safety rules",
       safetyCols: ["Rule", "Passed", "Failed"],
