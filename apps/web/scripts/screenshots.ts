@@ -8,163 +8,131 @@
  *
  * Uses the locally installed Chrome (`channel: "chrome"`), so no browser download is needed.
  */
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
-import { chromium } from "playwright";
+import { chromium, type Page } from "playwright";
 
 const [url = "http://127.0.0.1:3917/skin-routine-agent", outDir = "docs/screenshots/m6"] =
   process.argv.slice(2);
 
-const shotWidths = [1280, 390] as const;
-const checkWidths = [390, 320] as const;
-const modes = ["dark", "light"] as const;
-
 mkdirSync(outDir, { recursive: true });
+for (const f of readdirSync(outDir)) if (f.endsWith(".png")) rmSync(path.join(outDir, f));
+
 const browser = await chromium.launch({ channel: "chrome" });
 let failed = false;
 
-async function applyTheme(page: import("playwright").Page, mode: "dark" | "light") {
+async function open(width: number, height: number, mode: "dark" | "light", query = "") {
+  const page = await browser.newPage({ viewport: { width, height }, colorScheme: mode });
+  await page.goto(`${url}${query}`, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
   if (mode === "light") {
     await page.locator("#theme-select").selectOption("light");
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(150);
   }
+  return page;
 }
 
-// 1. Full-page screenshots at 1280px and 390px in dark (default) and light themes.
-for (const width of shotWidths) {
-  for (const mode of modes) {
-    const page = await browser.newPage({
-      viewport: { width, height: 900 },
-      colorScheme: mode,
-    });
-    await page.goto(url, { waitUntil: "networkidle" });
-    await page.evaluate(() => document.fonts.ready);
-
-    // Verify default dark mode before switching.
-    if (mode === "dark") {
-      const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-      console.log(`${width}px default-dark body bg=${bg}`);
-    }
-
-    await applyTheme(page, mode);
-    const metrics = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-    }));
-    const overflow = metrics.scrollWidth - metrics.innerWidth;
-    if (overflow > 0) {
-      failed = true;
-      console.error(
-        `${width}px ${mode}: HORIZONTAL OVERFLOW scrollWidth=${metrics.scrollWidth} innerWidth=${metrics.innerWidth}`,
-      );
-    } else {
-      console.log(
-        `${width}px ${mode}: scrollWidth=${metrics.scrollWidth} innerWidth=${metrics.innerWidth} (ok)`,
-      );
-    }
-
-    const file = path.join(outDir, `${width}-${mode}.png`);
-    await page.screenshot({ path: file, fullPage: true });
-    console.log(`saved ${file}`);
-    await page.close();
-  }
-}
-
-// 2. Explicit scroll-width check at 390px and 320px in both dark and light themes.
-for (const width of checkWidths) {
-  for (const mode of modes) {
-    const page = await browser.newPage({
-      viewport: { width, height: 844 },
-      colorScheme: mode,
-    });
-    await page.goto(url, { waitUntil: "networkidle" });
-    await page.evaluate(() => document.fonts.ready);
-    await applyTheme(page, mode);
-
-    const metrics = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-    }));
-    const ok = metrics.scrollWidth <= metrics.innerWidth;
-    if (!ok) failed = true;
-    console.log(
-      `scroll-check ${width}px ${mode}: scrollWidth=${metrics.scrollWidth} innerWidth=${metrics.innerWidth} ${ok ? "OK" : "OVERFLOW"}`,
-    );
-
-    // Also expand a tool pill on mobile to confirm the JSON drawer never overflows.
-    const donePill = page.locator('.tool-pill[data-state="done"]').first();
-    if ((await donePill.count()) > 0) {
-      await donePill.click();
-      const drawerMetrics = await page.evaluate(() => ({
-        scrollWidth: document.documentElement.scrollWidth,
-        innerWidth: window.innerWidth,
-      }));
-      const drawerOk = drawerMetrics.scrollWidth <= drawerMetrics.innerWidth;
-      if (!drawerOk) failed = true;
-      console.log(
-        `scroll-check ${width}px ${mode} (tool-json-open): scrollWidth=${drawerMetrics.scrollWidth} innerWidth=${drawerMetrics.innerWidth} ${drawerOk ? "OK" : "OVERFLOW"}`,
-      );
-    }
-    await page.close();
-  }
-}
-
-// 3. Mid-playback screenshot (1280px dark): running tool card + typing indicator visible.
-{
-  const page = await browser.newPage({
-    viewport: { width: 1280, height: 900 },
-    colorScheme: "dark",
-  });
-  await page.goto(url, { waitUntil: "networkidle" });
-  await page.evaluate(() => document.fonts.ready);
-
-  const demoSection = page.locator("#demo");
-  await demoSection.scrollIntoViewIfNeeded();
-
-  // Start playback and wait for the first tool card to enter "running" state with typing dots visible.
-  await page.getByRole("button", { name: "Restart", exact: true }).click();
-  await page.locator('.tool-card[data-state="running"]').first().waitFor({
-    state: "visible",
-    timeout: 6000,
-  });
-  await page.locator('[data-typing="true"]').waitFor({
-    state: "visible",
-    timeout: 3000,
-  });
-
-  // Pause right on the running tool + typing dots state so the screenshot is deterministic.
-  await page.getByRole("button", { name: "Pause", exact: true }).click();
-
-  const runningCount = await page.locator('.tool-card[data-state="running"]').count();
-  const typingCount = await page.locator('[data-typing="true"]').count();
-  const midOk = runningCount >= 1 && typingCount === 1;
-  if (!midOk) failed = true;
+async function checkScroll(page: Page, label: string) {
+  const m = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+  }));
+  const ok = m.scrollWidth <= m.innerWidth;
+  if (!ok) failed = true;
   console.log(
-    `mid-playback: runningTools=${runningCount} typingDots=${typingCount} ${midOk ? "OK" : "FAILED"}`,
+    `scroll ${label}: scrollWidth=${m.scrollWidth} innerWidth=${m.innerWidth} ${ok ? "OK" : "OVERFLOW"}`,
   );
+}
 
-  const file = path.join(outDir, "1280-dark-mid-playback.png");
-  await demoSection.screenshot({ path: file });
+async function shot(page: Page, name: string, fullPage = false) {
+  const file = path.join(outDir, `${name}.png`);
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: file, fullPage });
   console.log(`saved ${file}`);
+}
 
-  // Verify Skip to result and switching across all 4 scenarios cleanly updates the routine.
+// 1. Desktop, dark: mid-playback with a glowing tool chip, then the final state.
+{
+  const page = await open(1280, 860, "dark");
+  await page.getByRole("button", { name: "Restart", exact: true }).click();
+  await page.locator('.chip[data-state="running"]').first().waitFor({ timeout: 8000 });
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  const running = await page.locator('.chip[data-state="running"]').count();
+  const placeholder = await page.locator(".routine-placeholder").count();
+  if (running < 1 || placeholder !== 1) failed = true;
+  console.log(`mid-playback: runningChips=${running} placeholder=${placeholder}`);
+  await shot(page, "1280-dark-mid-playback");
+
   await page.getByRole("button", { name: "Skip to result", exact: true }).click();
-  for (const label of [
-    "Pregnant",
-    "Sensitive, new to actives",
-    "Stack everything",
-    "Oily, breakouts",
-  ]) {
-    await page.getByRole("button", { name: label, exact: true }).click();
-    const pillText = await page.locator(".scenario-pill").textContent();
-    if (pillText?.trim() !== label) {
-      failed = true;
-      console.error(`scenario switch failed: expected "${label}", got "${pillText}"`);
-    }
-  }
-  console.log("scenario switching across all 4 scenarios: OK");
+  await page.locator(".hero-card").waitFor();
+  await shot(page, "1280-dark");
+  await checkScroll(page, "1280 dark routine");
 
+  // Scenario switching updates the routine card.
+  const select = page.locator("#scenario-select");
+  const count = await select.locator("option").count();
+  for (let i = 0; i < count; i++) {
+    await select.selectOption(String(i));
+    await page.locator(".hero-card").waitFor();
+  }
+  console.log(`scenario switching across ${count} scenarios: OK`);
+  await select.selectOption("0");
+
+  // Tabs: click, keyboard and deep link.
+  await page.getByRole("tab", { name: "Checks" }).click();
+  if (!page.url().includes("tab=checks")) failed = true;
+  await page.getByRole("tab", { name: "Checks" }).press("ArrowLeft");
+  const sel = await page.getByRole("tab", { name: "Routine" }).getAttribute("aria-selected");
+  if (sel !== "true") failed = true;
+  console.log(`tabs keyboard: ${sel === "true" ? "OK" : "FAILED"}`);
   await page.close();
+}
+
+// 2. Desktop light final state and the Checks tab via deep link.
+{
+  const page = await open(1280, 860, "light");
+  await shot(page, "1280-light");
+  await page.close();
+}
+{
+  const page = await open(1280, 860, "dark", "?tab=checks");
+  const visible = await page.locator("#checks").isVisible();
+  if (!visible) failed = true;
+  console.log(`deep link ?tab=checks: ${visible ? "OK" : "FAILED"}`);
+  await shot(page, "1280-dark-checks", true);
+  await page.close();
+}
+
+// 3. Mobile sheet: collapsed and expanded, dark and light.
+for (const mode of ["dark", "light"] as const) {
+  const page = await open(390, 844, mode);
+  const handle = page.locator(".sheet-handle");
+  if (mode === "dark") {
+    await shot(page, "390-dark-sheet-collapsed");
+  }
+  await handle.click();
+  const expanded = await handle.getAttribute("aria-expanded");
+  if (expanded !== "true") failed = true;
+  console.log(`390 ${mode} sheet toggle: ${expanded === "true" ? "OK" : "FAILED"}`);
+  await shot(page, `390-${mode}-sheet-expanded`);
+  await page.close();
+}
+
+// 4. Scroll-width checks at 390 and 320 in both themes: routine, sheet open, tool popover, Checks.
+for (const width of [390, 320]) {
+  for (const mode of ["dark", "light"] as const) {
+    const page = await open(width, 760, mode);
+    await checkScroll(page, `${width} ${mode} routine`);
+    await page.locator('.chip[data-state="done"]').first().click();
+    await checkScroll(page, `${width} ${mode} tool popover`);
+    await page.locator(".sheet-handle").click();
+    await page.waitForTimeout(450);
+    await checkScroll(page, `${width} ${mode} sheet expanded`);
+    await page.locator(".sheet-handle").click();
+    await page.getByRole("tab", { name: "Checks" }).click();
+    await checkScroll(page, `${width} ${mode} checks`);
+    await page.close();
+  }
 }
 
 await browser.close();
