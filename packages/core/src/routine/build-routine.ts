@@ -5,7 +5,7 @@ import type { AmStep, Explanation, PmStep } from "../schemas/routine.ts";
 import type { BuildRoutineInput, BuildRoutineOutput } from "../schemas/tools.ts";
 import { CONCERN_ACTIVES } from "../search/concerns.ts";
 import { resolveAvoid } from "../tagging/avoid.ts";
-import { baseCandidates, mainActive, rank, usable } from "./eligibility.ts";
+import { baseCandidates, mainActive, rank, strongActivesOf, usable } from "./eligibility.ts";
 import { repairRoutine, type Steps, totalFor } from "./repair.ts";
 
 type Slot = "am_serum" | "pm_night_a" | "pm_night_b";
@@ -92,9 +92,12 @@ function pickFor(
   profile: SkinProfile,
   taken: ReadonlySet<string>,
 ): Product | undefined {
+  const careful = profile.sensitive || profile.newToActives;
   const candidates = catalogue.filter(
     (p) =>
       ACTIVE_CATEGORIES[active].includes(p.category) &&
+      // R5: careful profiles get a product with this one strong active and no other.
+      (!careful || active === "niacinamide" || strongActivesOf(p).length === 1) &&
       p.actives.includes(active) &&
       !taken.has(p.id) &&
       usable(p, p.category, profile) &&

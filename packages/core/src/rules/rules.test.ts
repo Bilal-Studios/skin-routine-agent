@@ -173,6 +173,25 @@ describe("R5 one active for sensitive or new users", () => {
     expect(ids(r, makeProfile({ newToActives: true }))).toEqual(["R5"]);
   });
 
+  it("flags one product that combines two strong actives", () => {
+    const combo = makeProduct("serum", "Aqua, Salicylic Acid, Ascorbyl Glucoside, Niacinamide");
+    const r = { ...base(), pm: pm([P.cleanser], [combo, "night_a"], [P.moisturiser]) };
+    expect(checkRoutine(r, sensitive, [...CATALOGUE, combo]).map((v) => v.ruleId)).toEqual(["R5"]);
+  });
+
+  it("flags one active used on both night A and night B", () => {
+    const r = {
+      ...base(),
+      pm: pm(
+        [P.cleanser],
+        [P.ahaExfoliant, "night_a"],
+        [P.ahaExfoliant, "night_b"],
+        [P.moisturiser],
+      ),
+    };
+    expect(ids(r, sensitive)).toEqual(["R5"]);
+  });
+
   it("doesn't count niacinamide as a strong active", () => {
     const r = {
       am: am(P.cleanser, P.niacinamideSerum, P.niacinamideMoisturiser, P.spf50),

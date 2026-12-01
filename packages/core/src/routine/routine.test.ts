@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { checkRoutine } from "../rules/index.ts";
 import { hasStrongActive } from "../schemas/product.ts";
 import { BuildRoutineOutput } from "../schemas/tools.ts";
-import { CATALOGUE, makeProfile, P } from "../test-fixtures.ts";
+import { CATALOGUE, makeProduct, makeProfile, P } from "../test-fixtures.ts";
 import { buildRoutine } from "./build-routine.ts";
 import { repairRoutine, type Steps } from "./repair.ts";
 
@@ -198,6 +198,35 @@ describe("repairRoutine", () => {
     const { before, after } = fixes(steps, makeProfile({ sensitive: true, concerns: ["aging"] }));
     expect(before).toContain("R5");
     expect(after).toEqual([]);
+  });
+
+  it("R5: swaps a combination active for a single-active product", () => {
+    const combo = makeProduct("serum", "Aqua, Ascorbic Acid, Salicylic Acid", { priceEur: 9 });
+    const catalogue = [...CATALOGUE, combo];
+    const steps: Steps = {
+      ...base,
+      pm: [...base.pm, { step: "serum", productId: combo.id, schedule: "night_a" }],
+    };
+    const out = repairRoutine(steps, makeProfile({ sensitive: true }), catalogue);
+    expect(out.violations).toEqual([]);
+    expect(used(out)).not.toContain(combo.id);
+    expect(used(out)).toContain(P.vitaminCSerum.id);
+  });
+
+  it("R5: keeps an active on one night when it was listed on both", () => {
+    const steps: Steps = {
+      ...base,
+      pm: [
+        ...base.pm,
+        { step: "exfoliant", productId: P.ahaExfoliant.id, schedule: "night_a" },
+        { step: "exfoliant", productId: P.ahaExfoliant.id, schedule: "night_b" },
+      ],
+    };
+    const out = repairRoutine(steps, makeProfile({ newToActives: true }), CATALOGUE);
+    expect(out.violations).toEqual([]);
+    expect(out.pm.filter((s) => s.productId === P.ahaExfoliant.id).map((s) => s.schedule)).toEqual([
+      "night_a",
+    ]);
   });
 
   it("R6: brings the total under budget", () => {

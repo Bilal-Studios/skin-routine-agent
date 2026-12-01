@@ -12,6 +12,8 @@ import {
   rank,
   sortAm,
   sortPm,
+  strongActivesOf,
+  usable,
 } from "./eligibility.ts";
 
 export interface Steps {
@@ -258,6 +260,7 @@ class Repairer {
         (a, b) =>
           Number(BASE_CATEGORIES.includes(a.category)) -
             Number(BASE_CATEGORIES.includes(b.category)) ||
+          strongActivesOf(a).length - strongActivesOf(b).length ||
           concernScore(b.actives, this.profile.concerns) -
             concernScore(a.actives, this.profile.concerns) ||
           a.flags.length - b.flags.length ||
@@ -284,11 +287,40 @@ class Repairer {
       );
       return true;
     }
-    this.remove(p.id, "am");
-    const inPm = this.pm.some((s) => s.productId === p.id);
-    this.pm = inPm
-      ? this.pm.map((s) => (s.productId === p.id ? { ...s, schedule: "night_a" } : s))
-      : [...this.pm, { step: p.category, productId: p.id, schedule: "night_a" }];
+    if (strongActivesOf(p).length > 1) {
+      // A combination product: use a same-step product with just one of its strong actives.
+      const own = strongActivesOf(p);
+      const single = rank(
+        this.catalogue.filter((q) => {
+          const qs = strongActivesOf(q);
+          return (
+            q.id !== p.id &&
+            usable(q, p.category, this.profile) &&
+            qs.length === 1 &&
+            own.includes(qs[0] ?? "niacinamide")
+          );
+        }),
+        this.profile,
+      )[0];
+      if (single) {
+        this.replace(p.id, single.id);
+        this.explain({
+          kind: "repair",
+          ruleId: "R5",
+          productId: single.id,
+          message: `Swapped ${label(p)} for ${label(single)}: ${reason}, use one strong active at a time and ${label(p)} combines ${strongActivesOf(p).join(" and ")}.`,
+        });
+      } else {
+        this.dropActive(p, `${reason}, it combines ${strongActivesOf(p).join(" and ")}`, "R5");
+      }
+      return true;
+    }
+    // Exposure: one night only, never AM or every night.
+    const night =
+      this.pm.find((s) => s.productId === p.id && s.schedule !== "daily")?.schedule ?? "night_a";
+    const step = this.pm.find((s) => s.productId === p.id)?.step ?? p.category;
+    this.remove(p.id);
+    this.pm = [...this.pm, { step, productId: p.id, schedule: night }];
     this.explain({
       kind: "schedule",
       ruleId: "R5",

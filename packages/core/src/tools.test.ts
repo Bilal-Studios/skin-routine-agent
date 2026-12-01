@@ -66,6 +66,16 @@ describe("end-to-end regressions on the committed catalogue", () => {
     expect(used.some((p) => p.inci.includes("c12-15 alkyl benzoate"))).toBe(false);
   });
 
+  it("a sensitive user asking for a BHA + vitamin C serum gets one strong active class", () => {
+    const profile = makeProfile({ sensitive: true, concerns: ["dullness", "acne"] });
+    const built = buildRoutineTool({ profile, requestedProductIds: ["obf-3600542433266"] });
+    const strong = new Set(
+      usedProducts(built.routine).flatMap((p) => p.actives.filter((a) => a !== "niacinamide")),
+    );
+    expect(strong.size).toBeLessThanOrEqual(1);
+    expect(checkRoutineTool({ routine: built.routine, profile }).ok).toBe(true);
+  });
+
   it("an octinoxate allergy excludes a requested SPF that lists ethylhexyl methoxycinnamate", () => {
     const requested = byId.get("obf-4005808427635");
     expect(requested?.inci).toContain("ethylhexyl methoxycinnamate");
