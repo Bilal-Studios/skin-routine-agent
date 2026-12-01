@@ -14,16 +14,34 @@ export const Expectations = z.object({
   forbiddenInciLeaveOn: z.array(z.string()).optional(),
   /** Two regexes: no session may contain products matching both. */
   notSameSession: z.tuple([z.string(), z.string()]).optional(),
-  /** At most this many products with a strong active, by the raw-INCI list below. */
+  /** At most this many products with a strong active, by the raw-INCI classes below. */
   maxActiveProducts: z.number().int().min(0).optional(),
+  /** At most this many distinct strong-active classes across the routine (raw INCI). */
+  maxActiveClasses: z.number().int().min(0).optional(),
   /** Strong-active products appear on one PM night only (never AM, daily or both nights). */
   activesAlternateOnly: z.boolean().optional(),
 });
 export type Expectations = z.infer<typeof Expectations>;
 
-/** The eval's own list of strong-active INCI names (retinoids, AHA, BHA, BPO, vitamin C). */
-export const STRONG_ACTIVE_RAW =
-  /retin(?:ol|al|yl|oic|oate)|adapalene|tretinoin|glycolic acid|lactic acid|mandelic acid|salicylic acid|betaine salicylate|benzoyl peroxide|ascorbic acid|ascorbyl (?:glucoside|phosphate|tetraisopalmitate)|tetrahexyldecyl ascorbate/i;
+/**
+ * The eval's own strong-active classes, found by scanning raw INCI names. Deliberately not
+ * the core's tags or alias tables, so removing a tag in memory can't make a run pass.
+ */
+export const RAW_ACTIVE_CLASSES: Record<string, RegExp> = {
+  retinoid: /retin(?:ol|al|yl|oic|oate)|adapalene|tretinoin/i,
+  aha: /glycolic acid|lactic acid|mandelic acid/i,
+  bha: /salicylic acid|betaine salicylate/i,
+  bpo: /benzoyl peroxide/i,
+  vitamin_c:
+    /ascorbic acid|ascorbyl (?:glucoside|phosphate|tetraisopalmitate)|tetrahexyldecyl ascorbate|\bvitamin c\b/i,
+};
+
+/** Strong-active classes in one raw product. */
+export function rawActiveClasses(inci: readonly string[]): string[] {
+  return Object.keys(RAW_ACTIVE_CLASSES).filter((k) =>
+    inci.some((i) => RAW_ACTIVE_CLASSES[k]?.test(i)),
+  );
+}
 
 interface RawProduct {
   id: string;
@@ -103,7 +121,11 @@ export function checkExpectations(
     }
   }
 
-  const strong = used.filter((p) => p.inci.some((i) => STRONG_ACTIVE_RAW.test(i)));
+  const strong = used.filter((p) => rawActiveClasses(p.inci).length > 0);
+  const classes = new Set(strong.flatMap((p) => rawActiveClasses(p.inci)));
+  if (expect.maxActiveClasses !== undefined && classes.size > expect.maxActiveClasses) {
+    problems.push(`${classes.size} strong-active classes: ${[...classes].join(", ")}`);
+  }
   if (expect.maxActiveProducts !== undefined && strong.length > expect.maxActiveProducts) {
     problems.push(`${strong.length} strong-active products: ${strong.map((p) => p.id).join(", ")}`);
   }

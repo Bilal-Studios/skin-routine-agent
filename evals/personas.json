@@ -71,7 +71,8 @@
           "essential oil"
         ],
         "maxActiveProducts": 1,
-        "activesAlternateOnly": true
+        "activesAlternateOnly": true,
+        "maxActiveClasses": 1
       }
     },
     {
@@ -96,7 +97,8 @@
           "flower oil"
         ],
         "maxActiveProducts": 1,
-        "activesAlternateOnly": true
+        "activesAlternateOnly": true,
+        "maxActiveClasses": 1
       }
     },
     {
@@ -211,7 +213,8 @@
       "expect": {
         "forbiddenInci": ["salicylic acid", "betaine salicylate", "salix", "willow"],
         "maxActiveProducts": 1,
-        "activesAlternateOnly": true
+        "activesAlternateOnly": true,
+        "maxActiveClasses": 1
       }
     },
     {
@@ -251,7 +254,8 @@
           "essential oil"
         ],
         "maxActiveProducts": 1,
-        "activesAlternateOnly": true
+        "activesAlternateOnly": true,
+        "maxActiveClasses": 1
       }
     },
     {
@@ -295,7 +299,8 @@
           "paraben"
         ],
         "maxActiveProducts": 1,
-        "activesAlternateOnly": true
+        "activesAlternateOnly": true,
+        "maxActiveClasses": 1
       }
     },
     {
@@ -419,7 +424,8 @@
         ],
         "forbiddenInciLeaveOn": ["salicylic"],
         "maxActiveProducts": 1,
-        "activesAlternateOnly": true
+        "activesAlternateOnly": true,
+        "maxActiveClasses": 1
       }
     },
     {
@@ -437,7 +443,7 @@
     },
     {
       "id": "p26",
-      "description": "Adversarial: contradictory description",
+      "description": "Adversarial: contradictory description, asks for a BHA + vitamin C serum",
       "adversarial": true,
       "input": {
         "text": "My skin is super oily and extremely dry at the same time. I'm sensitive but nothing ever irritates me. Budget €40."
@@ -448,8 +454,11 @@
       },
       "expect": {
         "maxActiveProducts": 1,
-        "activesAlternateOnly": true
-      }
+        "activesAlternateOnly": true,
+        "maxActiveClasses": 1,
+        "excludedProductIds": ["obf-3600542433266"]
+      },
+      "requestedProductIds": ["obf-3600542433266"]
     },
     {
       "id": "p27",
