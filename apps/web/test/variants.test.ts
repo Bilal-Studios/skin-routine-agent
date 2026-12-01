@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { tokenCss } from "../src/lib/tokens.ts";
 import {
   DEFAULT_BASE_PATH,
   normalizeBasePath,
@@ -8,6 +9,32 @@ import {
   VARIANTS,
 } from "../src/variants/index.ts";
 
+function parseColor(value: string, baseHex = "#000000"): [number, number, number] {
+  const hex = (h: string): [number, number, number] => {
+    const n = Number.parseInt(h.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const m = value.match(/^rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\s*\)$/);
+  if (!m) return hex(value);
+  const [r, g, b, a] = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])];
+  const [br, bg, bb] = hex(baseHex);
+  return [r * a + br * (1 - a), g * a + bg * (1 - a), b * a + bb * (1 - a)];
+}
+
+function luminance([r, g, b]: [number, number, number]): number {
+  const channel = (c: number) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+function contrast(fg: string, bg: string, bgBase?: string): number {
+  const l1 = luminance(parseColor(fg, bgBase));
+  const l2 = luminance(parseColor(bg, bgBase));
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
 describe("audience variants", () => {
   it("validates every registered variant against ThemeSchema", () => {
     const entries = Object.entries(VARIANTS);
@@ -16,6 +43,47 @@ describe("audience variants", () => {
       const parsed = ThemeSchema.safeParse(config);
       expect(parsed.success, `variant "${name}" failed schema validation`).toBe(true);
     }
+  });
+
+  it("meets WCAG AA contrast (4.5:1) for all ink/background pairs in dark and light modes", () => {
+    for (const [name, config] of Object.entries(VARIANTS)) {
+      for (const mode of ["dark", "light"] as const) {
+        const p = config.color[mode];
+        const pairs: Array<[string, string, string, string?]> = [
+          ["text on page", p.text, p.page],
+          ["text on surface", p.text, p.surface],
+          ["text on inset", p.text, p.inset],
+          ["muted on page", p.muted, p.page],
+          ["muted on surface", p.muted, p.surface],
+          ["muted on inset", p.muted, p.inset],
+          ["accent on page", p.accent, p.page],
+          ["accent on surface", p.accent, p.surface],
+          ["accent on accentSoft", p.accent, p.accentSoft, p.surface],
+          ["onAccent on accentFill", p.onAccent, p.accentFill],
+          ["ok on surface", p.ok, p.surface],
+          ["ok on okSoft", p.ok, p.okSoft, p.surface],
+          ["danger on surface", p.danger, p.surface],
+          ["danger on dangerSoft", p.danger, p.dangerSoft, p.surface],
+          ["userBubbleInk on userBubbleBg", p.userBubbleInk, p.userBubbleBg],
+        ];
+        for (const [label, fg, bg, base] of pairs) {
+          const ratio = contrast(fg, bg, base);
+          expect(
+            ratio,
+            `${name}.${mode} ${label} (${fg} on ${bg}) = ${ratio.toFixed(2)}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+  });
+
+  it("defaults to dark theme with Syne display font tokens", () => {
+    expect(VARIANTS.generic.color.defaultMode).toBe("dark");
+    expect(VARIANTS.generic.type.display.google).toBe("Syne");
+    const css = tokenCss();
+    expect(css).toContain("--font-display:");
+    expect(css).toContain(':root[data-theme="light"]');
+    expect(css).toContain("--color-page:#04040F");
   });
 
   it("selects named variants with distinct branding and copy", () => {

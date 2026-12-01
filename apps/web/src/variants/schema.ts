@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+const ColorValue = z
+  .string()
+  .regex(
+    /^(#[0-9A-Fa-f]{6}|rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*(?:0|1|0?\.\d+)\s*\))$/,
+    "Expected 6-digit hex color or rgba() value",
+  );
 const HexColor = z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Expected 6-digit hex color");
 const NonEmpty = z.string().min(1);
 const HttpUrl = z.url();
@@ -18,11 +24,21 @@ const ColorPaletteSchema = z.object({
   text: HexColor,
   muted: HexColor,
   accent: HexColor,
-  accentSoft: HexColor,
+  accentFill: HexColor,
+  accent2: HexColor,
+  accentSoft: ColorValue,
   onAccent: HexColor,
+  live: HexColor,
+  ok: HexColor,
+  okSoft: ColorValue,
+  danger: HexColor,
+  dangerSoft: ColorValue,
+  userBubbleBg: HexColor,
+  userBubbleInk: HexColor,
   focus: HexColor,
   lineStrong: HexColor,
   line: HexColor,
+  heroGlow: ColorValue,
 });
 
 const FontSpecSchema = z.object({
@@ -58,10 +74,12 @@ export const ThemeSchema = z.object({
     chatGptHelp: HttpUrl,
   }),
   color: z.object({
+    defaultMode: z.enum(["dark", "light"]),
     light: ColorPaletteSchema,
     dark: ColorPaletteSchema,
   }),
   type: z.object({
+    display: FontSpecSchema,
     sans: FontSpecSchema,
     mono: FontSpecSchema,
     scale: z.object({
@@ -119,6 +137,8 @@ export const ThemeSchema = z.object({
     copiedFeedbackMs: z.number().int().nonnegative(),
   }),
   recording: z.object({
+    evalResultPath: NonEmpty,
+    personasPath: NonEmpty,
     transcriptPath: NonEmpty,
     clientLabel: NonEmpty,
     sourceUrl: HttpUrl,
@@ -153,11 +173,16 @@ export const ThemeSchema = z.object({
     .min(1),
   copy: z.object({
     skip: NonEmpty,
+    headerGithub: NonEmpty,
     themeLabel: NonEmpty,
     themeOptions: z.object({
       auto: NonEmpty,
       light: NonEmpty,
       dark: NonEmpty,
+    }),
+    hero: z.object({
+      primaryCta: NonEmpty,
+      secondaryCta: NonEmpty,
     }),
     section: z.object({
       demo: NonEmpty,
@@ -168,13 +193,47 @@ export const ThemeSchema = z.object({
       connect: NonEmpty,
     }),
     demo: z.object({
+      windowTitle: NonEmpty,
+      scenarioLabel: NonEmpty,
+      scenarios: z.object({
+        oilyBreakouts: NonEmpty,
+        pregnant: NonEmpty,
+        sensitiveNew: NonEmpty,
+        stackEverything: NonEmpty,
+        fallback: NonEmpty,
+      }),
+      scenarioCaption: NonEmpty,
+      scenarioCaptionNoBudget: NonEmpty,
+      play: NonEmpty,
+      pause: NonEmpty,
+      restart: NonEmpty,
+      speedLabel: NonEmpty,
+      skipToResult: NonEmpty,
       replay: NonEmpty,
       showFull: NonEmpty,
       meta: NonEmpty,
       roleUser: NonEmpty,
       roleClaude: NonEmpty,
       roleSummary: NonEmpty,
+      avatarLabel: NonEmpty,
+      composerPlaceholder: NonEmpty,
+      composerSending: NonEmpty,
+      typingLabel: NonEmpty,
       toolCalls: NonEmpty,
+      toolPurposes: z.record(z.string(), NonEmpty),
+      toolState: z.object({
+        queued: NonEmpty,
+        running: NonEmpty,
+        done: NonEmpty,
+        error: NonEmpty,
+      }),
+      toolFooter: NonEmpty,
+      toolFooterNoToolsMs: NonEmpty,
+      toolExpandLabel: NonEmpty,
+      toolCollapseLabel: NonEmpty,
+      toolInputLabel: NonEmpty,
+      toolOutputLabel: NonEmpty,
+      toolTruncated: NonEmpty,
       noTiming: NonEmpty,
       noTimingSr: NonEmpty,
       toolError: NonEmpty,
@@ -183,11 +242,13 @@ export const ThemeSchema = z.object({
       empty: NonEmpty,
       invalid: NonEmpty,
       started: NonEmpty,
+      paused: NonEmpty,
       complete: NonEmpty,
     }),
     routine: z.object({
       passed: NonEmpty,
       overBudget: NonEmpty,
+      unchecked: NonEmpty,
       ofBudget: NonEmpty,
       noBudget: NonEmpty,
       synthetic: NonEmpty,
@@ -201,12 +262,27 @@ export const ThemeSchema = z.object({
         moisturiser: NonEmpty,
         spf: NonEmpty,
       }),
+      howToUse: z.object({
+        cleanser: NonEmpty,
+        exfoliant: NonEmpty,
+        serum: NonEmpty,
+        moisturiser: NonEmpty,
+        spf: NonEmpty,
+      }),
+      activeBadges: z.record(z.string(), NonEmpty),
+      activeTips: z.record(z.string(), NonEmpty),
+      everyDay: NonEmpty,
       nightA: NonEmpty,
       nightB: NonEmpty,
       nightSchedule: NonEmpty,
       alternate: NonEmpty,
       sameEachNight: NonEmpty,
+      weekTitle: NonEmpty,
+      weekDays: z.array(NonEmpty).length(7),
+      weekAmLabel: NonEmpty,
+      weekPmLabel: NonEmpty,
       activeShorthand: z.record(z.string(), NonEmpty),
+      whyChoicesTitle: NonEmpty,
       whyNot: NonEmpty,
       noExclusions: NonEmpty,
       noChecked: NonEmpty,
@@ -214,6 +290,7 @@ export const ThemeSchema = z.object({
       invalid: NonEmpty,
       noAm: NonEmpty,
       noPm: NonEmpty,
+      footerNote: NonEmpty,
     }),
     architecture: z.object({
       title: NonEmpty,
