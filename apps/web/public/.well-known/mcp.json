@@ -1,5 +1,4 @@
 {
-  "$schema": "https://modelcontextprotocol.io/schemas/mcp-discovery-v1.json",
   "version": "2025-11-25",
   "name": "skin-routine-agent",
   "description": "Read-only MCP server exposing four deterministic skincare routine tools (profile_skin, search_products, build_routine, check_routine) backed by safety rules R1-R8 and a 210-product Open Beauty Facts snapshot.",
