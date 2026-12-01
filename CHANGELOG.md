@@ -4,6 +4,26 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Changed
+- M6 web demo redesign (`apps/web` only; core engine, MCP server, evals and data unchanged):
+  - Warm skincare palette tokens (`#FFD166` gold / `#FF9933` orange on `#04040F` dark default and
+    `#FBF8F0` warm cream light) with WCAG AA contrast verification for both `generic` and `clinic`
+    variants, plus Syne display headings via `next/font/google`.
+  - Live messenger-style chat demo with build-time rule-based scenario picker across 4 recorded
+    Claude eval transcripts (`p01`, `p07`, `p15`, `p28`, with stdio fallback), composer typing
+    effect, typing indicator dots, safe React Markdown rendering (bold, ordered/unordered lists,
+    tables, no raw HTML), Play/Pause/Restart/Speed (1×/2×)/Skip controls, and reduced-motion /
+    no-JS fallbacks.
+  - Live tool call panel (vertical cards on desktop `>= 960px`, horizontal pill strip on mobile)
+    with queued/running/done/error states, recorded latencies, and expandable 40-line JSON
+    input/output inspector.
+  - Richer visual routine section bound to the active scenario: Morning/Evening timelines with
+    72 px `/steps/<step>.png` illustrations and inline SVG fallbacks, active/schedule badges,
+    static how-to-use copy and active tips, 7-day Week at a glance grid, and "Why these choices"
+    explanation cards.
+  - Restyled hero, architecture strip, eval results, what-fails, connect and footer; M6 desktop
+    and mobile screenshots (including mid-playback) in `docs/screenshots/m6/`.
+
 ## [0.1.0] - 2026-12-01
 
 ### Added

@@ -5,8 +5,9 @@ end of every session: overwrite "State" and "Next step", and append to "Log".
 
 ## State (2026-12-01)
 
-- All milestones (M0–M5) are done. M0–M4 are merged to `main`; M5 (`m5-ship-and-variants`) is
-  open as a PR for final review and merge.
+- All milestones (M0–M5) are merged to `main`. M5 merged in PR #6.
+- Six image mockups for the demo redesign are in the gitignored `internal/design-concepts/`
+  folder, with three mobile layouts, three desktop layouts, and the generation prompts.
 - Live demo: `https://demo.bilalstudio.com/skin-routine-agent` (Vercel auto-deploys `main`).
   Hosted MCP endpoint: `https://demo.bilalstudio.com/skin-routine-agent/mcp` (Streamable HTTP,
   stateless, read-only, no auth — verified 2026-12-01 in Claude Code over Streamable HTTP).
@@ -41,13 +42,13 @@ You're coordinating the build, not necessarily writing all of it. Per milestone:
 Budget: 2–5 agent runs per milestone, sequential. No extra worktrees unless one is
 unavoidable, then remove it after merge. Never spend money without Bilal.
 
-## Next step: review and merge M5, then ChatGPT live check
+## Next step: ChatGPT live check and design review
 
-1. Review and merge the M5 PR (`m5-ship-and-variants`) once CI is green.
-2. Bilal runs the ChatGPT live check against
+1. Bilal runs the ChatGPT live check against
    `https://demo.bilalstudio.com/skin-routine-agent/mcp`, then sets
    `chatGptLiveCheck: "passed"` in `apps/web/src/variants/generic.ts` and updates the ChatGPT
    status line in `README.md` and `docs/CONNECT.md`.
+2. Review the mobile and desktop concepts before selecting a direction for the demo redesign.
 3. Optional follow-ups live in `docs/BACKLOG.md`.
 
 ### M4 implementation note (Next.js MCP route)
@@ -82,3 +83,5 @@ When mounting `handleMcpWebRequest` in the M4 Next.js App Router route:
 - 2026-12-01 · Gemini 4 Neon · Fixed all 8 M3 PR #4 review findings (hallucination check across bold/sentence/table lines + inspected-line warnings, in-routine-only brand fallback + common-word brand guard, multi-product `findMentions`, excluding errored calls from per-tool latency, Gemini truncation flush + offline unit tests, adversarial `no_routine` multi-product prose failure, stop/resume metadata preservation, and offline regrade + README fixes). Regrade: Claude 25/30 clean (5 shorthand candidates), Codex 30/30 clean.
 - 2026-12-01 · Claude · Built M4 web demo and hosted `/mcp` route in a temporary worktree (`m4-web-demo`); screenshots in `docs/screenshots/m4/`; PR opened.
 - 2026-12-01 · Gemini 4 Neon · Implemented M5 ship and audience variants: final README, demo GIF (`docs/media/demo.gif`) and recording script, 2-minute video script, zod-validated variants (`generic`, `clinic`) with `NEXT_PUBLIC_VARIANT`/`NEXT_PUBLIC_BASE_PATH` and `docs/VARIANTS.md`, agent-readiness files (`llms.txt`, `.well-known/mcp.json`), and `0.1.0` changelog cut; PR opened for review.
+- 2026-12-01 · Gemini 4 Neon · Redesigned M6 web demo (`m6-demo-redesign`, front end only): warm dark-default palette + Syne display font in variants, 4 rule-selected recorded scenarios (`p01`, `p07`, `p15`, `p28`), messenger chat + live tool panel + playback controls, richer Morning/Evening routine timelines with `/steps/<step>.png` SVG fallback + 7-day week grid + explanation cards, verified 0px overflow at 390px/320px dark & light, captured `docs/screenshots/m6/`, and opened PR for review.
+- 2026-12-01 · Codex · Reviewed the demo and generated six design concepts and their prompts for mobile and desktop review.
