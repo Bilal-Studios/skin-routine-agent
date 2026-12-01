@@ -5,6 +5,16 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- M2 MCP server in `packages/mcp-server` (`@modelcontextprotocol/sdk` 1.32.2): exposes
+  `profile_skin`, `search_products`, `build_routine` and `check_routine` from
+  `@skin-routine-agent/core` with JSON Schemas generated via `z.toJSONSchema` (root
+  `type: "object"`), `structuredContent` plus plain-text summaries, and MCP tool errors
+  (`isError: true`) on invalid input.
+- Shared `createServer()` factory wired to a stdio entrypoint (`src/stdio.ts`, plus `bin`)
+  and a stateless Streamable HTTP server (`src/http.ts`, default `PORT=3333` at `/mcp`,
+  CORS enabled, with exported Node and Web Standard request handlers for M4 Vercel mounting).
+- In-memory, stdio, and Streamable HTTP vitest suites, MCP Inspector CLI outputs in
+  `packages/mcp-server/inspector/`, and client setup instructions in `docs/CONNECT.md`.
 - M1 core engine in `packages/core`: zod schemas for the profile, product, routine,
   violations and the four tool contracts; INCI tagging with alias tables; safety rules
   R1–R8 with `checkRoutine`; `profileSkin`, `searchProducts`, and `buildRoutine` with
