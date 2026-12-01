@@ -48,6 +48,18 @@ Review the M2 PR (GPT-6.2 Sol), fix any findings, record the real Claude transcr
 `docs/transcripts/`, and merge once CI is green. Then branch `m3-evals-layer-b` and follow
 `PLAN.md` §7 and §9.
 
+### M4 implementation note (Next.js MCP route)
+
+When mounting `handleMcpWebRequest` in the M4 Next.js App Router route:
+- Use one-argument wrappers (e.g. `(request: Request) => handleMcpWebRequest(request)`) rather than
+  re-exporting `handleMcpWebRequest` directly, because Next.js passes route context as the second
+  argument where `handleMcpWebRequest` expects `McpWebRequestOptions`.
+- Run the route in the Node.js runtime (`export const runtime = "nodejs"`).
+- Export wrappers for `GET` and `DELETE` (alongside `POST` and `OPTIONS`) so the explicit `405`
+  responses are kept.
+- Bundle `data/catalogue.json` into the deployed function (the default catalogue loader reads it
+  from disk).
+
 ## Constraints that apply to every session
 
 - Read [`../AGENTS.md`](../AGENTS.md) first.
