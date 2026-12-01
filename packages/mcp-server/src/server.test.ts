@@ -10,18 +10,29 @@ import {
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createServer } from "./server.ts";
 
-function firstText(result: Record<string, unknown>): string {
+function textBlocks(result: Record<string, unknown>): string[] {
   const content = Array.isArray(result.content) ? result.content : [];
-  const block = content.find(
-    (item): item is { type: "text"; text: string } =>
-      typeof item === "object" &&
-      item !== null &&
-      "type" in item &&
-      item.type === "text" &&
-      "text" in item &&
-      typeof item.text === "string",
-  );
-  return block?.text ?? "";
+  return content
+    .filter(
+      (item): item is { type: "text"; text: string } =>
+        typeof item === "object" &&
+        item !== null &&
+        "type" in item &&
+        item.type === "text" &&
+        "text" in item &&
+        typeof item.text === "string",
+    )
+    .map((item) => item.text);
+}
+
+function firstText(result: Record<string, unknown>): string {
+  return textBlocks(result)[0] ?? "";
+}
+
+function expectStructuredJsonBlock(result: Record<string, unknown>): void {
+  const blocks = textBlocks(result);
+  expect(blocks).toHaveLength(2);
+  expect(JSON.parse(blocks[1] ?? "")).toEqual(result.structuredContent);
 }
 
 describe("MCP server (in-memory transport)", () => {
@@ -78,6 +89,7 @@ describe("MCP server (in-memory transport)", () => {
     const text = firstText(result);
     expect(text).toContain("oily skin");
     expect(text).toContain("Missing fields to ask about:");
+    expectStructuredJsonBlock(result);
   });
 
   it("runs search_products and returns real catalogue products", async () => {
@@ -93,6 +105,7 @@ describe("MCP server (in-memory transport)", () => {
     const text = firstText(result);
     expect(text).toContain("Found 3 product(s)");
     expect(text).toContain(parsed.products[0]?.id ?? "");
+    expectStructuredJsonBlock(result);
   });
 
   it("runs build_routine (ok) and check_routine end to end", async () => {
@@ -117,6 +130,7 @@ describe("MCP server (in-memory transport)", () => {
     expect(builtText).toContain("Routine built (ok)");
     expect(builtText).toContain("AM:");
     expect(builtText).toContain("PM:");
+    expectStructuredJsonBlock(builtRes);
 
     const checkRes = await client.callTool({
       name: "check_routine",
@@ -129,6 +143,7 @@ describe("MCP server (in-memory transport)", () => {
     const checked = CheckRoutineOutput.parse(checkRes.structuredContent);
     expect(checked).toEqual({ ok: true, violations: [] });
     expect(firstText(checkRes)).toContain("Routine check passed");
+    expectStructuredJsonBlock(checkRes);
   });
 
   it("reports check_routine violations on an unsafe routine", async () => {
@@ -165,6 +180,7 @@ describe("MCP server (in-memory transport)", () => {
     expect(checked.violations.map((v) => v.ruleId)).toContain("R2");
     expect(firstText(checkRes)).toContain("Routine check failed");
     expect(firstText(checkRes)).toContain("[R2]");
+    expectStructuredJsonBlock(checkRes);
   });
 
   it("states unavailable plainly with no routine when build_routine cannot satisfy safety rules", async () => {
@@ -193,6 +209,7 @@ describe("MCP server (in-memory transport)", () => {
     expect(text).toContain("no safe routine could be built");
     expect(text).not.toContain("AM:");
     expect(text).not.toContain("PM:");
+    expectStructuredJsonBlock(result);
   });
 
   it("surfaces over_budget warning clearly in build_routine", async () => {
@@ -215,6 +232,7 @@ describe("MCP server (in-memory transport)", () => {
     expect(parsed.status).toBe("over_budget");
     expect(parsed.violations.every((v) => v.ruleId === "R6")).toBe(true);
     expect(firstText(result)).toContain("over_budget");
+    expectStructuredJsonBlock(result);
   });
 
   it("returns MCP tool errors (isError: true) with zod messages on invalid input without crashing", async () => {

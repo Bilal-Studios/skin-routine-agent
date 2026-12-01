@@ -202,6 +202,16 @@ function formatCheckSummary(output: CheckRoutineOutput): string {
   return lines.join("\n");
 }
 
+function toolSuccess(summary: string, structuredContent: Record<string, unknown>): CallToolResult {
+  return {
+    content: [
+      { type: "text", text: summary },
+      { type: "text", text: JSON.stringify(structuredContent) },
+    ],
+    structuredContent,
+  };
+}
+
 function toolError(message: string): CallToolResult {
   return {
     isError: true,
@@ -219,32 +229,20 @@ export function executeTool(
     switch (name) {
       case "profile_skin": {
         const result = profileSkinTool(payload);
-        return {
-          content: [{ type: "text", text: formatProfileSummary(result) }],
-          structuredContent: result,
-        };
+        return toolSuccess(formatProfileSummary(result), result);
       }
       case "search_products": {
         const result = searchProductsTool(payload, catalogue);
-        return {
-          content: [{ type: "text", text: formatSearchSummary(result) }],
-          structuredContent: result,
-        };
+        return toolSuccess(formatSearchSummary(result), result);
       }
       case "build_routine": {
         const products = catalogue ?? loadCatalogue().products;
         const result = buildRoutineTool(payload, products);
-        return {
-          content: [{ type: "text", text: formatBuildSummary(result, products) }],
-          structuredContent: result,
-        };
+        return toolSuccess(formatBuildSummary(result, products), result);
       }
       case "check_routine": {
         const result = checkRoutineTool(payload, catalogue);
-        return {
-          content: [{ type: "text", text: formatCheckSummary(result) }],
-          structuredContent: result,
-        };
+        return toolSuccess(formatCheckSummary(result), result);
       }
       default:
         return toolError(`Unknown tool "${name}". Available tools: ${TOOL_NAMES.join(", ")}.`);
