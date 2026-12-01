@@ -87,3 +87,4 @@ When mounting `handleMcpWebRequest` in the M4 Next.js App Router route:
 - 2026-12-01 · Claude · Rebuilt the M6 demo as an app shell from Bilal's concepts: Routine/Checks tabs, chat sidebar with inline tool chips, Checked routine hero card with summary sentence and hero photo, mobile bottom sheet; new pure helpers and tests for tabs, sheet and summary; screenshots refreshed.
 - 2026-12-02 · Claude · Recorded five agent ↔ simulated-customer conversations, added the persona rail with portraits and API-equivalent costs (demo page and README).
 - 2026-12-02 · Claude · Shortened the agent's chat replies, re-recorded all five conversations (one take each), marked the ChatGPT live check passed.
+- 2026-12-02 · Claude · The recorder now gives the agent the last word; re-recorded all five (take 2 each) so every chat ends with the agent saying the routine is ready.

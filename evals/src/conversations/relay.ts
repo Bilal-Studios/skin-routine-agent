@@ -119,7 +119,7 @@ export interface Side {
 export interface RecordedTurn {
   customer: string;
   customerWallMs: number;
-  /** Null for the closing customer message, which the agent never answers. */
+  /** Null only when the agent's reply to the closing message failed. */
   agent: {
     messages: string[];
     toolCalls: ToolCall[];
@@ -152,8 +152,8 @@ export interface RelayOptions {
 /**
  * Relays a chat between two sides. The customer speaks first; each customer message goes to
  * the agent verbatim and each agent reply goes back to the customer verbatim. Stops when the
- * customer writes the done marker (once `canFinish` allows it), after `maxCustomerTurns`
- * customer messages, or on an error.
+ * customer writes the done marker (once `canFinish` allows it) and the agent has answered that
+ * closing message, after `maxCustomerTurns` customer messages, or on an error.
  */
 export async function relay(
   customer: Side,
@@ -185,7 +185,21 @@ export async function relay(
     const { text, done } = parseCustomerMessage(agentTextForCustomer(c.messages));
     if (done && !canFinish(turns)) earlyDoneMarkers++;
     else if (done) {
-      if (text) turns.push({ customer: text, customerWallMs: c.wallMs, agent: null });
+      // The agent always has the last word: it answers anything in the closing message and
+      // wraps up, so the chat never ends on an unanswered question.
+      if (!text) return result("done");
+      const closing = await agent.say(text);
+      agentUsage.push(closing.usage);
+      agentOverhead.push(closing.overhead);
+      if (closing.fatal || closing.error) {
+        turns.push({ customer: text, customerWallMs: c.wallMs, agent: null });
+        return result("error", closing.fatal ?? closing.error, closing.fatal !== null);
+      }
+      turns.push({
+        customer: text,
+        customerWallMs: c.wallMs,
+        agent: { messages: closing.messages, toolCalls: closing.toolCalls, wallMs: closing.wallMs },
+      });
       return result("done");
     }
     if (!text) return result("error", "customer sent an empty message");

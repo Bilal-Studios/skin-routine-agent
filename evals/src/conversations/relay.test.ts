@@ -85,11 +85,14 @@ describe("parseCustomerMessage", () => {
 describe("relay", () => {
   it("lets the customer speak first and relays both ways verbatim", async () => {
     const customer = scripted([reply("hi"), reply(`thanks!\n${DONE_MARKER}`)]);
-    const agent = scripted([reply("Hello! What's your skin type?")]);
+    const agent = scripted([
+      reply("Hello! What's your skin type?"),
+      reply("Your routine is ready."),
+    ]);
     const result = await relay(customer, agent);
 
     expect(customer.heard).toEqual([OPENING_CUE, "Hello! What's your skin type?"]);
-    expect(agent.heard).toEqual(["hi"]);
+    expect(agent.heard).toEqual(["hi", "thanks!"]);
     expect(result.stop).toBe("done");
     expect(result.turns).toEqual([
       {
@@ -97,8 +100,31 @@ describe("relay", () => {
         customerWallMs: 10,
         agent: { messages: ["Hello! What's your skin type?"], toolCalls: [], wallMs: 10 },
       },
-      { customer: "thanks!", customerWallMs: 10, agent: null },
+      {
+        customer: "thanks!",
+        customerWallMs: 10,
+        agent: { messages: ["Your routine is ready."], toolCalls: [], wallMs: 10 },
+      },
     ]);
+  });
+
+  it("gives the agent the last word on a closing question", async () => {
+    const customer = scripted([
+      reply("hi"),
+      reply(`is the cream ok for oily skin?\n${DONE_MARKER}`),
+    ]);
+    const agent = scripted([reply("Here's your routine."), reply("Yes. Your routine is ready.")]);
+    const result = await relay(customer, agent);
+    expect(agent.heard).toEqual(["hi", "is the cream ok for oily skin?"]);
+    expect(result.turns.at(-1)?.agent?.messages).toEqual(["Yes. Your routine is ready."]);
+  });
+
+  it("keeps the closing message when the agent's last reply fails", async () => {
+    const customer = scripted([reply("hi"), reply(`thanks\n${DONE_MARKER}`)]);
+    const agent = scripted([reply("Routine."), reply("", { error: "x", fatal: "usage limit" })]);
+    const result = await relay(customer, agent);
+    expect(result).toMatchObject({ stop: "error", fatal: true });
+    expect(result.turns.at(-1)).toMatchObject({ customer: "thanks", agent: null });
   });
 
   it("joins several agent messages for the customer", async () => {
@@ -131,9 +157,9 @@ describe("relay", () => {
       reply(`hi, my skin is dry\n${DONE_MARKER}`),
       reply(`great, thanks\n${DONE_MARKER}`),
     ]);
-    const agent = scripted([reply("Here is your routine.")]);
+    const agent = scripted([reply("Here is your routine."), reply("Your routine is ready.")]);
     const result = await relay(customer, agent, { canFinish: (turns) => turns.length > 0 });
-    expect(agent.heard).toEqual(["hi, my skin is dry"]);
+    expect(agent.heard).toEqual(["hi, my skin is dry", "great, thanks"]);
     expect(result.stop).toBe("done");
     expect(result.earlyDoneMarkers).toBe(1);
     expect(result.turns.map((t) => t.customer)).toEqual(["hi, my skin is dry", "great, thanks"]);
