@@ -51,6 +51,8 @@ export function LiveDemo({ scenario, onReadyChange }: LiveDemoProps) {
 
   // Default to the final state so SSR, no-JS, and reduced-motion visitors see the full conversation.
   const [currentMs, setCurrentMs] = useState<number>(() => timeline?.totalMs ?? 0);
+  const currentMsRef = useRef(currentMs);
+  currentMsRef.current = currentMs;
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<1 | 2>(1);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -136,21 +138,18 @@ export function LiveDemo({ scenario, onReadyChange }: LiveDemoProps) {
       );
       return () => stopLoops();
     }
+    // Track the position in a ref: React may run state updaters lazily, so the end check
+    // must not depend on a value written inside one.
+    let position = currentMsRef.current >= timeline.totalMs ? 0 : currentMsRef.current;
     const tick = (now: number) => {
       if (lastFrameRef.current === null) lastFrameRef.current = now;
       const delta = Math.min(100, Math.max(0, now - lastFrameRef.current));
       lastFrameRef.current = now;
-      let finished = false;
-      setCurrentMs((prev) => {
-        const next = prev + delta * speed;
-        if (next >= timeline.totalMs) {
-          finished = true;
-          return timeline.totalMs;
-        }
-        return next;
-      });
-      if (finished) {
-        stopLoops();
+      position = Math.min(timeline.totalMs, position + delta * speed);
+      setCurrentMs(position);
+      if (position >= timeline.totalMs) {
+        rafRef.current = null;
+        lastFrameRef.current = null;
         finish();
         return;
       }

@@ -330,6 +330,11 @@ export const generic: Theme = {
       footerNote: "General cosmetic guidance, not medical advice. Patch-test new products.",
     },
     app: {
+      introTitle: "Watch an AI build a skincare routine",
+      introBody:
+        "A recorded conversation with a real agent. Every routine it suggests is checked by safety rules in code before you see it.",
+      introPlay: "Play demo",
+      introSkip: "Skip to the result",
       tabsLabel: "Views",
       tabRoutine: "Routine",
       tabChecks: "Checks",

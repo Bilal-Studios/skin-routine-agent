@@ -21,10 +21,18 @@ for (const f of readdirSync(outDir)) if (f.endsWith(".png")) rmSync(path.join(ou
 const browser = await chromium.launch({ channel: "chrome" });
 let failed = false;
 
-async function open(width: number, height: number, mode: "dark" | "light", query = "") {
+async function open(
+  width: number,
+  height: number,
+  mode: "dark" | "light",
+  query = "",
+  keepIntro = false,
+) {
   const page = await browser.newPage({ viewport: { width, height }, colorScheme: mode });
   await page.goto(`${url}${query}`, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
+  const skip = page.getByRole("button", { name: /skip to the result/i });
+  if (!keepIntro && (await skip.isVisible().catch(() => false))) await skip.click();
   if (mode === "light") {
     await page.locator("#theme-select").selectOption("light");
     await page.waitForTimeout(150);
@@ -49,6 +57,16 @@ async function shot(page: Page, name: string, fullPage = false) {
   await page.waitForTimeout(450);
   await page.screenshot({ path: file, fullPage });
   console.log(`saved ${file}`);
+}
+
+// 0. The intro overlay a first-time visitor sees (blurred page + PLAY DEMO).
+for (const [w, h] of [
+  [1280, 860],
+  [390, 844],
+] as const) {
+  const page = await open(w, h, "dark", "", true);
+  await shot(page, `${w}-dark-intro`);
+  await page.close();
 }
 
 // 1. Desktop, dark: mid-playback with a glowing tool chip, then the final state.

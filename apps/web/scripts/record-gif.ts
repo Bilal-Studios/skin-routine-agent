@@ -43,7 +43,7 @@ try {
 
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
-    colorScheme: "light",
+    colorScheme: "dark",
     recordVideo: { dir: tmpDir, size: { width: 1280, height: 800 } },
   });
 
@@ -60,51 +60,53 @@ try {
   // Trim the initial blank page-load frames when converting with ffmpeg.
   const trimSeconds = Math.max(0, (Date.now() - recordStart) / 1000);
 
-  // Pause briefly on the hero + side-by-side demo before starting Replay.
-  await page.waitForTimeout(600);
+  // Hold on the blurred intro overlay, then press PLAY DEMO like a visitor would.
+  await page.waitForTimeout(1200);
+  await page.getByRole("button", { name: /play demo/i }).click();
 
-  const replayButton = page.getByRole("button", { name: "Replay", exact: true });
-  await replayButton.click();
-
-  // Confirm replay started, then wait for it to return to the completed state.
-  await page.getByRole("button", { name: "Show full replay", exact: true }).waitFor({
-    state: "visible",
-    timeout: 5000,
-  });
-  await replayButton.waitFor({ state: "visible", timeout: 15000 });
-  await page.getByText("Checks passed", { exact: true }).waitFor({
-    state: "visible",
-    timeout: 5000,
-  });
-
-  // Hold briefly so the completed chips and routine header are readable.
-  await page.waitForTimeout(800);
-
-  // Slowly scroll so the full routine card (AM/PM, night schedule, why not) is framed.
-  const routineScrollY = await page.evaluate(() => {
-    const routine = document.getElementById("routine-title")?.closest("section");
-    if (!routine) return 420;
-    const rect = routine.getBoundingClientRect();
-    return Math.max(0, Math.round(window.scrollY + rect.top - 24));
-  });
-  await smoothScrollTo(page, routineScrollY, 900);
-  await page.waitForTimeout(1000);
-
-  // Slowly scroll down to the eval results section (safety rules + latency table).
-  const evalsScrollY = await page.evaluate(() => {
-    const evals = document.getElementById("evals-title");
-    if (!evals) return 1100;
-    const rect = evals.getBoundingClientRect();
-    return Math.max(0, Math.round(window.scrollY + rect.top - 32));
-  });
-  await smoothScrollTo(page, evalsScrollY, 1200);
+  // Let the recorded conversation play to the end: chat on the left, tool chips lighting up,
+  // then the checked routine fills the main card.
+  await page.waitForFunction(
+    () => document.querySelector(".convo")?.getAttribute("data-playing") === "false",
+    null,
+    { timeout: 60000 },
+  );
   await page.waitForTimeout(1600);
+
+  // Show the alternate night in the evening card, if the routine has one.
+  const nightTabs = page.getByRole("button", { name: /^night [ab]/i });
+  if ((await nightTabs.count()) > 1) {
+    await nightTabs
+      .nth(1)
+      .click()
+      .catch(() => {});
+    await page.waitForTimeout(1000);
+    await nightTabs
+      .nth(0)
+      .click()
+      .catch(() => {});
+    await page.waitForTimeout(600);
+  }
+
+  // Scroll down through the week grid and "why these choices".
+  const lowerY = await page.evaluate(() =>
+    Math.max(0, document.body.scrollHeight - window.innerHeight),
+  );
+  await smoothScrollTo(page, Math.min(lowerY, 700), 1100);
+  await page.waitForTimeout(900);
+  await smoothScrollTo(page, 0, 600);
+
+  // Open the Checks tab: rules, eval results and latency.
+  await page.getByRole("tab", { name: /checks/i }).click();
+  await page.waitForTimeout(1400);
+  await smoothScrollTo(page, 560, 1100);
+  await page.waitForTimeout(1400);
 
   // Finalize the video file cleanly before invoking ffmpeg.
   await context.close();
   const webmPath = await video.path();
   const palettePath = path.join(tmpDir, "palette.png");
-  const filters = "fps=12,scale=960:-1:flags=lanczos";
+  const filters = "fps=8,scale=720:-1:flags=lanczos";
 
   execFileSync(
     "ffmpeg",
@@ -115,7 +117,7 @@ try {
       "-i",
       webmPath,
       "-vf",
-      `${filters},palettegen=max_colors=32:stats_mode=diff`,
+      `${filters},palettegen=max_colors=40:stats_mode=diff`,
       "-frames:v",
       "1",
       "-update",

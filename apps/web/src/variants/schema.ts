@@ -293,6 +293,10 @@ export const ThemeSchema = z.object({
       footerNote: NonEmpty,
     }),
     app: z.object({
+      introTitle: NonEmpty,
+      introBody: NonEmpty,
+      introPlay: NonEmpty,
+      introSkip: NonEmpty,
       tabsLabel: NonEmpty,
       tabRoutine: NonEmpty,
       tabChecks: NonEmpty,
