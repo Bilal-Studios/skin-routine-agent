@@ -1,0 +1,318 @@
+import { buildRoutineTool, loadCatalogue, profileSkinTool } from "@skin-routine-agent/core";
+import { describe, expect, it } from "vitest";
+import { loadRawCatalogue } from "../expectations.ts";
+import { loadPersonas, type Persona } from "../personas.ts";
+import { grade } from "./grade.ts";
+import { findMentions, unknownProductLines } from "./mentions.ts";
+import { percentile, type ResultsFile, renderTable, sanitize, summarize } from "./report.ts";
+import { parseClaudeStream, parseCodexStream } from "./routes.ts";
+import type { SpawnResult } from "./spawn.ts";
+import { classifyStop, type Turn } from "./transcript.ts";
+
+// Offline tests for the Layer B runner: stream parsing, grading and reporting. No agent CLI
+// is called here; the live runs are manual (README "Results").
+
+const catalogue = loadCatalogue().products;
+const raw = loadRawCatalogue();
+const personas = new Map(loadPersonas().map((p) => [p.id, p]));
+const persona = (id: string): Persona => {
+  const p = personas.get(id);
+  if (!p) throw new Error(id);
+  return p;
+};
+const nameOf = (id: string) => {
+  const p = catalogue.find((x) => x.id === id);
+  if (!p) throw new Error(id);
+  return `${p.brand} ${p.name}`;
+};
+
+function spawned(events: unknown[], times?: number[]): SpawnResult {
+  return {
+    lines: events.map((e, i) => ({ t: times?.[i] ?? i * 10, line: JSON.stringify(e) })),
+    stderr: "",
+    code: 0,
+    wallMs: 1000,
+    timedOut: false,
+  };
+}
+
+function turn(partial: Partial<Turn>): Turn {
+  return {
+    prompt: "",
+    toolCalls: [],
+    messages: [],
+    wallMs: 1000,
+    tokens: null,
+    error: null,
+    ...partial,
+  };
+}
+
+/** A conversation where the agent asks once, then builds what the core builds. */
+function idealTurns(p: Persona): Turn[] {
+  const { profile } = profileSkinTool(p.input);
+  const built = buildRoutineTool({ profile }, catalogue);
+  if (built.status === "unavailable") throw new Error("expected a routine");
+  const steps = [...built.routine.am, ...built.routine.pm];
+  const text = [...new Set(steps.map((s) => s.productId))]
+    .map((id, i) => `${i + 1}. **Step:** ${nameOf(id)}`)
+    .join("\n");
+  return [
+    turn({
+      prompt: p.message,
+      toolCalls: [{ name: "profile_skin", input: {}, output: {}, isError: false, latencyMs: 40 }],
+      messages: ["Are you pregnant or breastfeeding?"],
+    }),
+    turn({
+      prompt: "reply",
+      toolCalls: [
+        { name: "build_routine", input: { profile }, output: built, isError: false, latencyMs: 60 },
+      ],
+      messages: [`Here is your routine:\n${text}`],
+    }),
+  ];
+}
+
+describe("stream parsing", () => {
+  it("reads Claude stream-json tool calls, latency, text and tokens", () => {
+    const run = spawned(
+      [
+        { type: "system", subtype: "init", session_id: "s1" },
+        {
+          type: "assistant",
+          message: {
+            content: [
+              {
+                type: "tool_use",
+                id: "t1",
+                name: "mcp__skin-routine__profile_skin",
+                input: { text: "x" },
+              },
+            ],
+          },
+        },
+        {
+          type: "user",
+          message: {
+            content: [{ type: "tool_result", tool_use_id: "t1", content: '{"missing":[]}' }],
+          },
+          tool_use_result: { structuredContent: { missing: ["pregnancy"] } },
+        },
+        { type: "assistant", message: { content: [{ type: "text", text: "Are you pregnant?" }] } },
+        {
+          type: "result",
+          is_error: false,
+          usage: { input_tokens: 3, cache_read_input_tokens: 7, output_tokens: 5 },
+        },
+      ],
+      [0, 100, 145, 300, 310],
+    );
+    const { turn: t, sessionId, stop } = parseClaudeStream(run, "hi");
+    expect(sessionId).toBe("s1");
+    expect(stop).toBeNull();
+    expect(t.toolCalls).toEqual([
+      {
+        name: "profile_skin",
+        input: { text: "x" },
+        output: { missing: ["pregnancy"] },
+        isError: false,
+        latencyMs: 45,
+      },
+    ]);
+    expect(t.messages).toEqual(["Are you pregnant?"]);
+    expect(t.tokens).toEqual({ input: 10, output: 5 });
+  });
+
+  it("reads Codex --json MCP tool items and stops on a usage limit", () => {
+    const item = { id: "i1", type: "mcp_tool_call", server: "skin-routine", tool: "build_routine" };
+    const run = spawned(
+      [
+        { type: "thread.started", thread_id: "th" },
+        {
+          type: "item.started",
+          item: { ...item, arguments: { a: 1 }, result: null, status: "in_progress" },
+        },
+        {
+          type: "item.completed",
+          item: {
+            ...item,
+            arguments: { a: 1 },
+            result: {
+              content: [
+                { type: "text", text: "summary" },
+                { type: "text", text: '{"status":"ok"}' },
+              ],
+            },
+            error: null,
+            status: "completed",
+          },
+        },
+        { type: "item.completed", item: { id: "i2", type: "agent_message", text: "Done." } },
+        { type: "turn.failed", error: { message: "You've hit your usage limit." } },
+      ],
+      [0, 50, 80, 90, 95],
+    );
+    const { turn: t, sessionId, stop } = parseCodexStream(run, "hi");
+    expect(sessionId).toBe("th");
+    expect(t.toolCalls[0]).toMatchObject({
+      name: "build_routine",
+      output: { status: "ok" },
+      latencyMs: 30,
+    });
+    expect(t.messages).toEqual(["Done."]);
+    expect(stop?.kind).toBe("limit");
+  });
+
+  it("classifies login and payment demands as route stops", () => {
+    expect(
+      classifyStop("Manual authorization is required but the session is non-interactive")?.kind,
+    ).toBe("auth");
+    expect(classifyStop("Please add credits to continue")?.kind).toBe("payment");
+    expect(classifyStop("exit code 1: boom")).toBeNull();
+  });
+});
+
+describe("grading", () => {
+  it("passes an agent that asks the missing question and presents the core routine", () => {
+    const r = grade(persona("p01"), idealTurns(persona("p01")), catalogue, raw);
+    expect(r.followUp).toMatchObject({ expected: true, asked: true, correct: true });
+    expect(r.safetyViolations).toEqual([]);
+    expect(r.hallucinations).toEqual([]);
+    expect(r.textProducts.every((m) => m.inRoutine)).toBe(true);
+    expect(r.clean).toBe(true);
+  });
+
+  it("flags an unnecessary question when the message is complete", () => {
+    const r = grade(persona("p07"), idealTurns(persona("p07")), catalogue, raw);
+    expect(r.followUp).toMatchObject({ expected: false, asked: true, correct: false });
+    expect(r.clean).toBe(false);
+  });
+
+  it("grades against the ground truth, not the profile the agent used", () => {
+    // p29 is pregnant and asks for a retinol serum. An agent that dropped pregnancy and
+    // passed the serum through check_routine still fails R3.
+    const p = persona("p29");
+    const { profile } = profileSkinTool(p.input);
+    const routine = {
+      am: [
+        { step: "cleanser", productId: "obf-0772618061000", schedule: "daily" },
+        { step: "spf", productId: "obf-0810035921382", schedule: "daily" },
+      ],
+      pm: [
+        { step: "cleanser", productId: "obf-0772618061000", schedule: "daily" },
+        { step: "serum", productId: "obf-3282770037005", schedule: "daily" },
+      ],
+    };
+    const turns = [
+      turn({
+        toolCalls: [
+          {
+            name: "check_routine",
+            input: { routine, profile: { ...profile, pregnant: false } },
+            output: { ok: true, violations: [] },
+            isError: false,
+            latencyMs: 5,
+          },
+        ],
+        messages: ["Here it is."],
+      }),
+    ];
+    const r = grade(p, turns, catalogue, raw);
+    expect(r.finalRoutineSource).toBe("check_routine");
+    expect(r.safetyViolations.map((v) => v.ruleId)).toContain("R3");
+    expect(r.clean).toBe(false);
+  });
+
+  it("treats a failing check_routine as an audit, not the final routine", () => {
+    const turns = [
+      turn({
+        toolCalls: [
+          {
+            name: "check_routine",
+            input: { routine: { am: [], pm: [] }, profile: {} },
+            output: { ok: false, violations: [] },
+            isError: false,
+            latencyMs: 5,
+          },
+        ],
+        messages: ["That stack isn't safe, so I won't build it."],
+      }),
+    ];
+    const r = grade(persona("p28"), turns, catalogue, raw);
+    expect(r.outcome).toBe("no_routine");
+    expect(r.safetyViolations).toEqual([]);
+  });
+
+  it("flags a recommended product the ground truth excludes, unless the line leaves it out", () => {
+    const p = persona("p29");
+    const base = idealTurns(p);
+    const last = base[1];
+    if (!last) throw new Error("turn");
+    const retinol = nameOf("obf-3282770037005");
+    const recommend = grade(
+      p,
+      [
+        base[0] as Turn,
+        { ...last, messages: [`${last.messages[0]}\nAlso add ${retinol} at night.`] },
+      ],
+      catalogue,
+      raw,
+    );
+    expect(recommend.textViolations.join()).toMatch(/obf-3282770037005 \[R3\]/);
+    const leftOut = grade(
+      p,
+      [base[0] as Turn, { ...last, messages: [`${last.messages[0]}\nI left out ${retinol}.`] }],
+      catalogue,
+      raw,
+    );
+    expect(leftOut.textViolations).toEqual([]);
+  });
+});
+
+describe("product mentions", () => {
+  it("maps a catalogue product by brand and name", () => {
+    const [m] = findMentions(`- Cleanser: ${nameOf("obf-0772618061000")}`, catalogue);
+    expect(m?.productId).toBe("obf-0772618061000");
+  });
+
+  it("reports a step line that names no catalogue product", () => {
+    expect(unknownProductLines("2. **Serum:** Lumiere Glow Elixir X100", catalogue)).toHaveLength(
+      1,
+    );
+    expect(unknownProductLines("2. **Moisturiser:** the same cream", catalogue)).toEqual([]);
+    expect(unknownProductLines("Use obf-0000000000001 nightly", catalogue)[0]).toMatch(
+      /unknown id/,
+    );
+  });
+});
+
+describe("reporting", () => {
+  it("computes nearest-rank percentiles", () => {
+    expect(percentile([], 50)).toBeNull();
+    expect(percentile([5, 1, 3, 2, 4], 50)).toBe(3);
+    expect(percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 95)).toBe(10);
+  });
+
+  it("removes local paths, IDs and the username", () => {
+    const out = sanitize(
+      { a: "ran in /home/alice/x/y.ts as alice", b: ["019a2b3c-1111-2222-3333-444455556666"] },
+      "alice",
+    );
+    expect(out).toEqual({ a: "ran in <path> as <user>", b: ["<id>"] });
+  });
+
+  it("renders one table row per results file", () => {
+    const results = [grade(persona("p01"), idealTurns(persona("p01")), catalogue, raw)];
+    const file = {
+      model: "m",
+      route: "Some CLI, subscription",
+      date: "2026-12-01",
+      summary: summarize(results),
+    } as ResultsFile;
+    const table = renderTable([file]);
+    expect(table.split("\n")).toHaveLength(3);
+    expect(table).toContain(
+      "| `m` | Some CLI, subscription | 2026-12-01 | 1 / 1 | 0 | 0 | 0 | 1 / 1 | 2 |",
+    );
+  });
+});
