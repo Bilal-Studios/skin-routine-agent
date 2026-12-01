@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { loadRawCatalogue } from "../expectations.ts";
 import { loadPersonas, type Persona } from "../personas.ts";
 import { grade } from "./grade.ts";
-import { findMentions, unknownProductLines } from "./mentions.ts";
+import { findMentions, inspectProductLines, unknownProductLines } from "./mentions.ts";
 import { percentile, type ResultsFile, renderTable, sanitize, summarize } from "./report.ts";
 import { parseClaudeStream, parseCodexStream } from "./routes.ts";
 import type { SpawnResult } from "./spawn.ts";
@@ -362,6 +362,54 @@ describe("product mentions", () => {
     expect(unknownProductLines("Use obf-0000000000001 nightly", catalogue)[0]).toMatch(
       /unknown id/,
     );
+  });
+
+  it("flags invented products in Codex-style sentences, bold bullets and Markdown tables", () => {
+    const codexSentence = inspectProductLines(
+      "2. Apply **Lumiere Glow Elixir X100** (€19.99).",
+      catalogue,
+    );
+    expect(codexSentence.inspected).toBe(1);
+    expect(codexSentence.unknown).toHaveLength(1);
+
+    const plainSentence = inspectProductLines("2. Apply Lumiere Glow Elixir X100.", catalogue);
+    expect(plainSentence.inspected).toBe(1);
+    expect(plainSentence.unknown).toHaveLength(1);
+
+    const boldBullet = inspectProductLines(
+      "1. **Lumiere Glow Elixir X100** — brightens dull skin.\n- **Night B — Lumiere Acid Drop.** Targets texture.",
+      catalogue,
+    );
+    expect(boldBullet.inspected).toBe(2);
+    expect(boldBullet.unknown).toHaveLength(2);
+
+    const table = inspectProductLines(
+      [
+        "| Step | Night A | Night B |",
+        "|---|---|---|",
+        `| 2. Treatment | ${nameOf("obf-8858229093523")} | Lumiere Glow Elixir X100 |`,
+      ].join("\n"),
+      catalogue,
+    );
+    expect(table.inspected).toBe(1);
+    expect(table.unknown).toHaveLength(1);
+  });
+
+  it("records a warning and marks a routine not-clean when 0 candidate product lines are inspected", () => {
+    const p = persona("p01");
+    const base = idealTurns(p);
+    const last = base[1];
+    if (!last) throw new Error("turn");
+    const r = grade(
+      p,
+      [base[0] as Turn, { ...last, messages: ["Your routine is all set and safe to use."] }],
+      catalogue,
+      raw,
+    );
+    expect(r.outcome).toBe("routine");
+    expect(r.productLinesInspected).toBe(0);
+    expect(r.warnings).toHaveLength(1);
+    expect(r.clean).toBe(false);
   });
 });
 

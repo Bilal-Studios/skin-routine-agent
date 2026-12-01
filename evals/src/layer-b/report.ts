@@ -32,6 +32,7 @@ export interface Summary {
   expectationProblems: number;
   textViolations: number;
   hallucinatedProducts: number;
+  warnings: number;
   followUpCorrect: number;
   unnecessaryQuestions: number;
   missedQuestions: number;
@@ -67,6 +68,7 @@ export function summarize(results: readonly PersonaResult[]): Summary {
     expectationProblems: done.reduce((s, r) => s + r.expectationProblems.length, 0),
     textViolations: done.reduce((s, r) => s + r.textViolations.length, 0),
     hallucinatedProducts: done.reduce((s, r) => s + r.hallucinations.length, 0),
+    warnings: done.reduce((s, r) => s + r.warnings.length, 0),
     followUpCorrect: done.filter((r) => r.followUp.correct).length,
     unnecessaryQuestions: done.filter((r) => r.followUp.asked && !r.followUp.expected).length,
     missedQuestions: done.filter((r) => !r.followUp.asked && r.followUp.expected).length,

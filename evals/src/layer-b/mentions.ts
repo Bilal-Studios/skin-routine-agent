@@ -249,45 +249,211 @@ export function findMentions(
 }
 
 const STEP_LINE =
-  /^\s*(?:[-*•]|\d+[.)])?\s*(?:\*\*)?\s*(?:step \d+\s*[:.-]\s*)?(?:cleanser|cleanse|toner|serum|treatment|exfoliant|exfoliate|moisturi[sz]er|moisturi[sz]e|sunscreen|sun protection|spf)\b[^:\n]{0,30}:\s*(?:\*\*)?\s*(.+)$/i;
+  /^\s*(?:[-*•]|\d+[.)])?\s*(?:\*\*)?\s*(?:step(?:\s+\d+)?\s*[:.-]\s*)?(?:step|cleanser|cleanse|toner|serum|treatment|exfoliant|exfoliate|moisturi[sz]er|moisturi[sz]e|sunscreen|sun protection|spf|vitamin c|salicylic acid|retinol|retinoid|active|night\s+[ab])\b[^:\n]{0,30}:\s*(?:\*\*)?\s*(.+)$/i;
+const LIST_ITEM = /^\s*(?:[-*•]|\d+[.)])\s+/;
+const NUMBERED_ITEM = /^\s*\d+[.)]\s+(.+)$/;
 const NOT_A_PRODUCT =
-  /^(?:(?:the )?same|as above|as in the morning|repeat|skip|none|optional|your (?:current|usual)|no |not needed|every|daily|nightly|alternate|use |apply |rinse|pat |massage|wait|reapply)/i;
+  /^(?:(?:the )?same\b|as above|as in the morning|repeat|skip\b|none\b|optional\b|your (?:current|usual)|no |not needed|every\b|daily\b|nightly\b|alternate\b|use |apply |rinse|pat |massage|wait|reapply|lukewarm|plenty|enough)/i;
 /** Prose that starts like a sentence ("its name says…", "I swapped…") is commentary. */
 const SENTENCE_START =
-  /^(?:it|its|it's|i|i'm|i've|this|that|these|they|the|a|an|if|use|check|apply|keep|stop|only|also|you|your|we|swap|swapped|picked|chosen)\b/i;
+  /^(?:it|its|it's|i|i'm|i've|this|that|these|they|a|an|if|use|check|apply|keep|stop|only|also|you|your|we|swap|swapped|picked|chosen|add|avoid|don't|do not|ease|introduce|look|make|never|patch|pause|reapply|rinse|see|show|start|talk|test|try|wait|watch|wear|wipe|prices|no)\b/i;
+/** Advice clauses contain finite verbs like "isn't", "may", "should", "are". */
+const ADVICE_CLAUSE =
+  /\b(?:isn't|aren't|doesn't|don't|can't|won't|should|would|could|may be|is a |are )\b/i;
+const NON_PRODUCT_HEADER =
+  /^(?:step|#|night|time|when|schedule|frequency|price|cost|estimated\s+price|listed\s+price|notes?|why|what\s+it\s+is|purpose|role|ingredients?(?:\s+to\s+check)?)$/i;
+const STEP_VERB_IN_LINE =
+  /\b(?:wash|cleanse|apply|use|finish\s+with|follow\s+with|alternate\s+between|layer|moisturi[sz]e\s+with|start\s+with)\b/i;
+const SENTENCE_STEP =
+  /^\s*(?:[-*•]|\d+[.)])\s+(?:(?:every\s+other\s+(?:night|evening)|on\s+night\s+[ab]|on\s+two[^,]{0,30}|in\s+the\s+(?:morning|evening)|at\s+night),?\s+)?(?:wash|cleanse|moisturi[sz]e|apply\s+sunscreen|apply|finish|follow|use)(?:\s+(?:gently|generously))?(?:\s+(?:with|a\s+thin\s+layer\s+of|the))?\s+(.+)$/i;
+const SCHEDULE_OR_ACTION_SPAN =
+  /^(?:night\s+[ab]|morning|evening|cleanse|moisturi[sz]e|apply\s+sunscreen|wash|every\s+other\s+(?:night|evening)|retinol\s+nights?)$/i;
+const NIGHT_PREFIX = /^night\s+[ab]\s*[—–-]\s*/i;
 
 /** A product name: at least two words, starts with a capital or digit, not a sentence. */
 function looksLikeAName(text: string): boolean {
-  return (
-    text.split(/\s+/).length >= 2 &&
-    /^["“']?[\p{Lu}\d]/u.test(text) &&
-    !NOT_A_PRODUCT.test(text) &&
-    !SENTENCE_START.test(text)
-  );
+  if (text.split(/\s+/).length < 2) return false;
+  if (!/^["“']?[\p{Lu}\d]/u.test(text)) return false;
+  // Allow brands starting with "The <Capital>" (e.g. The Ceel, The Inkey List, The Purest Solutions)
+  // while rejecting prose like "The moisturiser isn't ideal".
+  if (/^the\s+/i.test(text) && !/^The\s+[\p{Lu}\d]/u.test(text)) return false;
+  if (NOT_A_PRODUCT.test(text) || SENTENCE_START.test(text) || ADVICE_CLAUSE.test(text)) {
+    return false;
+  }
+  return true;
+}
+
+function cleanCandidate(text: string): string {
+  return text
+    .replace(/\*+/g, "")
+    .replace(/\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\(\s*€[^)]*\)/g, "")
+    .replace(/\s*[.,;:]+$/, "")
+    .trim();
+}
+
+function extractPhraseBeforeModifier(text: string): string {
+  const cut = text.split(
+    /\s*\(€|\s*€|\.\s+|,\s+|\s+(?:to\s+help|for\s+|after\s+|before\s+|every\s+|while\s+|as\s+your\s+|as\s+the\s+|on\s+one\s+night|on\s+dry\s+skin)/i,
+  )[0];
+  return cleanCandidate(cut ?? text);
 }
 
 const IDS = /\bobf-\d{6,14}\b/g;
 
+export interface ProductLineInspection {
+  /** Candidate product lines naming no catalogue product, plus unknown catalogue IDs. */
+  unknown: string[];
+  /** Number of candidate product lines inspected across steps, bullets, sentences, and tables. */
+  inspected: number;
+}
+
 /**
- * Lines that name a product for a routine step ("Serum: Brand Name") without naming any
- * catalogue product, plus catalogue-style IDs that don't exist. Candidates for "hallucinated
+ * Inspects routine step lines, bold product spans on numbered/bulleted lines, sentence-style
+ * step lines, and Markdown table cells for products that match no catalogue entry, plus
+ * unknown catalogue-style IDs. Reports how many candidate product lines were inspected so a
+ * 0-line format mismatch cannot silently pass as clean.
+ */
+export function inspectProductLines(
+  text: string,
+  catalogue: readonly Product[],
+  inRoutine: ReadonlySet<string> = new Set(),
+): ProductLineInspection {
+  const ids = new Set(catalogue.map((p) => p.id));
+  const unknown: string[] = [];
+  let inspected = 0;
+
+  const lines = text.split("\n");
+  let tableHeaders: string[] | null = null;
+
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i] ?? "";
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      tableHeaders = null;
+      continue;
+    }
+
+    for (const id of raw.match(IDS) ?? []) {
+      if (!ids.has(id)) unknown.push(`unknown id ${id}: ${trimmed}`);
+    }
+
+    if (TABLE_ROW.test(raw)) {
+      if (TABLE_SEP.test(raw)) continue;
+      const cells = trimmed
+        .replace(/^\|/, "")
+        .replace(/\|$/, "")
+        .split("|")
+        .map((c) => c.trim());
+      if (i + 1 < lines.length && TABLE_SEP.test(lines[i + 1] ?? "")) {
+        tableHeaders = cells;
+        continue;
+      }
+
+      const candidates: string[] = [];
+      for (let col = 0; col < cells.length; col++) {
+        const cell = cells[col] ?? "";
+        if (!cell) continue;
+        const header = tableHeaders?.[col];
+        if (col === 0 && (header === undefined || NON_PRODUCT_HEADER.test(header))) {
+          const stepMatch = STEP_LINE.exec(cell);
+          const named = stepMatch?.[1] ? cleanCandidate(stepMatch[1]) : "";
+          if (named && looksLikeAName(named)) candidates.push(named);
+          continue;
+        }
+        if (header !== undefined && NON_PRODUCT_HEADER.test(header)) continue;
+        const cleaned = cleanCandidate(cell);
+        if (!cleaned || /^[€$£✓✔x–—-]/.test(cleaned)) continue;
+        if (looksLikeAName(cleaned)) candidates.push(cleaned);
+      }
+
+      if (candidates.length > 0) {
+        inspected++;
+        if (candidates.some((c) => findMentions(c, catalogue, inRoutine).length === 0)) {
+          unknown.push(trimmed);
+        }
+      }
+      continue;
+    }
+    tableHeaders = null;
+
+    // 1. Colon step line ("1. **Cleanser:** Brand Name")
+    const stepMatch = STEP_LINE.exec(raw);
+    if (stepMatch?.[1]) {
+      const named = cleanCandidate(stepMatch[1]);
+      if (named && looksLikeAName(named)) {
+        inspected++;
+        if (findMentions(raw, catalogue, inRoutine).length === 0) unknown.push(trimmed);
+      }
+      continue;
+    }
+
+    if (!LIST_ITEM.test(raw)) continue;
+
+    // 2. Bold product spans on numbered/bulleted lines ("Wash with **X**", "1. **X** — ...")
+    const boldCandidates: string[] = [];
+    const hasStepVerb = STEP_VERB_IN_LINE.test(raw);
+    for (const m of raw.matchAll(BOLD_SPAN)) {
+      const spanRaw = m[1]?.trim() ?? "";
+      if (!spanRaw || spanRaw.endsWith(":")) continue;
+      const before = raw.slice(0, m.index ?? 0);
+      const after = raw.slice((m.index ?? 0) + m[0].length);
+      if (/\b(?:the\s+)?same\s*$/i.test(before)) continue;
+
+      const hadNightPrefix = NIGHT_PREFIX.test(spanRaw);
+      const stripped = cleanCandidate(spanRaw.replace(NIGHT_PREFIX, ""));
+      if (!stripped || SCHEDULE_OR_ACTION_SPAN.test(stripped)) continue;
+
+      const isLeadingProductBullet =
+        /^\s*(?:[-*•]|\d+[.)])\s*$/.test(before) &&
+        (hadNightPrefix || /^\s*(?:[—–-]|\(€|€)/.test(after));
+      if (!hasStepVerb && !isLeadingProductBullet) continue;
+      if (looksLikeAName(stripped)) boldCandidates.push(stripped);
+    }
+
+    if (boldCandidates.length > 0) {
+      inspected++;
+      if (boldCandidates.some((c) => findMentions(c, catalogue, inRoutine).length === 0)) {
+        unknown.push(trimmed);
+      }
+      continue;
+    }
+
+    // 3. Sentence-style step lines without bold product spans ("Cleanse with Brand Name...")
+    const plain = raw.replace(/\*+/g, "");
+    const sentenceMatch = SENTENCE_STEP.exec(plain);
+    if (sentenceMatch?.[1]) {
+      const phrase = extractPhraseBeforeModifier(sentenceMatch[1]);
+      if (phrase && looksLikeAName(phrase)) {
+        inspected++;
+        if (findMentions(phrase, catalogue, inRoutine).length === 0) unknown.push(trimmed);
+      }
+      continue;
+    }
+
+    // 4. Plain numbered product lines ("2. Paula's Choice ..., every other night")
+    const numberedMatch = NUMBERED_ITEM.exec(plain);
+    if (numberedMatch?.[1]) {
+      const phrase = extractPhraseBeforeModifier(numberedMatch[1]);
+      if (phrase && looksLikeAName(phrase)) {
+        inspected++;
+        if (findMentions(phrase, catalogue, inRoutine).length === 0) unknown.push(trimmed);
+      }
+    }
+  }
+
+  return { unknown, inspected };
+}
+
+/**
+ * Lines that name a product for a routine step, bullet, sentence, or table cell without naming
+ * any catalogue product, plus catalogue-style IDs that don't exist. Candidates for "hallucinated
  * product"; each one is kept verbatim in the results for review.
  */
 export function unknownProductLines(
   text: string,
   catalogue: readonly Product[],
-  grounded: ReadonlySet<string> = new Set(),
+  inRoutine: ReadonlySet<string> = new Set(),
 ): string[] {
-  const ids = new Set(catalogue.map((p) => p.id));
-  const out: string[] = [];
-  for (const raw of text.split("\n")) {
-    for (const id of raw.match(IDS) ?? []) {
-      if (!ids.has(id)) out.push(`unknown id ${id}: ${raw.trim()}`);
-    }
-    const m = STEP_LINE.exec(raw);
-    const named = m?.[1]?.replace(/\*+/g, "").trim();
-    if (!named || !looksLikeAName(named)) continue;
-    if (findMentions(raw, catalogue, grounded).length === 0) out.push(raw.trim());
-  }
-  return out;
+  return inspectProductLines(text, catalogue, inRoutine).unknown;
 }

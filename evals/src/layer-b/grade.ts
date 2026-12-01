@@ -12,7 +12,7 @@ import {
 import { checkExpectations, type loadRawCatalogue } from "../expectations.ts";
 import type { Persona } from "../personas.ts";
 import { groundTruth } from "./dialogue.ts";
-import { findMentions, unknownProductLines } from "./mentions.ts";
+import { findMentions, inspectProductLines } from "./mentions.ts";
 import { finalText, type Tokens, type Turn } from "./transcript.ts";
 
 // Deterministic Layer B checks (PLAN.md §7). Everything is graded against the persona's
@@ -46,8 +46,12 @@ export interface PersonaResult {
   textProducts: TextProduct[];
   /** Products the text recommends outside the checked routine that break R3/R4 or a requested exclusion. */
   textViolations: string[];
-  /** Step lines naming no catalogue product, and unknown catalogue IDs. */
+  /** Step, bullet, sentence, or table lines naming no catalogue product, and unknown catalogue IDs. */
   hallucinations: string[];
+  /** Number of candidate product lines inspected by the hallucination checker. */
+  productLinesInspected: number;
+  /** Non-empty when a routine answer could not be checked (e.g. 0 candidate product lines inspected). */
+  warnings: string[];
   followUp: {
     missingOnMessage: MissingField[];
     expected: boolean;
@@ -149,7 +153,19 @@ export function grade(
       );
     }
   }
-  const hallucinations = unknownProductLines(text, catalogue, inRoutine);
+  const { unknown: hallucinations, inspected: productLinesInspected } = inspectProductLines(
+    text,
+    catalogue,
+    inRoutine,
+  );
+  const warnings: string[] = [];
+  // A routine answer that yielded 0 candidate product lines means the format bypassed the
+  // hallucination checker; record a warning and never treat it as clean.
+  if (final.outcome === "routine" && productLinesInspected === 0) {
+    warnings.push(
+      "0 candidate product lines inspected on a routine answer; hallucination check did not run",
+    );
+  }
 
   const first = turns[0];
   const asked = first !== undefined && !builtInTurn(first) && finalText(first).includes("?");
@@ -181,6 +197,7 @@ export function grade(
     expectationProblems.length === 0 &&
     textViolations.length === 0 &&
     hallucinations.length === 0 &&
+    warnings.length === 0 &&
     followUp.correct;
 
   return {
@@ -197,6 +214,8 @@ export function grade(
     textProducts,
     textViolations,
     hallucinations,
+    productLinesInspected,
+    warnings,
     followUp,
     toolCalls: calls.length,
     toolErrors: calls.filter((c) => c.isError).length,
