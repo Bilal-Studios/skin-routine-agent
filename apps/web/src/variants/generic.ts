@@ -140,7 +140,7 @@ export const generic: Theme = {
   },
   recording: {
     evalResultPath: "evals/results/2026-12-01-claude-sonnet-5-5.json",
-    conversationsPath: "evals/results/conversations/2026-12-01.json",
+    conversationsPath: "evals/results/conversations/2026-12-02.json",
     personasPath: "evals/personas.json",
     transcriptPath: "docs/transcripts/2026-12-01-claude-stdio.json",
     clientLabel: "Claude Code",
@@ -176,7 +176,7 @@ export const generic: Theme = {
       },
     ],
   },
-  chatGptLiveCheck: "pending",
+  chatGptLiveCheck: "passed",
   failures: [
     {
       heading: "An unclear ingredient list",

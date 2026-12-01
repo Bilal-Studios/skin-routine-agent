@@ -52,7 +52,7 @@ The hosted stateless Streamable HTTP endpoint is live:
 - **MCP Server URL:** `https://demo.bilalstudio.com/skin-routine-agent/mcp`
 - **Authentication:** None (all four tools are read-only and pure)
 - **Hosted Claude remote connection:** verified 2026-12-01 (Claude Code, Streamable HTTP)
-- **Hosted ChatGPT connection:** awaiting a live check
+- **Hosted ChatGPT connection:** verified 2026-12-02 (ChatGPT custom connector, Streamable HTTP)
 
 Add the hosted server to Claude Code over Streamable HTTP:
 

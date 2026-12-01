@@ -271,7 +271,7 @@ function commandAssemble(values: { pick?: string | undefined; date?: string | un
         takesAttempted: takeFiles(dateDir, persona.id, "take").length,
         chosenTake: chosen,
         recordedAt: take.recordedAt,
-        label: labelFor(take.recordedAt.slice(0, 10)),
+        label: labelFor(date),
         cliVersion: take.cliVersion,
         promptSha256: take.promptSha256,
         models: take.models,

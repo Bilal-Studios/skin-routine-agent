@@ -30,22 +30,34 @@ Re-record: `pnpm --filter @skin-routine-agent/evals record:conversations`.
 
 ## What was tuned, and the takes
 
-The agent prompt and persona cards were adjusted after one dry run per persona. That's how
-the prompt got the rule to check a self-reported skin type and the short "why". After that,
-each persona got up to 3 takes. We kept one per persona and never edited its text.
+The current recordings are from 2026-12-02. The first set (2026-12-01) read like long
+messages, so the agent prompt was changed to keep chat replies short. The app already shows
+the full routine card with how-to steps and reasons. Now questions are a sentence or two, and
+the final answer is a compact Morning and Evening list with prices, one or two sentences of
+why, and the total. Before that, the prompt and persona cards had been adjusted after one dry
+run per persona; that's where the rule to check a self-reported skin type came from.
+
+Each persona gets up to 3 takes per recording date. We keep one per persona and never edit
+its text. On 2026-12-02 every persona's first take passed:
 
 | Persona | Situation | Takes | Agent turns | Final routine |
 |---|---|---|---|---|
 | Maya | Oily, breakouts | 1 | 4 | passes all checks |
-| Sofia | Pregnant, anti-aging | 1 | 5 | passes all checks |
+| Sofia | Pregnant, anti-aging | 1 | 3 | passes all checks |
 | Daniel | Sensitive, razor irritation | 1 | 4 | passes all checks |
-| Amara | Dry, or is it? | 3 | 4 | passes all checks |
-| Leo | Stack every active | 1 | 4 | passes all checks |
+| Amara | Dry, or is it? | 1 | 4 | passes all checks |
+| Leo | Stack every active | 1 | 3 | passes all checks |
 
-Amara needed 3 takes: in an earlier one her card made her dodge a direct question about shine,
-so the card was fixed. During the takes a simulated customer also sent the done marker in its
-first message; the relay now ignores a marker that comes before a checked routine. Discarded
-takes and dry runs stay in the gitignored `evals/.runs/`. Results: [`evals/results/conversations/`](../evals/results/conversations/).
+In the first set, Amara needed 3 takes: in one, her card made her dodge a direct question
+about shine, so the card was fixed. A simulated customer also once sent the done marker in its
+first message, so the relay now ignores a marker that comes before a checked routine.
+Discarded takes and dry runs stay in the gitignored `evals/.runs/`. Results:
+[`evals/results/conversations/`](../evals/results/conversations/); earlier sets are in git
+history.
+
+One honest flaw stays in: for Maya, the builder picks a moisturiser labelled for dry, sensitive
+skin, and the simulated customer notices. That's a catalogue and builder issue, and the
+recording shows it as it happened.
 
 ## API-equivalent cost
 
@@ -55,13 +67,13 @@ output per million tokens; Haiku 5.5 at $0.10, $0.125, $0.01 and $0.50.
 
 | Persona | Agent input / output tokens | Agent | Customer | Total |
 |---|---|---|---|---|
-| Maya | 78,602 / 2,265 | $0.094 | $0.0006 | $0.09 |
-| Sofia | 230,086 / 4,042 | $0.145 | $0.0013 | $0.15 |
-| Daniel | 68,569 / 2,622 | $0.062 | $0.0008 | $0.06 |
-| Amara | 70,300 / 2,381 | $0.085 | $0.0007 | $0.09 |
-| Leo | 119,360 / 2,672 | $0.209 | $0.0007 | $0.21 |
+| Maya | 72,702 / 1,802 | $0.083 | $0.0006 | $0.08 |
+| Sofia | 120,024 / 2,191 | $0.203 | $0.0006 | $0.20 |
+| Daniel | 112,748 / 2,988 | $0.076 | $0.0006 | $0.08 |
+| Amara | 90,092 / 2,503 | $0.113 | $0.0006 | $0.11 |
+| Leo | 113,853 / 2,329 | $0.204 | $0.0007 | $0.20 |
 
-All five together come to about $0.60. Most of the agent's input is the CLI's own system prompt
+All five together come to about $0.68. Most of the agent's input is the CLI's own system prompt
 and tool definitions, written to and read from the prompt cache. A direct API integration with
 a smaller prompt would cost less. The CLI also makes a few small housekeeping calls on
 `claude-haiku-5-5`. Those are recorded apart, as `cliOverhead`, and left out above; they add

@@ -71,7 +71,7 @@ snippets, and [`docs/VARIANTS.md`](docs/VARIANTS.md) to deploy a themed audience
 its own slug.
 
 - **Hosted Claude remote connection:** verified 2026-12-01 (Claude Code, Streamable HTTP).
-- **Hosted ChatGPT connection:** awaiting a live check.
+- **Hosted ChatGPT connection:** verified 2026-12-02 (ChatGPT custom connector, Streamable HTTP).
 
 ## Results
 
@@ -131,9 +131,10 @@ API-equivalent cost at official list prices checked 2026-12-01. Not billed: ever
 The live demo replays five conversations with fictional customers (Maya, Sofia, Daniel, Amara,
 Leo). The agent is the real product: `claude-sonnet-5-5` with the four MCP tools and
 [`agent/system-prompt.md`](agent/system-prompt.md). The customer is a separate, tool-less
-`claude-haiku-5-5` session primed with a persona card. The text is verbatim, and all five final
-routines pass every check. At API rates each conversation would cost $0.06–$0.21, about $0.60
-for all five; they were recorded on a subscription. Method, take counts and per-conversation
+`claude-haiku-5-5` session primed with a persona card. The agent keeps its chat replies short,
+because the app shows the full routine card. The text is verbatim, and all five final routines
+pass every check. At API rates each conversation would cost $0.08–$0.20, about $0.68 for all
+five; they were recorded on a subscription. Method, take counts and per-conversation
 costs: [`docs/CONVERSATIONS.md`](docs/CONVERSATIONS.md).
 
 ## What fails
