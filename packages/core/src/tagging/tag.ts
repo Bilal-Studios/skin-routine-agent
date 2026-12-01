@@ -1,6 +1,6 @@
 import { ACTIVES, type Active, FLAGS, type Flag } from "../schemas/product.ts";
 import { ACTIVE_PATTERNS, FLAG_PATTERNS } from "./aliases.ts";
-import { normalizeText } from "./normalize.ts";
+import { matchForm, normalizeText } from "./normalize.ts";
 
 export interface Tags {
   actives: Active[];
@@ -8,7 +8,7 @@ export interface Tags {
 }
 
 function matchesAny(inci: readonly string[], patterns: readonly RegExp[]): boolean {
-  return inci.some((name) => patterns.some((p) => p.test(name)));
+  return inci.some((name) => patterns.some((p) => p.test(matchForm(name))));
 }
 
 /** Tag a normalised INCI list with active classes and ingredient flags, in a fixed order. */
@@ -24,7 +24,7 @@ export function matchingIngredients(
   inci: readonly string[],
   patterns: readonly RegExp[],
 ): string[] {
-  return inci.filter((name) => patterns.some((p) => p.test(name)));
+  return inci.filter((name) => patterns.some((p) => p.test(matchForm(name))));
 }
 
 /**

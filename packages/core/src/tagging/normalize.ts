@@ -3,6 +3,15 @@ export function normalizeText(value: string): string {
   return value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
 
+/**
+ * The form an INCI name is matched in: hyphens and underscores between letters become
+ * spaces, so "retinyl-retinoate" and "retinyl retinoate" match the same patterns. Hyphens
+ * next to digits ("c12-15", "peg-40") are kept because they are part of the name.
+ */
+export function matchForm(name: string): string {
+  return name.replace(/(?<=[a-z])[-_]+(?=[a-z])/g, " ").replace(/\s+/g, " ");
+}
+
 /** Escape a literal string for use inside a RegExp. */
 export function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
