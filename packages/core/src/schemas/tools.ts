@@ -19,14 +19,16 @@ export const ProfileAnswers = z.object({
 });
 export type ProfileAnswers = z.infer<typeof ProfileAnswers>;
 
-export const ProfileSkinInput = z
-  .object({
-    text: z.string().max(2000).optional(),
-    answers: ProfileAnswers.optional(),
-  })
-  .refine((v) => v.text !== undefined || v.answers !== undefined, {
-    message: "Provide free text, answers, or both",
-  });
+const ProfileText = z.string().min(1).max(2000);
+
+/**
+ * Free text, answers, or both. Written as a union (not a refinement) so the generated JSON
+ * Schema also requires one of the two: `anyOf` with `required: ["text"]` or `["answers"]`.
+ */
+export const ProfileSkinInput = z.union([
+  z.object({ text: ProfileText, answers: ProfileAnswers.optional() }),
+  z.object({ text: ProfileText.optional(), answers: ProfileAnswers }),
+]);
 export type ProfileSkinInput = z.infer<typeof ProfileSkinInput>;
 
 export const ProfileSkinOutput = z.object({

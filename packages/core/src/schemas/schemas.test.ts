@@ -1,3 +1,4 @@
+import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
@@ -70,7 +71,28 @@ describe("schemas", () => {
       CheckRoutineOutput,
     ]) {
       const json = z.toJSONSchema(schema, { io: "input" });
-      expect(json.type).toBe("object");
+      expect(json.type === "object" || Array.isArray(json.anyOf)).toBe(true);
+    }
+  });
+
+  it("makes the profile_skin JSON Schema and zod agree on what is valid", () => {
+    const ajv = new Ajv2020({ strict: false });
+    const validate = ajv.compile(z.toJSONSchema(ProfileSkinInput, { io: "input" }));
+    const cases: [unknown, boolean][] = [
+      [{ text: "oily skin" }, true],
+      [{ answers: { skinType: "dry" } }, true],
+      [{ text: "oily", answers: { budgetEur: 40 } }, true],
+      [{ answers: {} }, true],
+      [{}, false],
+      [{ text: "" }, false],
+      [{ text: 42 }, false],
+      [{ answers: { skinType: "scaly" } }, false],
+      [{ answers: { budgetEur: -1 } }, false],
+      ["oily skin", false],
+    ];
+    for (const [payload, valid] of cases) {
+      expect(validate(payload), JSON.stringify(payload)).toBe(valid);
+      expect(ProfileSkinInput.safeParse(payload).success, JSON.stringify(payload)).toBe(valid);
     }
   });
 });
