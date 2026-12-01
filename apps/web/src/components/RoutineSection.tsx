@@ -193,10 +193,12 @@ function ChoicesGrid({ choices }: { choices: ChoiceExplanationView[] }) {
             key={`${c.kind}-${c.ruleId ?? "none"}-${idx}`}
             className={c.muted ? "choice-card choice-card-muted" : "choice-card"}
           >
-            <div className="choice-card-meta">
-              {c.ruleId ? <span className="rule-chip mono">{c.ruleId}</span> : null}
-              {c.muted ? <span className="caption muted">{copy.whyNot}</span> : null}
-            </div>
+            {c.ruleId || c.muted ? (
+              <div className="choice-card-meta">
+                {c.ruleId ? <span className="rule-chip mono">{c.ruleId}</span> : null}
+                {c.muted ? <span className="caption muted">{copy.whyNot}</span> : null}
+              </div>
+            ) : null}
             <p className="choice-card-text caption">{c.text}</p>
           </li>
         ))}
