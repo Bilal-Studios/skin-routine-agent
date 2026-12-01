@@ -10,7 +10,9 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
   with a fictional persona card. Five personas, verbatim text, take counts recorded, all final
   routines pass `checkRoutine`. Recorder in `evals/src/conversations/`; method in
   `docs/CONVERSATIONS.md`.
-- Shorter agent replies: brief questions and a compact final routine (re-recorded 2026-12-02).
+- Shorter agent replies: brief questions and a compact final routine. The agent always has the
+  last word, answering any closing question and saying the routine is ready (re-recorded
+  2026-12-02).
 - The hosted ChatGPT connection is verified.
 - Persona bubbles replace the scenario dropdown in the demo, with generated fictional portraits
   and an agent mark as chat avatars.

@@ -133,7 +133,7 @@ Leo). The agent is the real product: `claude-sonnet-5-5` with the four MCP tools
 [`agent/system-prompt.md`](agent/system-prompt.md). The customer is a separate, tool-less
 `claude-haiku-5-5` session primed with a persona card. The agent keeps its chat replies short,
 because the app shows the full routine card. The text is verbatim, and all five final routines
-pass every check. At API rates each conversation would cost $0.08–$0.20, about $0.68 for all
+pass every check. At API rates each conversation would cost $0.08–$0.22, about $0.89 for all
 five; they were recorded on a subscription. Method, take counts and per-conversation
 costs: [`docs/CONVERSATIONS.md`](docs/CONVERSATIONS.md).
 

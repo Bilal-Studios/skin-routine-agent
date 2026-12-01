@@ -63,6 +63,8 @@ try {
   // Hold on the blurred intro overlay, then press PLAY DEMO like a visitor would.
   await page.waitForTimeout(1200);
   await page.getByRole("button", { name: /play demo/i }).click();
+  // Play at 2× so the whole multi-turn conversation fits the GIF size budget.
+  await page.getByRole("button", { name: /playback speed 2×/i }).click();
 
   // Let the recorded conversation play to the end: chat on the left, tool chips lighting up,
   // then the checked routine fills the main card.
