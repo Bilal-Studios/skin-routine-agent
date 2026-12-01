@@ -71,7 +71,7 @@ snippets, and [`docs/VARIANTS.md`](docs/VARIANTS.md) to deploy a themed audience
 its own slug.
 
 - **Hosted Claude remote connection:** verified 2026-12-01 (Claude Code, Streamable HTTP).
-- **Hosted ChatGPT connection:** awaiting a live check.
+- **Hosted ChatGPT connection:** verified 2026-12-02 (ChatGPT custom connector, Streamable HTTP).
 
 ## Results
 

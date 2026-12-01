@@ -21,12 +21,9 @@ end of every session: overwrite "State" and "Next step", and append to "Log".
   zod-validated audience variants (`generic`, `clinic`) via `NEXT_PUBLIC_VARIANT` and
   `NEXT_PUBLIC_BASE_PATH` with `docs/VARIANTS.md`, agent-readiness files, and `0.1.0` changelog
   cut.
-- **Open item:** ChatGPT live check by Bilal against
-  `https://demo.bilalstudio.com/skin-routine-agent/mcp`. Once it passes, set
-  `chatGptLiveCheck: "passed"` in `apps/web/src/variants/generic.ts` (inherited by `clinic.ts`)
-  and update the ChatGPT status line in `README.md` and `docs/CONNECT.md`.
+- ChatGPT live check passed (2026-12-02); `chatGptLiveCheck: "passed"`.
 - Decisions D1–D4 are settled (`PLAN.md` §11).
-- Demo conversations (2026-12-02, branch `feat/human-conversations`): five real recordings,
+- Demo conversations: five real recordings (re-recorded 2026-12-02 with shorter agent replies),
   agent vs simulated customer (`docs/CONVERSATIONS.md`), persona rail with fictional portraits
   in `apps/web/public/avatars/`, and API-equivalent costs (`evals/src/pricing.ts`, copied in
   `apps/web/src/lib/pricing.ts`; a test keeps them equal). To re-price, update both files and
@@ -47,15 +44,11 @@ You're coordinating the build, not necessarily writing all of it. Per milestone:
 Budget: 2–5 agent runs per milestone, sequential. No extra worktrees unless one is
 unavoidable, then remove it after merge. Never spend money without Bilal.
 
-## Next step: ChatGPT live check and design review
+## Next step: none planned
 
-1. Bilal runs the ChatGPT live check against
-   `https://demo.bilalstudio.com/skin-routine-agent/mcp`, then sets
-   `chatGptLiveCheck: "passed"` in `apps/web/src/variants/generic.ts` and updates the ChatGPT
-   status line in `README.md` and `docs/CONNECT.md`.
-2. Bilal reviews the demo redesign PR on `m6-demo-redesign` (app shell built from his web and
-   mobile concepts; screenshots in `docs/screenshots/m6/`) and merges it when happy.
-3. Optional follow-ups live in `docs/BACKLOG.md`.
+The prototype is complete and live. Optional follow-ups live in `docs/BACKLOG.md`; one worth
+noting is the builder picking a dry-skin moisturiser for oily profiles (visible in Maya's
+recording).
 
 ### M4 implementation note (Next.js MCP route)
 
@@ -93,3 +86,4 @@ When mounting `handleMcpWebRequest` in the M4 Next.js App Router route:
 - 2026-12-01 · Codex · Reviewed the demo and generated six design concepts and their prompts for mobile and desktop review.
 - 2026-12-01 · Claude · Rebuilt the M6 demo as an app shell from Bilal's concepts: Routine/Checks tabs, chat sidebar with inline tool chips, Checked routine hero card with summary sentence and hero photo, mobile bottom sheet; new pure helpers and tests for tabs, sheet and summary; screenshots refreshed.
 - 2026-12-02 · Claude · Recorded five agent ↔ simulated-customer conversations, added the persona rail with portraits and API-equivalent costs (demo page and README).
+- 2026-12-02 · Claude · Shortened the agent's chat replies, re-recorded all five conversations (one take each), marked the ChatGPT live check passed.

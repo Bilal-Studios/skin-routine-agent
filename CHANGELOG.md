@@ -11,6 +11,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
   routines pass `checkRoutine`. Recorder in `evals/src/conversations/`; method in
   `docs/CONVERSATIONS.md`.
 - Shorter agent replies: brief questions and a compact final routine (re-recorded 2026-12-02).
+- The hosted ChatGPT connection is verified.
 - Persona bubbles replace the scenario dropdown in the demo, with generated fictional portraits
   and an agent mark as chat avatars.
 - API-equivalent cost at official list prices: per demo conversation in the page, and a cost

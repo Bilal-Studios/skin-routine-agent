@@ -176,7 +176,7 @@ export const generic: Theme = {
       },
     ],
   },
-  chatGptLiveCheck: "pending",
+  chatGptLiveCheck: "passed",
   failures: [
     {
       heading: "An unclear ingredient list",
