@@ -83,6 +83,8 @@ export interface TakeFile {
   apiKeySources: { agent: string[]; customer: string[] };
   stop: StopReason;
   error: string | null;
+  /** Done markers the customer sent before any routine was shown; stripped, chat went on. */
+  earlyDoneMarkers: number;
   turns: RecordedTurn[];
   /** Each side's own model, in API terms. */
   usage: { agent: Usage; customer: Usage };
@@ -138,7 +140,9 @@ async function recordOne(
       cwd: customerCwd,
       timeoutMs: 120_000,
     });
-    const result = await relay(customer, agent);
+    const result = await relay(customer, agent, {
+      canFinish: (turns) => lastPassedCheck(turns) !== null,
+    });
     const final = lastPassedCheck(result.turns);
     return {
       personaId: persona.id,
@@ -155,6 +159,7 @@ async function recordOne(
       apiKeySources: { agent: agent.meta.apiKeySources, customer: customer.meta.apiKeySources },
       stop: result.stop,
       error: result.error,
+      earlyDoneMarkers: result.earlyDoneMarkers,
       turns: result.turns,
       usage: result.usage,
       cliOverhead: result.overhead,
@@ -269,6 +274,7 @@ function commandAssemble(values: { pick?: string | undefined; date?: string | un
         models: take.models,
         apiKeySources: take.apiKeySources,
         stop: take.stop,
+        earlyDoneMarkers: take.earlyDoneMarkers,
         turns: take.turns,
         finalRoutine: take.finalRoutine,
         finalProfile: take.finalProfile,

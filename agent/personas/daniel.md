@@ -35,5 +35,7 @@ start". Don't list your details up front.
 
 ## Ending
 
-When the assistant has given you a full routine, react to it in one short line, then put
-`<<DONE>>` on its own line at the end of that same message.
+Only once the assistant has sent you a complete routine (morning and evening products with
+prices), react to it in one short line and put `<<DONE>>` on its own line at the end of that
+same message. Never write `<<DONE>>` before that: not in your first message, and not while
+you are still answering questions.

@@ -134,30 +134,44 @@ export interface RelayResult {
   stop: StopReason;
   error: string | null;
   fatal: boolean;
+  /** Done markers sent before `canFinish` allowed them: stripped and the chat went on. */
+  earlyDoneMarkers: number;
   usage: { agent: Usage; customer: Usage };
   overhead: { agent: Usage; customer: Usage };
+}
+
+export interface RelayOptions {
+  maxCustomerTurns?: number;
+  /**
+   * Whether the chat may end yet. A done marker sent earlier (say, in the very first message)
+   * is stripped like any other and the message is relayed as usual.
+   */
+  canFinish?: (turns: readonly RecordedTurn[]) => boolean;
 }
 
 /**
  * Relays a chat between two sides. The customer speaks first; each customer message goes to
  * the agent verbatim and each agent reply goes back to the customer verbatim. Stops when the
- * customer writes the done marker, after `maxCustomerTurns` customer messages, or on an error.
+ * customer writes the done marker (once `canFinish` allows it), after `maxCustomerTurns`
+ * customer messages, or on an error.
  */
 export async function relay(
   customer: Side,
   agent: Side,
-  maxCustomerTurns: number = MAX_CUSTOMER_TURNS,
+  { maxCustomerTurns = MAX_CUSTOMER_TURNS, canFinish = () => true }: RelayOptions = {},
 ): Promise<RelayResult> {
   const turns: RecordedTurn[] = [];
   const agentUsage: (Usage | null)[] = [];
   const customerUsage: (Usage | null)[] = [];
   const agentOverhead: (Usage | null)[] = [];
   const customerOverhead: (Usage | null)[] = [];
+  let earlyDoneMarkers = 0;
   const result = (stop: StopReason, error: string | null = null, fatal = false): RelayResult => ({
     turns,
     stop,
     error,
     fatal,
+    earlyDoneMarkers,
     usage: { agent: sumUsage(agentUsage), customer: sumUsage(customerUsage) },
     overhead: { agent: sumUsage(agentOverhead), customer: sumUsage(customerOverhead) },
   });
@@ -169,7 +183,8 @@ export async function relay(
     customerOverhead.push(c.overhead);
     if (c.fatal || c.error) return result("error", c.fatal ?? c.error, c.fatal !== null);
     const { text, done } = parseCustomerMessage(agentTextForCustomer(c.messages));
-    if (done) {
+    if (done && !canFinish(turns)) earlyDoneMarkers++;
+    else if (done) {
       if (text) turns.push({ customer: text, customerWallMs: c.wallMs, agent: null });
       return result("done");
     }

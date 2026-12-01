@@ -112,7 +112,7 @@ describe("relay", () => {
   it("stops at the customer turn cap", async () => {
     const customer = scripted(Array.from({ length: 3 }, () => reply("more?")));
     const agent = scripted(Array.from({ length: 3 }, () => reply("sure")));
-    const result = await relay(customer, agent, 3);
+    const result = await relay(customer, agent, { maxCustomerTurns: 3 });
     expect(result.stop).toBe("turn_cap");
     expect(result.turns).toHaveLength(3);
     expect(agent.heard).toHaveLength(3);
@@ -124,6 +124,19 @@ describe("relay", () => {
     const result = await relay(customer, agent);
     expect(result).toMatchObject({ stop: "error", error: "usage limit reached", fatal: true });
     expect(result.turns).toHaveLength(1);
+  });
+
+  it("ignores a done marker until the chat may finish", async () => {
+    const customer = scripted([
+      reply(`hi, my skin is dry\n${DONE_MARKER}`),
+      reply(`great, thanks\n${DONE_MARKER}`),
+    ]);
+    const agent = scripted([reply("Here is your routine.")]);
+    const result = await relay(customer, agent, { canFinish: (turns) => turns.length > 0 });
+    expect(agent.heard).toEqual(["hi, my skin is dry"]);
+    expect(result.stop).toBe("done");
+    expect(result.earlyDoneMarkers).toBe(1);
+    expect(result.turns.map((t) => t.customer)).toEqual(["hi, my skin is dry", "great, thanks"]);
   });
 
   it("stops when the customer sends nothing", async () => {
