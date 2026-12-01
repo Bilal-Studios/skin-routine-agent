@@ -68,6 +68,9 @@ export function AppShell({
 }: AppShellProps) {
   const [tab, setTab] = useState<Tab>("routine");
   const [hydrated, setHydrated] = useState(false);
+  // The intro overlay only exists with JS: no-JS visitors get the full static page.
+  const [intro, setIntro] = useState(false);
+  const introButton = useRef<HTMLButtonElement>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [ready, setReady] = useState(true);
   const [sheet, setSheet] = useState<SheetState>("collapsed");
@@ -93,6 +96,7 @@ export function AppShell({
     const sync = () => setTab(parseTab(window.location.search, window.location.hash));
     sync();
     setHydrated(true);
+    if (parseTab(window.location.search, window.location.hash) === "routine") setIntro(true);
     window.addEventListener("popstate", sync);
     window.addEventListener("hashchange", sync);
     return () => {
@@ -125,6 +129,22 @@ export function AppShell({
 
   function onScenario(e: ChangeEvent<HTMLSelectElement>) {
     setSelectedIndex(Number(e.target.value));
+  }
+
+  useEffect(() => {
+    if (!intro) return;
+    introButton.current?.focus();
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") setIntro(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [intro]);
+
+  function onIntroPlay() {
+    setIntro(false);
+    setSheet("collapsed");
+    window.dispatchEvent(new CustomEvent(WATCH_DEMO_EVENT));
   }
 
   function onRestart() {
@@ -205,8 +225,32 @@ export function AppShell({
   ];
 
   return (
-    <div className="app" data-tab={tab} data-hydrated={hydrated ? "true" : undefined}>
-      <header className="topbar">
+    <div
+      className="app"
+      data-tab={tab}
+      data-hydrated={hydrated ? "true" : undefined}
+      data-intro={intro ? "true" : undefined}
+    >
+      {intro ? (
+        <div className="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+          <div className="intro-card">
+            <h2 id="intro-title" className="intro-title">
+              {app.introTitle}
+            </h2>
+            <p className="intro-body">{app.introBody}</p>
+            <button ref={introButton} type="button" className="intro-play" onClick={onIntroPlay}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
+                <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+              </svg>
+              {app.introPlay}
+            </button>
+            <button type="button" className="intro-skip" onClick={() => setIntro(false)}>
+              {app.introSkip}
+            </button>
+          </div>
+        </div>
+      ) : null}
+      <header className="topbar" inert={intro || undefined}>
         <div className="topbar-inner">
           <h1 className="brand">
             <Logo />
@@ -274,7 +318,7 @@ export function AppShell({
         </div>
       </header>
 
-      <main id="main" className="app-main">
+      <main id="main" className="app-main" inert={intro || undefined}>
         <section
           id="routine"
           className="panel panel-routine"

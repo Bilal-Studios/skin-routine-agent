@@ -2298,3 +2298,118 @@ button {
     outline: 2px solid CanvasText;
   }
 }
+
+/* Intro overlay: the page sits blurred behind one big call to action until the visitor presses play. */
+.app[data-intro="true"] > .topbar,
+.app[data-intro="true"] > .app-main {
+  filter: blur(10px) saturate(0.9);
+  transition: filter 240ms ease-out;
+}
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--space-lg);
+  background: color-mix(in srgb, var(--color-page) 55%, transparent);
+  backdrop-filter: blur(20px) saturate(1.1);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  animation: intro-in 240ms ease-out both;
+}
+
+.intro-card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-md);
+  max-width: 34rem;
+  text-align: center;
+}
+
+.intro-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  line-height: 1.1;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.intro-body {
+  color: var(--color-muted);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.intro-play {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  padding: 1.1rem 2.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+  font-size: clamp(1.125rem, 3.4vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--color-accent-fill) 22%, transparent),
+    0 18px 48px -12px color-mix(in srgb, var(--color-accent-fill) 70%, transparent);
+  transition:
+    transform 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+
+.intro-play:hover {
+  transform: translateY(-1px) scale(1.02);
+}
+
+.intro-play:active {
+  transform: scale(0.98);
+}
+
+.intro-play:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+.intro-skip {
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: var(--space-xs);
+}
+
+.intro-skip:hover {
+  color: var(--color-text);
+}
+
+@keyframes intro-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    animation: none;
+  }
+  .intro-play {
+    transition: none;
+  }
+  .intro-play:hover,
+  .intro-play:active {
+    transform: none;
+  }
+}
