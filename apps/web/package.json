@@ -9,7 +9,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "screenshots": "node scripts/screenshots.ts"
+    "screenshots": "node scripts/screenshots.ts",
+    "record-gif": "node scripts/record-gif.ts"
   },
   "dependencies": {
     "@skin-routine-agent/core": "workspace:*",
