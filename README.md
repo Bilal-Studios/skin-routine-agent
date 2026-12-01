@@ -1,33 +1,43 @@
 # skin-routine-agent
 
-An MCP server and agent that build **safe, explainable skincare routines** from a short
-conversation. It runs in any MCP client (Claude, ChatGPT apps) and in a chat-style web flow.
-An **eval harness** checks every answer for safety and reports latency.
+[![CI](https://github.com/Bilal-Studios/skin-routine-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Bilal-Studios/skin-routine-agent/actions/workflows/ci.yml)
 
-> **Status: in development.** The core engine, safety rules, catalogue (M1), MCP server (M2)
-> and eval Layer B (M3) are built; the web demo is next. The spec is in [`docs/PLAN.md`](docs/PLAN.md) and the current
-> state is in [`docs/HANDOFF.md`](docs/HANDOFF.md). The sections below describe the target. They
-> get filled in as each milestone ships. The live demo will be at
-> `demo.bilalstudio.com/skin-routine-agent`.
+An MCP server, deterministic safety engine, and static web demo that build **safe, explainable skincare routines** from a short conversation. An **eval harness** checks every answer against eight safety rules and reports latency.
+
+> **Status: shipped.** Live demo: [demo.bilalstudio.com/skin-routine-agent](https://demo.bilalstudio.com/skin-routine-agent) · Hosted MCP: `https://demo.bilalstudio.com/skin-routine-agent/mcp` · Spec: [`docs/PLAN.md`](docs/PLAN.md) · State: [`docs/HANDOFF.md`](docs/HANDOFF.md).
+
+![Demo of the recorded transcript replay, checked routine card, and eval results](docs/media/demo.gif)
+
+## Quickstart
+
+Requires Node.js 24+ and pnpm.
+
+```bash
+git clone https://github.com/Bilal-Studios/skin-routine-agent.git && cd skin-routine-agent
+pnpm install
+pnpm test
+claude mcp add skin-routine -- node "$(pwd)/packages/mcp-server/src/stdio.ts"  # stdio; see docs/CONNECT.md
+# Hosted Streamable HTTP endpoint (no auth): https://demo.bilalstudio.com/skin-routine-agent/mcp
+```
 
 ## Why this exists
 
 Putting a chat assistant on top of a product catalogue is easy. Trusting what it says is the
 hard part. This project separates the two jobs:
 
-- **The LLM handles the conversation.** It asks questions, chooses tools and explains the
+- **The LLM handles the conversation.** It asks follow-up questions, calls tools, and explains the
   result in plain language.
-- **Code handles safety.** Ingredient conflicts, sun protection, allergens, budget, and
-  "does this product actually exist" are all checked by deterministic rules. The model is
-  never trusted to remember them.
+- **Code handles safety.** Ingredient conflicts, sun protection, pregnancy exclusions, allergens,
+  budget, and catalogue existence (`R1`–`R8`) are checked by deterministic TypeScript rules. The
+  model is never trusted to remember them.
 
-The eval harness then demonstrates that design works. It runs a fixed set of personas through
-the agent, checks each answer against the same rules, and reports p50/p95 latency.
+The eval harness tests that split: Layer A runs the deterministic builder in CI, and Layer B runs
+real agents through MCP against 30 personas and reports p50/p95 latency.
 
 ## How it works
 
 ```
- MCP client (Claude · ChatGPT app · web chat)
+ MCP client (Claude · ChatGPT · web demo)
         │  conversation
         ▼
  Agent (LLM): asks questions, calls tools, explains
@@ -36,26 +46,31 @@ the agent, checks each answer against the same rules, and reports p50/p95 latenc
  MCP server ── profile_skin ── search_products ── build_routine ── check_routine
         │
         ▼
- Core engine (pure TypeScript): catalogue · ingredient tags · safety rules
+ Core engine (pure TypeScript): catalogue · ingredient tags · safety rules (R1–R8)
 ```
 
-## What's in the repo (target layout)
+## What's in the repo
 
 | Path | What it is |
 |---|---|
-| `packages/core` | Catalogue loader, ingredient tagging, routine builder, safety rules. Pure functions, no LLM |
-| `packages/mcp-server` | MCP server that exposes the core as tools (stdio + Streamable HTTP) |
-| `apps/web` | One-page demo: chat flow, routine card, eval results |
-| `evals` | Personas, checks, runner, and published results |
-| `data` | A small, documented slice of the Open Beauty Facts catalogue |
+| `packages/core` | Catalogue loader, INCI tagging, routine builder, safety rules `R1`–`R8`. Pure TypeScript, no LLM |
+| `packages/mcp-server` | MCP server exposing the four read-only tools over stdio and Streamable HTTP |
+| `apps/web` | Static one-page demo, audience variant config (`src/variants/`), `llms.txt`, and hosted `/mcp` route |
+| `evals` | 30 personas, deterministic checks, Layer A/B runners, and published results |
+| `data` | Documented 210-product Open Beauty Facts snapshot (`ODbL 1.0`) with synthetic prices |
 | `scripts` | `fetch-catalogue.ts`, which rebuilds `data/catalogue.json` from Open Beauty Facts |
-| `docs` | Plan, handoff, design brief, and architecture decision records |
+| `docs` | Plan, handoff, connect guide, variants guide, transcripts, ADRs, demo GIF, and video script |
 
 ## Connect
 
-Connect the MCP server to Claude Code, Claude Desktop, MCP Inspector, or (starting in M4) ChatGPT
-over Streamable HTTP. See [`docs/CONNECT.md`](docs/CONNECT.md) for setup commands and config
-snippets.
+Connect locally over **stdio** (Claude Code, Claude Desktop, MCP Inspector) or remotely over
+**Streamable HTTP** at `https://demo.bilalstudio.com/skin-routine-agent/mcp` (no authentication;
+all four tools are read-only). See [`docs/CONNECT.md`](docs/CONNECT.md) for commands and config
+snippets, and [`docs/VARIANTS.md`](docs/VARIANTS.md) to deploy a themed audience variant under
+its own slug.
+
+- **Hosted Claude remote connection:** verified 2026-12-01 (Claude Code, Streamable HTTP).
+- **Hosted ChatGPT connection:** awaiting a live check.
 
 ## Results
 
