@@ -1,0 +1,50 @@
+/** Lowercase, strip accents, and collapse whitespace. */
+export function normalizeText(value: string): string {
+  return value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+/** Escape a literal string for use inside a RegExp. */
+export function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Split a label's ingredient text into normalised INCI names, in label order.
+ *
+ * Commas inside parentheses or brackets (e.g. "Parfum (Fragrance, Linalool)") don't split.
+ * Percentages, asterisks, footnote markers and a leading "Ingredients:" are removed.
+ */
+export function parseInci(text: string): string[] {
+  const cleaned = normalizeText(text)
+    .replace(/^.*?\b(?:ingredients?|ingredientes|inci)\s*:\s*/, "")
+    .replace(/[•·;]/g, ",");
+
+  const parts: string[] = [];
+  let depth = 0;
+  let current = "";
+  for (const ch of cleaned) {
+    if (ch === "(" || ch === "[") depth += 1;
+    if ((ch === ")" || ch === "]") && depth > 0) depth -= 1;
+    if (ch === "," && depth === 0) {
+      parts.push(current);
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  parts.push(current);
+
+  const out: string[] = [];
+  for (const raw of parts) {
+    const name = raw
+      .replace(/\(?\s*\d+(?:[.,]\d+)?\s*%\s*\)?/g, " ")
+      .replace(/[*†‡]+/g, " ")
+      .replace(/\s+/g, " ")
+      .replace(/^[\s.:-]+|[\s.:-]+$/g, "")
+      .trim();
+    // "May contain" lists colourants; drop the lead-in, keep the names.
+    const stripped = name.replace(/^(?:\+\/-|may contain|peut contenir)\s*:?\s*/, "");
+    if (stripped.length >= 2) out.push(stripped);
+  }
+  return out;
+}
