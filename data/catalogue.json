@@ -32,6 +32,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 27.49,
       "priceSynthetic": true,
@@ -64,6 +66,15 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [
+        "niacinamide"
+      ],
+      "strengths": [
+        {
+          "active": "niacinamide",
+          "percent": 10
+        }
+      ],
       "spf": null,
       "priceEur": 18.49,
       "priceSynthetic": true,
@@ -94,6 +105,10 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [
+        "niacinamide"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 46.49,
       "priceSynthetic": true,
@@ -126,6 +141,8 @@
         "vitamin_c"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 48.99,
       "priceSynthetic": true,
@@ -165,6 +182,8 @@
         "fragrance",
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 33.49,
       "priceSynthetic": true,
@@ -212,6 +231,8 @@
         "fragrance",
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 23.99,
       "priceSynthetic": true,
@@ -259,6 +280,8 @@
         "fragrance",
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 30,
       "priceEur": 23.49,
       "priceSynthetic": true,
@@ -287,6 +310,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 27.99,
       "priceSynthetic": true,
@@ -341,6 +366,8 @@
       "flags": [
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 33.49,
       "priceSynthetic": true,
@@ -399,6 +426,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 27.49,
       "priceSynthetic": true,
@@ -422,6 +451,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 17.99,
       "priceSynthetic": true,
@@ -442,6 +473,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 7.99,
       "priceSynthetic": true,
@@ -470,6 +503,8 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 19.99,
       "priceSynthetic": true,
@@ -510,6 +545,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 6.99,
       "priceSynthetic": true,
@@ -539,6 +576,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 19.49,
       "priceSynthetic": true,
@@ -563,6 +602,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 23.99,
       "priceSynthetic": true,
@@ -603,6 +644,10 @@
         "aha"
       ],
       "flags": [],
+      "declaredActives": [
+        "aha"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 15.49,
       "priceSynthetic": true,
@@ -669,6 +714,8 @@
         "fragrance",
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 22.49,
       "priceSynthetic": true,
@@ -695,6 +742,15 @@
         "bha"
       ],
       "flags": [],
+      "declaredActives": [
+        "bha"
+      ],
+      "strengths": [
+        {
+          "active": "bha",
+          "percent": 0.5
+        }
+      ],
       "spf": null,
       "priceEur": 31.49,
       "priceSynthetic": true,
@@ -736,6 +792,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 30,
       "priceEur": 13.99,
       "priceSynthetic": true,
@@ -785,6 +843,10 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [
+        "vitamin_c"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 44.99,
       "priceSynthetic": true,
@@ -854,6 +916,10 @@
         "fragrance",
         "essential_oils"
       ],
+      "declaredActives": [
+        "vitamin_c"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 7.99,
       "priceSynthetic": true,
@@ -894,6 +960,15 @@
         "aha"
       ],
       "flags": [],
+      "declaredActives": [
+        "aha"
+      ],
+      "strengths": [
+        {
+          "active": "aha",
+          "percent": 6
+        }
+      ],
       "spf": null,
       "priceEur": 7.99,
       "priceSynthetic": true,
@@ -938,6 +1013,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 30,
       "priceEur": 16.49,
       "priceSynthetic": true,
@@ -1002,6 +1079,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 11.99,
       "priceSynthetic": true,
@@ -1060,6 +1139,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 33.49,
       "priceSynthetic": true,
@@ -1096,6 +1177,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 9.99,
       "priceSynthetic": true,
@@ -1130,6 +1213,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 17.49,
       "priceSynthetic": true,
@@ -1152,6 +1237,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 11.49,
       "priceSynthetic": true,
@@ -1176,6 +1263,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 9.99,
       "priceSynthetic": true,
@@ -1204,6 +1293,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 37.49,
       "priceSynthetic": true,
@@ -1246,6 +1337,8 @@
         "retinoid"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 50.99,
       "priceSynthetic": true,
@@ -1278,6 +1371,8 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 21.99,
       "priceSynthetic": true,
@@ -1322,6 +1417,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 20,
       "priceEur": 29.49,
       "priceSynthetic": true,
@@ -1356,6 +1453,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 15.99,
       "priceSynthetic": true,
@@ -1383,6 +1482,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 31.49,
       "priceSynthetic": true,
@@ -1424,6 +1525,8 @@
         "alcohol_denat",
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 3.49,
       "priceSynthetic": true,
@@ -1454,6 +1557,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 11.49,
       "priceSynthetic": true,
@@ -1488,6 +1593,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 32.99,
       "priceSynthetic": true,
@@ -1527,6 +1634,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 9.49,
       "priceSynthetic": true,
@@ -1580,6 +1689,8 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 30,
       "priceEur": 30.99,
       "priceSynthetic": true,
@@ -1629,6 +1740,8 @@
       "flags": [
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 19.99,
       "priceSynthetic": true,
@@ -1700,6 +1813,8 @@
         "fragrance",
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 12.49,
       "priceSynthetic": true,
@@ -1762,6 +1877,8 @@
         "fragrance",
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 38.49,
       "priceSynthetic": true,
@@ -1792,6 +1909,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 19.49,
       "priceSynthetic": true,
@@ -1841,6 +1960,8 @@
         "fragrance",
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 25.99,
       "priceSynthetic": true,
@@ -1884,6 +2005,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 27.49,
       "priceSynthetic": true,
@@ -1932,6 +2055,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 29.49,
       "priceSynthetic": true,
@@ -1958,6 +2083,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 5.49,
       "priceSynthetic": true,
@@ -1995,6 +2122,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 6.99,
       "priceSynthetic": true,
@@ -2034,6 +2163,8 @@
         "fragrance",
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 13.99,
       "priceSynthetic": true,
@@ -2071,6 +2202,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 39.49,
       "priceSynthetic": true,
@@ -2121,6 +2254,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 33.99,
       "priceSynthetic": true,
@@ -2146,6 +2281,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 19.49,
       "priceSynthetic": true,
@@ -2194,6 +2331,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 15.49,
       "priceSynthetic": true,
@@ -2223,6 +2362,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 9.99,
       "priceSynthetic": true,
@@ -2263,6 +2404,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 15,
       "priceEur": 30.99,
       "priceSynthetic": true,
@@ -2304,6 +2447,8 @@
         "fragrance",
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 25.49,
       "priceSynthetic": true,
@@ -2326,6 +2471,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 19.99,
       "priceSynthetic": true,
@@ -2389,6 +2536,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 17.49,
       "priceSynthetic": true,
@@ -2412,6 +2561,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 19.99,
       "priceSynthetic": true,
@@ -2433,6 +2584,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 19.99,
       "priceSynthetic": true,
@@ -2467,6 +2620,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 7.99,
       "priceSynthetic": true,
@@ -2504,6 +2659,8 @@
         "alcohol_denat",
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 25.49,
       "priceSynthetic": true,
@@ -2559,6 +2716,8 @@
         "fragrance",
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 14.99,
       "priceSynthetic": true,
@@ -2621,6 +2780,10 @@
         "alcohol_denat",
         "essential_oils"
       ],
+      "declaredActives": [
+        "vitamin_c"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 8.49,
       "priceSynthetic": true,
@@ -2663,6 +2826,8 @@
       "flags": [
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 7.49,
       "priceSynthetic": true,
@@ -2700,6 +2865,10 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [
+        "vitamin_c"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 30.49,
       "priceSynthetic": true,
@@ -2741,6 +2910,8 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 39.99,
       "priceSynthetic": true,
@@ -2788,6 +2959,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 33.49,
       "priceSynthetic": true,
@@ -2825,6 +2998,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 25.49,
       "priceSynthetic": true,
@@ -2879,6 +3054,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 15.99,
       "priceSynthetic": true,
@@ -2910,6 +3087,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 19.49,
       "priceSynthetic": true,
@@ -2945,6 +3124,8 @@
         "alcohol_denat",
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 5.49,
       "priceSynthetic": true,
@@ -2984,6 +3165,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 27.49,
       "priceSynthetic": true,
@@ -3018,6 +3201,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 15.99,
       "priceSynthetic": true,
@@ -3050,6 +3235,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 13.49,
       "priceSynthetic": true,
@@ -3094,6 +3281,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 23.99,
       "priceSynthetic": true,
@@ -3134,6 +3323,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 13.99,
       "priceSynthetic": true,
@@ -3158,6 +3349,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 40.49,
       "priceSynthetic": true,
@@ -3203,6 +3396,8 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 7.49,
       "priceSynthetic": true,
@@ -3233,6 +3428,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 5.49,
       "priceSynthetic": true,
@@ -3282,6 +3479,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 37.99,
       "priceSynthetic": true,
@@ -3309,6 +3508,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 17.99,
       "priceSynthetic": true,
@@ -3336,6 +3537,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 3.49,
       "priceSynthetic": true,
@@ -3369,6 +3572,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 52.99,
       "priceSynthetic": true,
@@ -3410,6 +3615,8 @@
         "alcohol_denat",
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 31.99,
       "priceSynthetic": true,
@@ -3452,10 +3659,51 @@
         "fragrance",
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 16.49,
       "priceSynthetic": true,
       "sourceUrl": "https://world.openbeautyfacts.org/product/4005800269776"
+    },
+    {
+      "id": "obf-4005808183234",
+      "barcode": "4005808183234",
+      "name": "Masque exfoliant lissant",
+      "brand": "Nivea",
+      "category": "exfoliant",
+      "inci": [
+        "aqua",
+        "polyvinyl alcohol",
+        "alcohol denat",
+        "glycerin",
+        "polysorbate 20",
+        "panthenol",
+        "methylparaben",
+        "bht",
+        "alpha-isomethyl ionone",
+        "benzyl alcohol",
+        "benzyl salicylate",
+        "butylphenyl methylpropional",
+        "citronellol",
+        "geraniol",
+        "hexyl cinnamal",
+        "limonene",
+        "linalool",
+        "parfum",
+        "ci 42090"
+      ],
+      "actives": [],
+      "flags": [
+        "fragrance",
+        "alcohol_denat"
+      ],
+      "declaredActives": [],
+      "strengths": [],
+      "spf": null,
+      "priceEur": 7.49,
+      "priceSynthetic": true,
+      "sourceUrl": "https://world.openbeautyfacts.org/product/4005808183234"
     },
     {
       "id": "obf-4005808427635",
@@ -3512,6 +3760,8 @@
         "fragrance",
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 5.49,
       "priceSynthetic": true,
@@ -3560,6 +3810,8 @@
         "fragrance",
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 19.99,
       "priceSynthetic": true,
@@ -3588,6 +3840,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 39.49,
       "priceSynthetic": true,
@@ -3622,6 +3876,8 @@
         "fragrance",
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 7.99,
       "priceSynthetic": true,
@@ -3680,6 +3936,8 @@
         "alcohol_denat",
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 33.99,
       "priceSynthetic": true,
@@ -3726,6 +3984,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 13.49,
       "priceSynthetic": true,
@@ -3769,6 +4029,8 @@
         "fragrance",
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 30,
       "priceEur": 19.99,
       "priceSynthetic": true,
@@ -3813,6 +4075,8 @@
         "fragrance",
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 7.99,
       "priceSynthetic": true,
@@ -3871,6 +4135,8 @@
         "alcohol_denat",
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 19.49,
       "priceSynthetic": true,
@@ -3921,6 +4187,8 @@
         "alcohol_denat",
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 3.99,
       "priceSynthetic": true,
@@ -3949,6 +4217,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 23.99,
       "priceSynthetic": true,
@@ -3990,6 +4260,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 15.99,
       "priceSynthetic": true,
@@ -4044,6 +4316,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 23.99,
       "priceSynthetic": true,
@@ -4073,6 +4347,8 @@
       "flags": [
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 44.49,
       "priceSynthetic": true,
@@ -4107,6 +4383,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 23.99,
       "priceSynthetic": true,
@@ -4148,6 +4426,8 @@
         "fragrance",
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 30,
       "priceEur": 7.99,
       "priceSynthetic": true,
@@ -4194,6 +4474,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 17.99,
       "priceSynthetic": true,
@@ -4234,6 +4516,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 10.49,
       "priceSynthetic": true,
@@ -4274,6 +4558,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 7.49,
       "priceSynthetic": true,
@@ -4306,11 +4592,17 @@
         "disodium phosphate",
         "potassium phosphate"
       ],
-      "actives": [],
+      "actives": [
+        "aha"
+      ],
       "flags": [
         "fragrance",
         "alcohol_denat"
       ],
+      "declaredActives": [
+        "aha"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 13.99,
       "priceSynthetic": true,
@@ -4335,6 +4627,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 16.49,
       "priceSynthetic": true,
@@ -4358,6 +4652,8 @@
         "bha"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 19.99,
       "priceSynthetic": true,
@@ -4394,6 +4690,8 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 16.99,
       "priceSynthetic": true,
@@ -4428,6 +4726,10 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [
+        "retinoid"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 20.99,
       "priceSynthetic": true,
@@ -4472,6 +4774,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 23.99,
       "priceSynthetic": true,
@@ -4495,6 +4799,13 @@
         "bha"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [
+        {
+          "active": "bha",
+          "percent": 2
+        }
+      ],
       "spf": null,
       "priceEur": 33.99,
       "priceSynthetic": true,
@@ -4526,6 +4837,10 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [
+        "niacinamide"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 27.49,
       "priceSynthetic": true,
@@ -4568,6 +4883,10 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [
+        "niacinamide"
+      ],
+      "strengths": [],
       "spf": 30,
       "priceEur": 27.99,
       "priceSynthetic": true,
@@ -4597,10 +4916,41 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 14.49,
       "priceSynthetic": true,
       "sourceUrl": "https://world.openbeautyfacts.org/product/4070765018905"
+    },
+    {
+      "id": "obf-42424536",
+      "barcode": "42424536",
+      "name": "Creme Öl Peeling Traubenkern-Öl & Meersalz",
+      "brand": "Oriniq",
+      "category": "exfoliant",
+      "inci": [
+        "maris sal",
+        "glycerin",
+        "sucrose",
+        "carthamus tinctorius seed oil",
+        "parfum",
+        "vitis vinifera (grape) seed oil",
+        "tocopherol",
+        "limonene",
+        "geraniol",
+        "citral"
+      ],
+      "actives": [],
+      "flags": [
+        "fragrance"
+      ],
+      "declaredActives": [],
+      "strengths": [],
+      "spf": null,
+      "priceEur": 27.99,
+      "priceSynthetic": true,
+      "sourceUrl": "https://world.openbeautyfacts.org/product/42424536"
     },
     {
       "id": "obf-42449010",
@@ -4652,6 +5002,8 @@
         "fragrance",
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 30,
       "priceEur": 27.49,
       "priceSynthetic": true,
@@ -4686,6 +5038,8 @@
         "aha"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 28.49,
       "priceSynthetic": true,
@@ -4726,6 +5080,8 @@
       "flags": [
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 30,
       "priceEur": 30.99,
       "priceSynthetic": true,
@@ -4762,6 +5118,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 6.49,
       "priceSynthetic": true,
@@ -4797,6 +5155,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 18.49,
       "priceSynthetic": true,
@@ -4837,6 +5197,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 30,
       "priceEur": 26.49,
       "priceSynthetic": true,
@@ -4873,6 +5235,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 30,
       "priceEur": 17.49,
       "priceSynthetic": true,
@@ -4901,10 +5265,16 @@
         "ci 77007",
         "ci 42090"
       ],
-      "actives": [],
+      "actives": [
+        "aha"
+      ],
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [
+        "aha"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 31.99,
       "priceSynthetic": true,
@@ -4960,6 +5330,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 18.49,
       "priceSynthetic": true,
@@ -5001,6 +5373,10 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [
+        "retinoid"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 54.49,
       "priceSynthetic": true,
@@ -5031,6 +5407,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 14.49,
       "priceSynthetic": true,
@@ -5079,6 +5457,10 @@
         "vitamin_c"
       ],
       "flags": [],
+      "declaredActives": [
+        "retinoid"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 42.49,
       "priceSynthetic": true,
@@ -5116,6 +5498,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 19.99,
       "priceSynthetic": true,
@@ -5170,11 +5554,16 @@
       ],
       "actives": [
         "retinoid",
+        "aha",
         "vitamin_c"
       ],
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [
+        "aha"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 7.49,
       "priceSynthetic": true,
@@ -5217,6 +5606,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 21.49,
       "priceSynthetic": true,
@@ -5259,6 +5650,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 48.99,
       "priceSynthetic": true,
@@ -5279,6 +5672,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 11.49,
       "priceSynthetic": true,
@@ -5312,6 +5707,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 9.49,
       "priceSynthetic": true,
@@ -5358,6 +5755,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 30,
       "priceEur": 15.99,
       "priceSynthetic": true,
@@ -5400,6 +5799,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 30,
       "priceEur": 13.49,
       "priceSynthetic": true,
@@ -5446,6 +5847,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 30,
       "priceEur": 31.99,
       "priceSynthetic": true,
@@ -5477,6 +5880,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 30,
       "priceEur": 14.99,
       "priceSynthetic": true,
@@ -5524,6 +5929,8 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 5.49,
       "priceSynthetic": true,
@@ -5564,6 +5971,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 11.99,
       "priceSynthetic": true,
@@ -5613,6 +6022,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 13.99,
       "priceSynthetic": true,
@@ -5645,6 +6056,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 31.49,
       "priceSynthetic": true,
@@ -5703,6 +6116,8 @@
       "flags": [
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 35.49,
       "priceSynthetic": true,
@@ -5754,6 +6169,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 29.49,
       "priceSynthetic": true,
@@ -5782,6 +6199,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 9.99,
       "priceSynthetic": true,
@@ -5810,6 +6229,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 3.99,
       "priceSynthetic": true,
@@ -5845,6 +6266,8 @@
       "flags": [
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 31.49,
       "priceSynthetic": true,
@@ -5889,6 +6312,8 @@
         "aha"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 44.49,
       "priceSynthetic": true,
@@ -5939,6 +6364,8 @@
       "flags": [
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 44.99,
       "priceSynthetic": true,
@@ -5983,6 +6410,8 @@
       "flags": [
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 14.49,
       "priceSynthetic": true,
@@ -6011,6 +6440,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 15.99,
       "priceSynthetic": true,
@@ -6039,6 +6470,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 5.49,
       "priceSynthetic": true,
@@ -6069,6 +6502,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 17.99,
       "priceSynthetic": true,
@@ -6102,6 +6537,8 @@
       "flags": [
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 19.49,
       "priceSynthetic": true,
@@ -6152,6 +6589,8 @@
       "flags": [
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 40.99,
       "priceSynthetic": true,
@@ -6191,6 +6630,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 5.49,
       "priceSynthetic": true,
@@ -6234,6 +6675,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 22.49,
       "priceSynthetic": true,
@@ -6267,6 +6710,8 @@
       "flags": [
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 24.99,
       "priceSynthetic": true,
@@ -6321,6 +6766,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 7.99,
       "priceSynthetic": true,
@@ -6387,6 +6834,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 26.49,
       "priceSynthetic": true,
@@ -6407,6 +6856,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 17.99,
       "priceSynthetic": true,
@@ -6459,6 +6910,15 @@
       "flags": [
         "fragrance",
         "essential_oils"
+      ],
+      "declaredActives": [
+        "vitamin_c"
+      ],
+      "strengths": [
+        {
+          "active": "vitamin_c",
+          "percent": 15
+        }
       ],
       "spf": null,
       "priceEur": 16.99,
@@ -6522,6 +6982,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 46.99,
       "priceSynthetic": true,
@@ -6579,6 +7041,8 @@
         "fragrance",
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 37.49,
       "priceSynthetic": true,
@@ -6634,6 +7098,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 30,
       "priceEur": 26.99,
       "priceSynthetic": true,
@@ -6683,6 +7149,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 15.49,
       "priceSynthetic": true,
@@ -6737,6 +7205,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 5.99,
       "priceSynthetic": true,
@@ -6789,6 +7259,8 @@
       "flags": [
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 11.99,
       "priceSynthetic": true,
@@ -6844,6 +7316,8 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 35.49,
       "priceSynthetic": true,
@@ -6910,6 +7384,10 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [
+        "retinoid"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 34.49,
       "priceSynthetic": true,
@@ -6950,6 +7428,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 16.49,
       "priceSynthetic": true,
@@ -6995,6 +7475,8 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 19.49,
       "priceSynthetic": true,
@@ -7034,6 +7516,8 @@
         "fragrance",
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 19.99,
       "priceSynthetic": true,
@@ -7070,6 +7554,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 15.99,
       "priceSynthetic": true,
@@ -7107,6 +7593,8 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 25.49,
       "priceSynthetic": true,
@@ -7145,6 +7633,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 29.49,
       "priceSynthetic": true,
@@ -7193,6 +7683,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 7.99,
       "priceSynthetic": true,
@@ -7252,6 +7744,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 31.49,
       "priceSynthetic": true,
@@ -7275,6 +7769,15 @@
         "bha"
       ],
       "flags": [],
+      "declaredActives": [
+        "bha"
+      ],
+      "strengths": [
+        {
+          "active": "bha",
+          "percent": 0.5
+        }
+      ],
       "spf": null,
       "priceEur": 7.49,
       "priceSynthetic": true,
@@ -7338,6 +7841,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 5.49,
       "priceSynthetic": true,
@@ -7415,6 +7920,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 34.99,
       "priceSynthetic": true,
@@ -7465,52 +7972,12 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 20.49,
       "priceSynthetic": true,
       "sourceUrl": "https://world.openbeautyfacts.org/product/8809891186556"
-    },
-    {
-      "id": "obf-8809968136361",
-      "barcode": "8809968136361",
-      "name": "Green Plum Refreshing Toner AHA + BHA Set",
-      "brand": "Beauty of Joseon",
-      "category": "exfoliant",
-      "inci": [
-        "water",
-        "prunus mume fruit water",
-        "dipropylene glycol",
-        "glycerin",
-        "glycolic acid",
-        "butylene glycol",
-        "tromethamine",
-        "2-hexanediol",
-        "hydroxyacetophenone",
-        "salicylic acid",
-        "ethylhexylglycerin",
-        "vigna radiata seed extract",
-        "diosdium edta",
-        "melia azadirachta leaf extract",
-        "melia azadirachta flower extract",
-        "coccinia indica fruit extract",
-        "ocimum sanctum leaf extract",
-        "curcuma longa (turmeric) root extract",
-        "aloe barbadensis flower extract",
-        "solanum melongena (eggplant) fruit extract",
-        "corallina officinalis extract",
-        "c12-14 pareth-12",
-        "xanthan gum",
-        "octyldodeceth-16"
-      ],
-      "actives": [
-        "aha",
-        "bha"
-      ],
-      "flags": [],
-      "spf": null,
-      "priceEur": 29.49,
-      "priceSynthetic": true,
-      "sourceUrl": "https://world.openbeautyfacts.org/product/8809968136361"
     },
     {
       "id": "obf-8858229093523",
@@ -7550,6 +8017,10 @@
         "retinoid"
       ],
       "flags": [],
+      "declaredActives": [
+        "retinoid"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 24.99,
       "priceSynthetic": true,
@@ -7616,6 +8087,8 @@
         "fragrance",
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 15.99,
       "priceSynthetic": true,
@@ -7657,6 +8130,8 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 18.49,
       "priceSynthetic": true,
@@ -7697,6 +8172,11 @@
         "bha"
       ],
       "flags": [],
+      "declaredActives": [
+        "aha",
+        "bha"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 29.99,
       "priceSynthetic": true,
@@ -7749,6 +8229,8 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 48.99,
       "priceSynthetic": true,
@@ -7782,6 +8264,11 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [
+        "retinoid",
+        "bha"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 25.49,
       "priceSynthetic": true,
@@ -7806,6 +8293,10 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [
+        "vitamin_c"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 19.99,
       "priceSynthetic": true,
@@ -7861,6 +8352,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 24.49,
       "priceSynthetic": true,
@@ -7915,6 +8408,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 25.49,
       "priceSynthetic": true,
@@ -7950,6 +8445,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 5.49,
       "priceSynthetic": true,
@@ -7992,6 +8489,8 @@
         "fragrance",
         "essential_oils"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 37.49,
       "priceSynthetic": true,
@@ -8044,6 +8543,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 19.49,
       "priceSynthetic": true,
@@ -8084,6 +8585,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 17.99,
       "priceSynthetic": true,
@@ -8114,6 +8617,8 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 52.99,
       "priceSynthetic": true,
@@ -8143,6 +8648,8 @@
       "flags": [
         "alcohol_denat"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 21.99,
       "priceSynthetic": true,
@@ -8185,6 +8692,15 @@
         "bha"
       ],
       "flags": [],
+      "declaredActives": [
+        "bha"
+      ],
+      "strengths": [
+        {
+          "active": "bha",
+          "percent": 1
+        }
+      ],
       "spf": null,
       "priceEur": 13.49,
       "priceSynthetic": true,
@@ -8236,6 +8752,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 36.99,
       "priceSynthetic": true,
@@ -8281,6 +8799,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 12.49,
       "priceSynthetic": true,
@@ -8318,6 +8838,8 @@
         "niacinamide"
       ],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 35.99,
       "priceSynthetic": true,
@@ -8345,70 +8867,12 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 7.99,
       "priceSynthetic": true,
       "sourceUrl": "https://world.openbeautyfacts.org/product/8938532425218"
-    },
-    {
-      "id": "obf-8994993018840",
-      "barcode": "8994993018840",
-      "name": "Glycolic-Bright Dark Spot Brightening Serum",
-      "brand": "L'Oréal Paris",
-      "category": "exfoliant",
-      "inci": [
-        "water",
-        "caprylyl methicone",
-        "niacinamide",
-        "alcohol denat",
-        "butylene glycol",
-        "glycerin",
-        "hydroxyethylpiperazine ethane sulfonic acid",
-        "caffeine",
-        "potassium hydroxide",
-        "linalool",
-        "glycolic acid",
-        "2-mercaptonicotinoyl glycine",
-        "sodium thiosulfate",
-        "sodium hyaluronate",
-        "phenoxyethanol",
-        "ammonium acryloyldimethyltaurate",
-        "vp copolymer",
-        "chlorphenesin",
-        "tocopheryl acetate",
-        "poloxamer 338",
-        "limonene",
-        "tocopherol",
-        "hydroxyacetophenone",
-        "capryloyl salicylic acid",
-        "citronellol",
-        "trisodium ethylenediamine disuccinate",
-        "biosaccharide gum-1",
-        "xanthan gum",
-        "menthoxypropanediol",
-        "benzyl alcohol",
-        "benzyl salicylate",
-        "peg-12 dimethicone",
-        "ppg-20 crosspolymer",
-        "ci 17200",
-        "red 33",
-        "ci 42090",
-        "blue 1",
-        "fragrance (f.i.l. z70041580/1)"
-      ],
-      "actives": [
-        "aha",
-        "bha",
-        "niacinamide"
-      ],
-      "flags": [
-        "fragrance",
-        "alcohol_denat"
-      ],
-      "spf": null,
-      "priceEur": 19.99,
-      "priceSynthetic": true,
-      "sourceUrl": "https://world.openbeautyfacts.org/product/8994993018840"
     },
     {
       "id": "obf-8999999581930",
@@ -8464,6 +8928,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 46.99,
       "priceSynthetic": true,
@@ -8491,6 +8957,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": null,
       "priceEur": 39.99,
       "priceSynthetic": true,
@@ -8514,6 +8982,8 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 14.49,
       "priceSynthetic": true,
@@ -8540,6 +9010,8 @@
       ],
       "actives": [],
       "flags": [],
+      "declaredActives": [],
+      "strengths": [],
       "spf": 50,
       "priceEur": 6.49,
       "priceSynthetic": true,
@@ -8588,6 +9060,10 @@
       "flags": [
         "fragrance"
       ],
+      "declaredActives": [
+        "niacinamide"
+      ],
+      "strengths": [],
       "spf": null,
       "priceEur": 17.49,
       "priceSynthetic": true,

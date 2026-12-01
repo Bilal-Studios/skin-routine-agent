@@ -18,14 +18,14 @@
   },
   "actives": {
     "retinoid": 12,
-    "aha": 16,
-    "bha": 21,
+    "aha": 17,
+    "bha": 19,
     "bpo": 0,
     "vitamin_c": 20,
-    "niacinamide": 38
+    "niacinamide": 37
   },
   "flags": {
-    "fragrance": 101,
+    "fragrance": 102,
     "alcohol_denat": 33,
     "essential_oils": 23
   },
