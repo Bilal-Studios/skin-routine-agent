@@ -26,6 +26,11 @@ end of every session: overwrite "State" and "Next step", and append to "Log".
   `chatGptLiveCheck: "passed"` in `apps/web/src/variants/generic.ts` (inherited by `clinic.ts`)
   and update the ChatGPT status line in `README.md` and `docs/CONNECT.md`.
 - Decisions D1–D4 are settled (`PLAN.md` §11).
+- Demo conversations (2026-12-02, branch `feat/human-conversations`): five real recordings,
+  agent vs simulated customer (`docs/CONVERSATIONS.md`), persona rail with fictional portraits
+  in `apps/web/public/avatars/`, and API-equivalent costs (`evals/src/pricing.ts`, copied in
+  `apps/web/src/lib/pricing.ts`; a test keeps them equal). To re-price, update both files and
+  rerun `layer-b:summary -- --write-readme`.
 
 ## Orchestrator: start here
 
@@ -87,3 +92,4 @@ When mounting `handleMcpWebRequest` in the M4 Next.js App Router route:
 - 2026-12-01 · Gemini 4 Neon · Redesigned M6 web demo (`m6-demo-redesign`, front end only): warm dark-default palette + Syne display font in variants, 4 rule-selected recorded scenarios (`p01`, `p07`, `p15`, `p28`), messenger chat + live tool panel + playback controls, richer Morning/Evening routine timelines with `/steps/<step>.png` SVG fallback + 7-day week grid + explanation cards, verified 0px overflow at 390px/320px dark & light, captured `docs/screenshots/m6/`, and opened PR for review.
 - 2026-12-01 · Codex · Reviewed the demo and generated six design concepts and their prompts for mobile and desktop review.
 - 2026-12-01 · Claude · Rebuilt the M6 demo as an app shell from Bilal's concepts: Routine/Checks tabs, chat sidebar with inline tool chips, Checked routine hero card with summary sentence and hero photo, mobile bottom sheet; new pure helpers and tests for tabs, sheet and summary; screenshots refreshed.
+- 2026-12-02 · Claude · Recorded five agent ↔ simulated-customer conversations, added the persona rail with portraits and API-equivalent costs (demo page and README).

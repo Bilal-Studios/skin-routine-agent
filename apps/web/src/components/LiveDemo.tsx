@@ -2,11 +2,14 @@
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildChatFeed } from "../lib/app-state.ts";
+import { longDate } from "../lib/format.ts";
 import { Markdown } from "../lib/markdown.tsx";
 import { buildPlaybackTimeline, evaluatePlayback, nextStepMs } from "../lib/playback.ts";
+import { conversationCostUsd, PRICES_CHECKED, usd } from "../lib/pricing.ts";
 import type { ScenarioView } from "../lib/scenarios-view.ts";
-import { theme } from "../theme.ts";
+import { fill, theme } from "../theme.ts";
 import { announce } from "./announce.ts";
+import { personaAvatarSrc } from "./PersonaRail.tsx";
 import { ToolChipRow } from "./ToolChips.tsx";
 
 const copy = theme.copy.demo;
@@ -17,11 +20,20 @@ export const WATCH_DEMO_EVENT = "sra:watch-demo";
 
 export interface LiveDemoProps {
   scenario: ScenarioView | undefined;
+  basePath: string;
   /** Called with true once the recorded conversation has finished (the routine exists). */
   onReadyChange: (ready: boolean) => void;
 }
 
-function UserAvatar() {
+function UserAvatar({ src }: { src: string | null }) {
+  if (src) {
+    return (
+      <span className="avatar avatar-photo" aria-hidden="true">
+        {/* biome-ignore lint/performance/noImgElement: 192px static portrait, already sized; next/image adds nothing here */}
+        <img src={src} alt="" width={64} height={64} decoding="async" />
+      </span>
+    );
+  }
   return (
     <span className="avatar avatar-user" aria-hidden="true">
       <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
@@ -38,16 +50,19 @@ function UserAvatar() {
   );
 }
 
-function AssistantAvatar() {
+function AssistantAvatar({ basePath }: { basePath: string }) {
   return (
-    <span className="avatar avatar-assistant" aria-hidden="true">
-      {copy.avatarLabel}
+    <span className="avatar avatar-assistant avatar-photo" aria-hidden="true">
+      {/* biome-ignore lint/performance/noImgElement: 192px static portrait, already sized; next/image adds nothing here */}
+      <img src={`${basePath}/avatars/agent.webp`} alt="" width={64} height={64} decoding="async" />
     </span>
   );
 }
 
-export function LiveDemo({ scenario, onReadyChange }: LiveDemoProps) {
+export function LiveDemo({ scenario, basePath, onReadyChange }: LiveDemoProps) {
   const timeline = useMemo(() => (scenario ? buildPlaybackTimeline(scenario) : null), [scenario]);
+  const userAvatarSrc = scenario ? personaAvatarSrc(basePath, scenario) : null;
+  const cost = scenario?.tokenUsage ? conversationCostUsd(scenario.tokenUsage) : null;
 
   // Default to the final state so SSR, no-JS, and reduced-motion visitors see the full conversation.
   const [currentMs, setCurrentMs] = useState<number>(() => timeline?.totalMs ?? 0);
@@ -230,10 +245,36 @@ export function LiveDemo({ scenario, onReadyChange }: LiveDemoProps) {
   return (
     <aside className="convo" aria-labelledby="convo-title" data-playing={playing}>
       <div className="convo-head">
-        <h2 id="convo-title" className="panel-title">
+        <h2 id="convo-title" className={scenario.persona ? "sr-only" : "panel-title"}>
           {app.conversation}
         </h2>
-        <p className="convo-sub caption">{scenario.description}</p>
+        {scenario.persona ? (
+          <div className="convo-who">
+            {userAvatarSrc ? (
+              // biome-ignore lint/performance/noImgElement: 192px static portrait, already sized; next/image adds nothing here
+              <img className="convo-face" src={userAvatarSrc} alt="" width={96} height={96} />
+            ) : null}
+            <div className="convo-who-text">
+              <p className="convo-name">{scenario.persona.name}</p>
+              <p className="convo-sub caption">{scenario.persona.situation}</p>
+            </div>
+          </div>
+        ) : (
+          <p className="convo-sub caption">{scenario.description}</p>
+        )}
+        {scenario.recordingLabel || cost ? (
+          <p className="convo-meta caption">
+            {scenario.recordingLabel ? <span>{scenario.recordingLabel}</span> : null}
+            {cost ? (
+              <span
+                className="convo-cost mono"
+                title={fill(app.apiCostTitle, { date: longDate(PRICES_CHECKED) })}
+              >
+                {fill(app.apiCost, { cost: usd(cost.total) })}
+              </span>
+            ) : null}
+          </p>
+        ) : null}
       </div>
 
       <div ref={listRef} className="chat" role="log" aria-live="off" aria-label={app.conversation}>
@@ -252,7 +293,7 @@ export function LiveDemo({ scenario, onReadyChange }: LiveDemoProps) {
           const user = msg.role === "user";
           return (
             <div key={msg.id} className={user ? "msg msg-user" : "msg msg-assistant"}>
-              {user ? <UserAvatar /> : <AssistantAvatar />}
+              {user ? <UserAvatar src={userAvatarSrc} /> : <AssistantAvatar basePath={basePath} />}
               <div className="bubble">
                 <span className="sr-only">{`${user ? copy.roleUser : copy.roleClaude}: `}</span>
                 {user ? (
@@ -268,7 +309,7 @@ export function LiveDemo({ scenario, onReadyChange }: LiveDemoProps) {
         })}
         {snapshot.showTypingDots ? (
           <div className="msg msg-assistant" data-typing="true">
-            <AssistantAvatar />
+            <AssistantAvatar basePath={basePath} />
             <div className="bubble bubble-typing" role="status" aria-label={copy.typingLabel}>
               <span className="typing-dots" aria-hidden="true">
                 <span />

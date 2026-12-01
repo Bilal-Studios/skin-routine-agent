@@ -6,7 +6,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "layer-b": "node src/layer-b/run.ts",
-    "layer-b:summary": "node src/layer-b/summary.ts"
+    "layer-b:summary": "node src/layer-b/summary.ts",
+    "record:conversations": "node src/conversations/record.ts"
   },
   "dependencies": {
     "@skin-routine-agent/core": "workspace:*",

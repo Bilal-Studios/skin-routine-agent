@@ -88,9 +88,39 @@ export interface ScenarioProfileView {
   budgetEur: number | null;
 }
 
+/** Who the customer in a recorded conversation is. All personas are fictional. */
+export interface ScenarioPersonaView {
+  id: string;
+  /** Display name, e.g. "Maya". */
+  name: string;
+  /** One line on their situation. */
+  situation: string;
+}
+
+/** Tokens one side of a recorded conversation used, in API terms, for its own model. */
+export interface SideTokenUsageView {
+  /** Exact model id the CLI reported, e.g. `claude-sonnet-5-5`. */
+  model: string;
+  freshInput: number;
+  cacheRead: number;
+  cacheWrite: number;
+  output: number;
+}
+
+export interface ScenarioTokenUsageView {
+  agent: SideTokenUsageView;
+  customer: SideTokenUsageView;
+}
+
 export interface ScenarioView {
   id: string;
   personaId: string;
+  /** Set for recorded agent ↔ simulated-customer conversations; null for eval transcripts. */
+  persona: ScenarioPersonaView | null;
+  /** Token usage per side; null when the recording has none. */
+  tokenUsage: ScenarioTokenUsageView | null;
+  /** Provenance line, e.g. "Real agent · simulated customer · recorded 2026-12-01". */
+  recordingLabel: string | null;
   label: string;
   description: string;
   budgetEur: number | null;

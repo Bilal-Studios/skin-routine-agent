@@ -140,6 +140,7 @@ export const generic: Theme = {
   },
   recording: {
     evalResultPath: "evals/results/2026-12-01-claude-sonnet-5-5.json",
+    conversationsPath: "evals/results/conversations/2026-12-01.json",
     personasPath: "evals/personas.json",
     transcriptPath: "docs/transcripts/2026-12-01-claude-stdio.json",
     clientLabel: "Claude Code",
@@ -339,6 +340,11 @@ export const generic: Theme = {
       tabRoutine: "Routine",
       tabChecks: "Checks",
       scenarioPicker: "Recorded conversation",
+      personasNote: "Illustrative personas. Real agent, simulated customers.",
+      apiCost: "≈ {cost} at API rates",
+      apiCostTitle:
+        "What this conversation's tokens would cost on the pay-as-you-go API, at {date} list prices, agent and customer together. Recorded on a subscription, so nothing was billed.",
+      agentName: "Skin Routine Agent",
       conversation: "Conversation",
       send: "Send",
       playbackControls: "Playback",
