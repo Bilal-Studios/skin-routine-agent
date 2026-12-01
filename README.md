@@ -56,7 +56,8 @@ real agents through MCP against 30 personas and reports p50/p95 latency.
 | `packages/core` | Catalogue loader, INCI tagging, routine builder, safety rules `R1`–`R8`. Pure TypeScript, no LLM |
 | `packages/mcp-server` | MCP server exposing the four read-only tools over stdio and Streamable HTTP |
 | `apps/web` | Static one-page demo, audience variant config (`src/variants/`), `llms.txt`, and hosted `/mcp` route |
-| `evals` | 30 personas, deterministic checks, Layer A/B runners, and published results |
+| `agent` | The demo agent's system prompt and five fictional persona cards for the simulated customers |
+| `evals` | 30 personas, deterministic checks, Layer A/B runners, the conversation recorder, and published results |
 | `data` | Documented 210-product Open Beauty Facts snapshot (`ODbL 1.0`) with synthetic prices |
 | `scripts` | `fetch-catalogue.ts`, which rebuilds `data/catalogue.json` from Open Beauty Facts |
 | `docs` | Plan, handoff, connect guide, variants guide, transcripts, ADRs, demo GIF, and video script |
@@ -96,6 +97,13 @@ Latency per tool call and tokens:
 |---|---|---|---|---|---|---|
 | `claude-sonnet-5-5` | 5.1 s / 13.1 s | 77 ms / 331 ms (n=37) | 13 ms / 36 ms (n=2) | 47 ms / 68 ms (n=42) | 35 ms / 60 ms (n=29) | 25502 / 1736 |
 | `gpt-6.2-sol` | 9.8 s / 18.5 s | 33 ms / 398 ms (n=36) | 4 ms / 5 ms (n=7) | 11 ms / 14 ms (n=57) | 18 ms / 79 ms (n=56) | 165928 / 676 |
+
+API-equivalent cost at official list prices checked 2026-12-01. Not billed: every run used a subscription.
+
+| Model | Tokens in / out (whole run) | Cost (API-equivalent), whole run | Cost (API-equivalent), per persona |
+|---|---|---|---|
+| `claude-sonnet-5-5` | 1543116 / 62403 | $0.78 – $4.48 | $0.03 – $0.15 (n=30) |
+| `gpt-6.2-sol` | 6007881 / 24888 | $0.85 – $12.26 | $0.03 – $0.41 (n=30) |
 <!-- layer-b-results:end -->
 
 - **Latency is not API latency.** It's measured over subscription CLIs (Claude Code on a
@@ -105,6 +113,11 @@ Latency per tool call and tokens:
   first); the simulated user replies instantly. Tool latency is the gap between the tool-use
   and tool-result events in the CLI's JSON stream, for succeeded calls only (errored tool calls
   are excluded from per-tool latency).
+- **Cost (API-equivalent)** is what the tokens would cost at official API list prices (checked
+  2026-12-01). Nothing was billed: every run used a subscription. Results record total input
+  only, with cache reads and writes folded in, so each figure is a range: the low end prices all
+  input as cache reads, the high end as cache writes. Codex reused its prompt cache heavily, so
+  its real figure sits near the low end.
 - **Gemini is missing**: its CLI couldn't log in headless. See "What fails".
 - Models: `claude-sonnet-5-5` (default effort) and `gpt-6.2-sol` (low reasoning effort).
   Concurrency was at most 2.
@@ -112,6 +125,16 @@ Latency per tool call and tokens:
   (or `--regrade <raw.json>` to re-grade offline),
   then `pnpm --filter @skin-routine-agent/evals layer-b:summary -- --write-readme`. Layer B
   needs a logged-in CLI, so CI only runs Layer A.
+
+### Demo conversations
+
+The live demo replays five conversations with fictional customers (Maya, Sofia, Daniel, Amara,
+Leo). The agent is the real product: `claude-sonnet-5-5` with the four MCP tools and
+[`agent/system-prompt.md`](agent/system-prompt.md). The customer is a separate, tool-less
+`claude-haiku-5-5` session primed with a persona card. The text is verbatim, and all five final
+routines pass every check. At API rates each conversation would cost $0.06–$0.21, about $0.60
+for all five; they were recorded on a subscription. Method, take counts and per-conversation
+costs: [`docs/CONVERSATIONS.md`](docs/CONVERSATIONS.md).
 
 ## What fails
 

@@ -4,6 +4,17 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- Real recorded demo conversations: the agent (`claude-sonnet-5-5`, the four MCP tools,
+  `agent/system-prompt.md`) talks to a tool-less simulated customer (`claude-haiku-5-5`) primed
+  with a fictional persona card. Five personas, verbatim text, take counts recorded, all final
+  routines pass `checkRoutine`. Recorder in `evals/src/conversations/`; method in
+  `docs/CONVERSATIONS.md`.
+- Persona bubbles replace the scenario dropdown in the demo, with generated fictional portraits
+  and an agent mark as chat avatars.
+- API-equivalent cost at official list prices: per demo conversation in the page, and a cost
+  range per eval run in the README results.
+
 ### Changed
 - M6 web demo redesign (`apps/web` only; core engine, MCP server, evals and data unchanged):
   - Warm skincare palette tokens (`#FFD166` gold / `#FF9933` orange on `#04040F` dark default and

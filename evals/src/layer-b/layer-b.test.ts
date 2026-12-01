@@ -7,6 +7,7 @@ import { findMentions, inspectProductLines, unknownProductLines } from "./mentio
 import {
   percentile,
   type ResultsFile,
+  renderCostTable,
   renderTable,
   renderToolTable,
   resumeNotes,
@@ -724,6 +725,23 @@ describe("reporting", () => {
       "| `m1` | 4.2 s / 4.2 s | 60 ms / 60 ms (n=1) | 40 ms / 40 ms (n=1) | 3000 / 300 |",
     );
     expect(lines[3]).toContain("| `m2` | 3.1 s / 3.1 s | – | 15 ms / 15 ms (n=1) | 500 / 50 |");
+  });
+
+  it("prices a run's tokens as an API-equivalent range", () => {
+    const files = [
+      {
+        model: "claude-sonnet-5-5",
+        personas: [{ tokens: { input: 1_000_000, output: 100_000 } }],
+      },
+      { model: "unpriced-model", personas: [{ tokens: { input: 10, output: 1 } }] },
+    ] as unknown as ResultsFile[];
+    const lines = renderCostTable(files).split("\n");
+    expect(lines[0]).toContain("Not billed");
+    // input at $0.10 (cache read) to $2.50 (cache write) per MTok, plus $10/MTok output
+    expect(lines[4]).toBe(
+      "| `claude-sonnet-5-5` | 1000000 / 100000 | $1.10 – $3.50 | $1.10 – $3.50 (n=1) |",
+    );
+    expect(lines[5]).toBe("| `unpriced-model` | – | – | – |");
   });
 
   it("formats preserved stop/resume metadata into results notes", () => {

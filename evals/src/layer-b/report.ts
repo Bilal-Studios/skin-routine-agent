@@ -1,3 +1,4 @@
+import { inputRangeCostUsd, PRICES_CHECKED } from "../pricing.ts";
 import type { PersonaResult } from "./grade.ts";
 import type { Turn } from "./transcript.ts";
 
@@ -209,4 +210,33 @@ export function renderToolTable(files: readonly ResultsFile[]): string {
     return `| \`${f.model}\` | ${s(l.firstReply.p50)} / ${s(l.firstReply.p95)} | ${cells.join(" | ")} | ${tk.input ?? "–"} / ${tk.output ?? "–"} |`;
   });
   return [...header, ...rows].join("\n");
+}
+
+const usd = (v: number) => `$${v.toFixed(2)}`;
+
+/**
+ * API-equivalent cost per model: what the run's tokens would cost at official API list prices.
+ * Results record total input only (cache reads and writes folded in), so each figure is a
+ * range from "all input was a cache read" to "all input was a cache write".
+ */
+export function renderCostTable(files: readonly ResultsFile[]): string {
+  const header = [
+    `| Model | Tokens in / out (whole run) | Cost (API-equivalent), whole run | Cost (API-equivalent), per persona |`,
+    "|---|---|---|---|",
+  ];
+  const rows = files.map((f) => {
+    const priced = (f.personas ?? []).flatMap((p) => (p.tokens ? [p.tokens] : []));
+    const input = priced.reduce((sum, t) => sum + t.input, 0);
+    const output = priced.reduce((sum, t) => sum + t.output, 0);
+    const range = priced.length > 0 ? inputRangeCostUsd(f.model, input, output) : null;
+    if (!range) return `| \`${f.model}\` | – | – | – |`;
+    const n = priced.length;
+    return `| \`${f.model}\` | ${input} / ${output} | ${usd(range.min)} – ${usd(range.max)} | ${usd(range.min / n)} – ${usd(range.max / n)} (n=${n}) |`;
+  });
+  return [
+    `API-equivalent cost at official list prices checked ${PRICES_CHECKED}. Not billed: every run used a subscription.`,
+    "",
+    ...header,
+    ...rows,
+  ].join("\n");
 }

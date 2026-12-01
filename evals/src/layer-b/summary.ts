@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { type ResultsFile, renderTable, renderToolTable } from "./report.ts";
+import { type ResultsFile, renderCostTable, renderTable, renderToolTable } from "./report.ts";
 
 // Renders the README "Results" tables from evals/results/*.json. With --write-readme it
 // replaces the block between the layer-b markers in README.md; otherwise it prints Markdown.
@@ -35,6 +35,8 @@ const markdown = [
   "Latency per tool call and tokens:",
   "",
   renderToolTable(files),
+  "",
+  renderCostTable(files),
 ].join("\n");
 
 if (values["write-readme"]) {
