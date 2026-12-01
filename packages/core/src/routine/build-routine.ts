@@ -165,6 +165,7 @@ function planTreatments(
     explanations.push({
       kind: "why_not",
       ruleId: "R5",
+      productId: first.product.id,
       message: `Skipped ${skipped.map((a) => ACTIVE_NAMES[a]).join(", ")}: ${reason}, so the routine starts with one active (${ACTIVE_NAMES[first.active]}) on alternate nights.`,
     });
   }
@@ -306,9 +307,17 @@ export function buildRoutine(
   const totalEur = totalFor(steps, catalogue);
   const budgetMet = profile.budgetEur === null || totalEur <= profile.budgetEur + 1e-9;
 
+  // Plan notes about a product that repair later removed would be stale; drop them.
+  const inRoutine = new Set([...steps.am, ...steps.pm].map((s) => s.productId));
+  const planNotes = explanations.filter(
+    (e) =>
+      (e.kind === "why_not" && e.ruleId === "R7") ||
+      e.productId === undefined ||
+      inRoutine.has(e.productId),
+  );
   const all = [
     ...pickExplanations(steps, products, profile),
-    ...explanations,
+    ...planNotes,
     ...repaired.explanations,
   ];
   if (profile.pregnant && !all.some((e) => e.ruleId === "R3")) {

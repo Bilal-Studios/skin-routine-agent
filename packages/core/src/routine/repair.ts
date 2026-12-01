@@ -343,39 +343,43 @@ class Repairer {
     return true;
   }
 
-  // R6: if cheaper same-role swaps can fit the budget, swap (no extra flags first);
-  // otherwise drop optional steps, then moisturiser, then cleanser. SPF is never dropped.
+  // R6, in order: (1) if same-role swaps that add no ingredient flags can reach the budget,
+  // make the smallest sufficient swap; (2) otherwise drop the least useful optional step;
+  // (3) with only base steps left, allow cheaper swaps with more flags; (4) drop the
+  // moisturiser, then the cleanser. SPF is never dropped.
   private fixBudget(): boolean {
     const budget = this.profile.budgetEur;
     if (budget === null) return false;
     const used = routineProducts({ am: this.am, pm: this.pm }, this.products);
-    const cheaperOptions = (p: Product) =>
+    const over = routineTotalEur({ am: this.am, pm: this.pm }, this.products) - budget;
+    const cheaper = (p: Product, sameFlags: boolean) =>
       rank(alternatives(p, this.catalogue, this.profile), this.profile, "price").filter(
-        (q) => q.priceEur < p.priceEur && !used.some((u) => u.id === q.id),
+        (q) =>
+          q.priceEur < p.priceEur &&
+          !used.some((u) => u.id === q.id) &&
+          (!sameFlags || q.flags.length <= p.flags.length),
       );
-    const floor = used.reduce((sum, p) => sum + (cheaperOptions(p)[0]?.priceEur ?? p.priceEur), 0);
+    const swapStep = (candidates: Product[], sameFlags: boolean): boolean => {
+      const swaps = candidates.flatMap((from) => {
+        const to = cheaper(from, sameFlags)[0];
+        return to ? [{ from, to, saving: from.priceEur - to.priceEur }] : [];
+      });
+      // The smallest swap that fits the budget changes least; otherwise save the most.
+      const enough = swaps
+        .filter((x) => x.saving >= over - 1e-9)
+        .sort((a, b) => a.saving - b.saving);
+      const best = enough[0] ?? swaps.sort((a, b) => b.saving - a.saving)[0];
+      if (!best) return false;
+      this.replace(best.from.id, best.to.id);
+      this.explainSwap(best.from, best.to, budget);
+      return true;
+    };
 
+    const floor = used.reduce((sum, p) => sum + (cheaper(p, true)[0]?.priceEur ?? p.priceEur), 0);
     if (floor <= budget + 1e-9) {
-      const tiers: [boolean, boolean][] = [
-        [true, true],
-        [false, true],
-        [true, false],
-        [false, false],
-      ];
-      for (const [wantBase, sameFlags] of tiers) {
-        let best: { from: Product; to: Product } | undefined;
-        for (const p of used.filter((q) => (mainActive(q) === null) === wantBase)) {
-          const to = cheaperOptions(p).find((q) => !sameFlags || q.flags.length <= p.flags.length);
-          if (to && (!best || p.priceEur - to.priceEur > best.from.priceEur - best.to.priceEur)) {
-            best = { from: p, to };
-          }
-        }
-        if (best) {
-          this.replace(best.from.id, best.to.id);
-          this.explainSwap(best.from, best.to, budget);
-          return true;
-        }
-      }
+      const base = used.filter((p) => mainActive(p) === null);
+      const actives = used.filter((p) => mainActive(p) !== null);
+      if (swapStep(base, true) || swapStep(actives, true)) return true;
     }
 
     const optional = used
@@ -387,6 +391,7 @@ class Repairer {
           Number(hasStrongActive(a)) - Number(hasStrongActive(b)) ||
           b.priceEur - a.priceEur,
       );
+    if (optional.length === 0 && swapStep(used, false)) return true;
     const drop =
       optional[0] ??
       used.find((p) => p.category === "moisturiser") ??

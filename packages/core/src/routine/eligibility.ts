@@ -96,8 +96,9 @@ export function baseCandidates(
 }
 
 /**
- * Same-role replacements for a product: same category, and either also a base product or
- * carrying the same main active. Excludes the product itself.
+ * Same-role replacements for a product: same category, the same main active (or none), and
+ * no strong active the original doesn't have, so a swap never adds a new active. Excludes
+ * the product itself.
  */
 export function alternatives(
   p: Product,
@@ -105,11 +106,13 @@ export function alternatives(
   profile: SkinProfile,
 ): Product[] {
   const role = mainActive(p);
+  const allowed = strongActivesOf(p);
   return catalogue.filter(
     (q) =>
       q.id !== p.id &&
       usable(q, p.category, profile) &&
-      (role === null ? !hasStrongActive(q) : q.actives.includes(role)),
+      mainActive(q) === role &&
+      strongActivesOf(q).every((a) => allowed.includes(a)),
   );
 }
 
