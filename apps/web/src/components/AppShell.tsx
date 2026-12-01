@@ -129,6 +129,8 @@ export function AppShell({
 
   function onScenario(e: ChangeEvent<HTMLSelectElement>) {
     setSelectedIndex(Number(e.target.value));
+    // The new recording plays from the start, so show the chat rather than the finished sheet.
+    setSheet("collapsed");
   }
 
   useEffect(() => {
