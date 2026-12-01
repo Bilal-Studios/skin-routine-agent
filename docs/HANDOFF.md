@@ -19,8 +19,11 @@ end of every session: overwrite "State" and "Next step", and append to "Log".
     resolves to the Layer A profile for all 30 personas.
   - Raw runs are saved per persona in the gitignored `evals/.runs/`, so a run resumes after
     an interruption, and `--regrade <raw.json>` re-grades without calling a model.
-  - Results 2026-12-01: Claude 30/30 clean, Codex 30/30 clean (all 30 personas each); README
-    has the tables and a first "What fails" draft. Gemini did not run (auth).
+  - Results 2026-12-01 (re-graded offline after fixing all 8 PR #4 review findings): Claude
+    25/30 clean (0 safety/budget violations; 5 shorthand references flagged by the stricter
+    table/step checker on `p02`, `p03`, `p10`, `p14`, `p28`), Codex 30/30 clean (121 candidate
+    product lines inspected; `search_products` latency excludes 30 schema-error calls: 18 ms /
+    79 ms, n=56). Gemini did not run (auth). README tables and "What fails" updated.
 
 ## Orchestrator: start here
 
@@ -78,3 +81,4 @@ When mounting `handleMcpWebRequest` in the M4 Next.js App Router route:
 - 2026-12-01 · Gemini 4 Neon · Implemented M2 MCP server (stdio + stateless Streamable HTTP, 4 core tools, vitest suites, MCP Inspector 2.17.0 outputs, `docs/CONNECT.md`); PR opened for review.
 - 2026-12-01 · Gemini 4 Neon · Fixed all 7 M2 PR #3 review findings (HTTP loopback binding and Origin validation, serialized structuredContent text block, McpError on unknown tool, updated tool descriptions, M4 Next.js handoff note, and docs deferring ChatGPT live check to M4).
 - 2026-12-01 · Claude · M3 Layer B runner, latency stats, first results (Claude 30/30, Codex 30/30, Gemini blocked by headless login) and "What fails" draft; PR opened for review.
+- 2026-12-01 · Gemini 4 Neon · Fixed all 8 M3 PR #4 review findings (hallucination check across bold/sentence/table lines + inspected-line warnings, in-routine-only brand fallback + common-word brand guard, multi-product `findMentions`, excluding errored calls from per-tool latency, Gemini truncation flush + offline unit tests, adversarial `no_routine` multi-product prose failure, stop/resume metadata preservation, and offline regrade + README fixes). Regrade: Claude 25/30 clean (5 shorthand candidates), Codex 30/30 clean.

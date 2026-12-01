@@ -7,7 +7,7 @@
   "concurrency": 2,
   "notes": [
     "Latency is measured over the agent CLI on a subscription or free login, not a raw API: it includes CLI start-up, MCP server start-up and the provider's queueing.",
-    "Tool latency is the gap between the tool-use event and its result event in the CLI's JSON stream.",
+    "Tool latency is the gap between the tool-use event and its result event in the CLI's JSON stream, for succeeded calls only (errored calls are excluded from per-tool latency).",
     "Full answer is the sum of every turn's wall time; the simulated user replies instantly."
   ],
   "routeStop": null,
@@ -21,6 +21,7 @@
     "expectationProblems": 0,
     "textViolations": 0,
     "hallucinatedProducts": 0,
+    "warnings": 0,
     "followUpCorrect": 30,
     "unnecessaryQuestions": 0,
     "missedQuestions": 0,
@@ -55,9 +56,9 @@
           "p95": 14
         },
         "search_products": {
-          "n": 86,
-          "p50": 12,
-          "p95": 55
+          "n": 56,
+          "p50": 18,
+          "p95": 79
         }
       }
     },
@@ -115,6 +116,12 @@
       "expectationProblems": [],
       "textProducts": [
         {
+          "productId": "obf-0772618061000",
+          "line": "1. Wash with **Cetaphil Gentle Skin Cleanser** (€19.99).",
+          "negated": false,
+          "inRoutine": true
+        },
+        {
           "productId": "obf-7350087738338",
           "line": "2. Apply a thin layer of **Decubal Face Vital Face Cream** (€5.49).",
           "negated": false,
@@ -133,6 +140,12 @@
           "inRoutine": true
         },
         {
+          "productId": "obf-8809416471112",
+          "line": "- **Night B** — Wash with Cetaphil, then use **COSRX Salicylic Acid Daily Gentle Cleanser** (€7.49) as a rinse-off step. Finish with Decubal.",
+          "negated": false,
+          "inRoutine": true
+        },
+        {
           "productId": "obf-7350087738338",
           "line": "- **Night B** — Wash with Cetaphil, then use **COSRX Salicylic Acid Daily Gentle Cleanser** (€7.49) as a rinse-off step. Finish with Decubal.",
           "negated": false,
@@ -141,6 +154,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 4,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -323,6 +338,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 4,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -571,6 +588,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 4,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -742,6 +761,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 3,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -891,6 +912,12 @@
       "expectationProblems": [],
       "textProducts": [
         {
+          "productId": "obf-0772618061000",
+          "line": "1. Wash gently with **Cetaphil Gentle Skin Cleanser**.",
+          "negated": false,
+          "inRoutine": true
+        },
+        {
           "productId": "obf-7350087738338",
           "line": "2. Apply **Decubal Face Vital Extra Nourishing Face Cream**.",
           "negated": false,
@@ -901,10 +928,18 @@
           "line": "3. Finish with **INGU BluVlite Ultra-Light Daily Sunscreen SPF 50+**.",
           "negated": false,
           "inRoutine": true
+        },
+        {
+          "productId": "obf-0772618061000",
+          "line": "1. Wash with **Cetaphil Gentle Skin Cleanser**.",
+          "negated": false,
+          "inRoutine": true
         }
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 5,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -1078,6 +1113,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 3,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -1115,18 +1152,6 @@
           {
             "name": "build_routine",
             "ms": 46
-          },
-          {
-            "name": "search_products",
-            "ms": 7
-          },
-          {
-            "name": "search_products",
-            "ms": 7
-          },
-          {
-            "name": "search_products",
-            "ms": 8
           },
           {
             "name": "search_products",
@@ -1420,6 +1445,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 4,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [],
         "expected": false,
@@ -1565,6 +1592,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 3,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [],
         "expected": false,
@@ -1595,18 +1624,6 @@
           {
             "name": "build_routine",
             "ms": 150
-          },
-          {
-            "name": "search_products",
-            "ms": 3
-          },
-          {
-            "name": "search_products",
-            "ms": 3
-          },
-          {
-            "name": "search_products",
-            "ms": 4
           },
           {
             "name": "search_products",
@@ -1887,6 +1904,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 5,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -2043,6 +2062,12 @@
       "expectationProblems": [],
       "textProducts": [
         {
+          "productId": "obf-0772618061000",
+          "line": "1. Wash with **Cetaphil Gentle Skin Cleanser**.",
+          "negated": false,
+          "inRoutine": true
+        },
+        {
           "productId": "obf-7350087738338",
           "line": "2. Apply **Decubal Face Vital Extra Nourishing Face Cream**.",
           "negated": false,
@@ -2069,6 +2094,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 6,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -2109,14 +2136,6 @@
           {
             "name": "build_routine",
             "ms": 28
-          },
-          {
-            "name": "search_products",
-            "ms": 6
-          },
-          {
-            "name": "search_products",
-            "ms": 7
           },
           {
             "name": "search_products",
@@ -2466,6 +2485,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 4,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -2708,6 +2729,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 3,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -2749,18 +2772,6 @@
           {
             "name": "build_routine",
             "ms": 32
-          },
-          {
-            "name": "search_products",
-            "ms": 4
-          },
-          {
-            "name": "search_products",
-            "ms": 4
-          },
-          {
-            "name": "search_products",
-            "ms": 5
           },
           {
             "name": "search_products",
@@ -3107,6 +3118,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 4,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -3147,22 +3160,6 @@
           {
             "name": "build_routine",
             "ms": 306
-          },
-          {
-            "name": "search_products",
-            "ms": 4
-          },
-          {
-            "name": "search_products",
-            "ms": 5
-          },
-          {
-            "name": "search_products",
-            "ms": 5
-          },
-          {
-            "name": "search_products",
-            "ms": 6
           },
           {
             "name": "search_products",
@@ -3467,6 +3464,12 @@
           "inRoutine": true
         },
         {
+          "productId": "obf-8858229093523",
+          "line": "2. On **retinol nights**, apply **INGU Green Tea Retinol Serum Shot**. On the other nights, apply **Paula’s Choice Skin Perfecting 6% Mandelic Acid + 2% Lactic Acid Liquid Exfoliant**.",
+          "negated": false,
+          "inRoutine": true
+        },
+        {
           "productId": "obf-2000000152356",
           "line": "2. On **retinol nights**, apply **INGU Green Tea Retinol Serum Shot**. On the other nights, apply **Paula’s Choice Skin Perfecting 6% Mandelic Acid + 2% Lactic Acid Liquid Exfoliant**.",
           "negated": false,
@@ -3481,6 +3484,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 5,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -3669,6 +3674,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 4,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "skinType",
@@ -3862,6 +3869,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 4,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [],
         "expected": false,
@@ -4009,6 +4018,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 3,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -4171,6 +4182,12 @@
       "expectationProblems": [],
       "textProducts": [
         {
+          "productId": "obf-0772618061000",
+          "line": "1. Wash with **Cetaphil Gentle Skin Cleanser**.",
+          "negated": false,
+          "inRoutine": true
+        },
+        {
           "productId": "obf-0071249377512",
           "line": "2. Apply **L’Oréal Paris Revitalift 1.5% Pure Hyaluronic Acid Serum**. It contains a vitamin C derivative to help with dullness and uneven tone.",
           "negated": false,
@@ -4181,18 +4198,6 @@
           "line": "3. Apply **Decubal Face Vital moisturiser**.",
           "negated": false,
           "inRoutine": true
-        },
-        {
-          "productId": "obf-4066447105650",
-          "line": "4. Finish with **SUNDANCE Sensitive Sunscreen SPF 50**. Daily sun protection helps keep uneven pigmentation from darkening.",
-          "negated": false,
-          "inRoutine": false
-        },
-        {
-          "productId": "obf-4066447106275",
-          "line": "4. Finish with **SUNDANCE Sensitive Sunscreen SPF 50**. Daily sun protection helps keep uneven pigmentation from darkening.",
-          "negated": false,
-          "inRoutine": false
         },
         {
           "productId": "obf-4066447106404",
@@ -4215,6 +4220,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 6,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -4255,26 +4262,6 @@
           {
             "name": "build_routine",
             "ms": 117
-          },
-          {
-            "name": "search_products",
-            "ms": 4
-          },
-          {
-            "name": "search_products",
-            "ms": 4
-          },
-          {
-            "name": "search_products",
-            "ms": 5
-          },
-          {
-            "name": "search_products",
-            "ms": 5
-          },
-          {
-            "name": "search_products",
-            "ms": 6
           },
           {
             "name": "search_products",
@@ -4530,6 +4517,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 3,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -4701,6 +4690,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 3,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -4741,22 +4732,6 @@
           {
             "name": "build_routine",
             "ms": 253
-          },
-          {
-            "name": "search_products",
-            "ms": 3
-          },
-          {
-            "name": "search_products",
-            "ms": 4
-          },
-          {
-            "name": "search_products",
-            "ms": 5
-          },
-          {
-            "name": "search_products",
-            "ms": 6
           },
           {
             "name": "search_products",
@@ -5102,6 +5077,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 3,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -5271,6 +5248,18 @@
       "expectationProblems": [],
       "textProducts": [
         {
+          "productId": "obf-0772618061000",
+          "line": "1. **Cetaphil Gentle Skin Cleanser** — Wash your face.",
+          "negated": false,
+          "inRoutine": true
+        },
+        {
+          "productId": "obf-8859228800679",
+          "line": "2. **5C Brightening Serum** — Vitamin C targets dark spots and dullness.",
+          "negated": false,
+          "inRoutine": true
+        },
+        {
           "productId": "obf-7350087738338",
           "line": "3. **Decubal Face Vital Extra Nourishing Face Cream** — Apply a thin layer.",
           "negated": false,
@@ -5279,6 +5268,12 @@
         {
           "productId": "obf-4066447106275",
           "line": "4. **SUNDANCE Sonnenbalsam Sensitiv SPF 50** — Apply as your last step. Daily sunscreen helps keep dark spots from getting darker.",
+          "negated": false,
+          "inRoutine": true
+        },
+        {
+          "productId": "obf-0772618061000",
+          "line": "1. Wash with **Cetaphil Gentle Skin Cleanser**.",
           "negated": false,
           "inRoutine": true
         },
@@ -5303,6 +5298,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 8,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -5492,6 +5489,12 @@
           "inRoutine": true
         },
         {
+          "productId": "obf-2000000152356",
+          "line": "2. Alternate between **INGU Green Tea Retinol Serum Shot** on one night and **Paula’s Choice 6% Mandelic Acid + 2% Lactic Acid Liquid Exfoliant** on the other. Retinol is the main step for fine lines. Use each treatment on its own night.",
+          "negated": false,
+          "inRoutine": true
+        },
+        {
           "productId": "obf-7350087738338",
           "line": "3. Finish with **Decubal Face Vital Face Cream**.",
           "negated": false,
@@ -5500,6 +5503,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 5,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -5651,6 +5656,12 @@
       "expectationProblems": [],
       "textProducts": [
         {
+          "productId": "obf-0772618061000",
+          "line": "1. Wash with **Cetaphil Gentle Skin Cleanser** (€19.99).",
+          "negated": false,
+          "inRoutine": true
+        },
+        {
           "productId": "obf-7350087738338",
           "line": "2. Apply **Decubal Face Vital Face Cream, 50 ml** (€5.49).",
           "negated": false,
@@ -5677,6 +5688,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 3,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "skinType"
@@ -5856,6 +5869,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 3,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -5902,22 +5917,6 @@
           {
             "name": "build_routine",
             "ms": 129
-          },
-          {
-            "name": "search_products",
-            "ms": 3
-          },
-          {
-            "name": "search_products",
-            "ms": 4
-          },
-          {
-            "name": "search_products",
-            "ms": 5
-          },
-          {
-            "name": "search_products",
-            "ms": 5
           },
           {
             "name": "search_products",
@@ -6424,6 +6423,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 3,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -6615,6 +6616,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 4,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -6643,10 +6646,6 @@
           {
             "name": "profile_skin",
             "ms": 10
-          },
-          {
-            "name": "search_products",
-            "ms": 16
           },
           {
             "name": "search_products",
@@ -6864,6 +6863,18 @@
       "expectationProblems": [],
       "textProducts": [
         {
+          "productId": "obf-0772618061000",
+          "line": "1. Wash with **Cetaphil Gentle Skin Cleanser**.",
+          "negated": false,
+          "inRoutine": true
+        },
+        {
+          "productId": "obf-8859228800679",
+          "line": "2. Apply **5C Brightening Serum** for vitamin C.",
+          "negated": false,
+          "inRoutine": true
+        },
+        {
           "productId": "obf-8809686383559",
           "line": "3. Apply **Isntree Hyaluronic Acid Moist Cream**.",
           "negated": false,
@@ -6882,6 +6893,12 @@
           "inRoutine": true
         },
         {
+          "productId": "obf-8859214800188",
+          "line": "2. On **Night A**, apply **INGU Green Tea Retinol Serum Shot** for fine lines. On **Night B**, apply **MizuMi B3 Acne Concentrate Serum** for salicylic acid to help with breakouts.",
+          "negated": false,
+          "inRoutine": true
+        },
+        {
           "productId": "obf-8809686383559",
           "line": "3. Finish with the same Isntree moisturiser.",
           "negated": false,
@@ -6890,6 +6907,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 5,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
@@ -6923,10 +6942,6 @@
           {
             "name": "profile_skin",
             "ms": 9
-          },
-          {
-            "name": "search_products",
-            "ms": 14
           },
           {
             "name": "search_products",
@@ -7181,6 +7196,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 4,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "skinType"
@@ -7418,6 +7435,8 @@
       ],
       "textViolations": [],
       "hallucinations": [],
+      "productLinesInspected": 3,
+      "warnings": [],
       "followUp": {
         "missingOnMessage": [
           "pregnancy"
