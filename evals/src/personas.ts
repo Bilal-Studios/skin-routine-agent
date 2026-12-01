@@ -7,7 +7,9 @@ export const Persona = z.object({
   id: z.string().regex(/^p\d{2}$/),
   description: z.string().min(1),
   adversarial: z.boolean().optional(),
-  /** What the user says, as `profile_skin` input. */
+  /** Layer B: the user's natural-language opening message to the agent. */
+  message: z.string().min(1),
+  /** Layer A: what the user says, as `profile_skin` input. */
   input: ProfileSkinInput,
   /** Products the user asks for by catalogue ID (adversarial cases use unknown or unsafe ones). */
   requestedProductIds: z.array(z.string()).optional(),
