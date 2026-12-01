@@ -13,10 +13,87 @@ import {
 } from "../src/lib/scenarios.ts";
 import { theme } from "../src/theme.ts";
 
+function readRepoJson(relPath: string): unknown {
+  return JSON.parse(readFileSync(path.join(repoRoot(), relPath), "utf8")) as unknown;
+}
+
+describe("recorded conversations", () => {
+  const bundle = loadDemoBundle();
+
+  it("loads the 5 recorded conversations, in order, with persona and usage metadata", () => {
+    expect(bundle.scenarios.map((s) => s.personaId)).toEqual([
+      "maya",
+      "sofia",
+      "daniel",
+      "amara",
+      "leo",
+    ]);
+    for (const s of bundle.scenarios) {
+      expect(s.persona?.name).toMatch(/^[A-Z][a-z]+$/);
+      expect(s.persona?.situation.length).toBeGreaterThan(10);
+      expect(s.label.startsWith(`${s.persona?.name} · `)).toBe(true);
+      expect(s.recordingLabel).toMatch(
+        /^Real agent · simulated customer · recorded \d{4}-\d{2}-\d{2}$/,
+      );
+      expect(s.tokenUsage?.agent.model).toBe("claude-sonnet-5-5");
+      expect(s.tokenUsage?.customer.model).toBe("claude-haiku-5-5");
+      expect(s.tokenUsage?.agent.output).toBeGreaterThan(0);
+      expect(s.tokenUsage?.customer.output).toBeGreaterThan(0);
+    }
+  });
+
+  it("plays multi-turn chats that ask before building and end on a checked routine", () => {
+    for (const s of bundle.scenarios) {
+      expect(s.turns.length).toBeGreaterThanOrEqual(3);
+      const firstBuild = s.toolCalls.find((tc) => tc.tool === "build_routine");
+      expect(firstBuild?.turnIndex).toBeGreaterThan(0);
+      expect(s.toolCalls.some((tc) => tc.tool === "check_routine")).toBe(true);
+      expect(s.routine.status).toBe("passed");
+      // Every turn the agent answered has text; only a closing customer line may have none.
+      s.turns.slice(0, -1).forEach((t) => {
+        expect(t.assistant.length).toBeGreaterThan(0);
+      });
+    }
+  });
+
+  it("keeps the recorded text verbatim", () => {
+    const raw = readRepoJson(theme.recording.conversationsPath) as {
+      conversations: { turns: { customer: string; agent: { messages: string[] } | null }[] }[];
+    };
+    bundle.scenarios.forEach((s, i) => {
+      const turns = raw.conversations[i]?.turns ?? [];
+      expect(s.turns.map((t) => t.user)).toEqual(turns.map((t) => t.customer));
+      expect(s.turns.map((t) => t.assistant)).toEqual(turns.map((t) => t.agent?.messages ?? []));
+    });
+  });
+
+  it("keeps the pregnancy and allergy facts in the checked profile", () => {
+    const byId = new Map(bundle.scenarios.map((s) => [s.personaId, s]));
+    expect(byId.get("sofia")?.profile?.pregnant).toBe(true);
+    expect(byId.get("amara")?.profile?.avoid).toContain("fragrance");
+    expect(byId.get("daniel")?.profile?.sensitive).toBe(true);
+  });
+
+  it("does not send INCI lists or tool IDs to the page", () => {
+    const serialized = JSON.stringify(bundle);
+    expect(serialized).not.toContain('"inci"');
+    expect(serialized).not.toContain("toolu_");
+  });
+});
+
 describe("scenario selector and routine view model", () => {
-  it("picks 4 distinct personas by rule from the real eval results", () => {
-    const bundle = loadDemoBundle();
+  it("falls back to 4 personas picked by rule from the eval results without recordings", () => {
+    const bundle = {
+      scenarios: buildScenarios(
+        readRepoJson(theme.recording.evalResultPath),
+        readRepoJson(theme.recording.personasPath),
+        readCatalogue(),
+        undefined,
+        undefined,
+      ),
+    };
     expect(bundle.scenarios).toHaveLength(4);
+    expect(bundle.scenarios.every((s) => s.persona === null && s.tokenUsage === null)).toBe(true);
 
     const personaIds = bundle.scenarios.map((s) => s.personaId);
     expect(new Set(personaIds).size).toBe(4);
@@ -58,9 +135,7 @@ describe("scenario selector and routine view model", () => {
   });
 
   it("falls back to the original stdio transcript when eval rules find nothing", () => {
-    const fallbackRaw = JSON.parse(
-      readFileSync(path.join(repoRoot(), theme.recording.transcriptPath), "utf8"),
-    ) as unknown;
+    const fallbackRaw = readRepoJson(theme.recording.transcriptPath);
     const scenarios = buildScenarios(
       { invalid: true },
       { invalid: true },

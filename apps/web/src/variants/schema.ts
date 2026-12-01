@@ -138,6 +138,8 @@ export const ThemeSchema = z.object({
   }),
   recording: z.object({
     evalResultPath: NonEmpty,
+    /** Recorded agent ↔ simulated customer conversations; the demo's first choice. */
+    conversationsPath: NonEmpty,
     personasPath: NonEmpty,
     transcriptPath: NonEmpty,
     clientLabel: NonEmpty,

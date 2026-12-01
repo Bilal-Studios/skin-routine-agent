@@ -17,7 +17,7 @@ import {
   profileSkinTool,
   RoutineSteps,
   SearchProductsInput,
-  type SkinProfile,
+  SkinProfile,
   searchProductsTool,
   Violation,
 } from "@skin-routine-agent/core";
@@ -362,16 +362,25 @@ export function selectScenariosByRule(
   return picked;
 }
 
-function buildScenarioFromRecord(
-  selection: ScenarioSelection,
-  date: string,
-  model: string,
-  catalogue: Catalogue,
-): ScenarioView | null {
-  const { record, def, slotKey, label } = selection;
-  const parsedRoutine = RoutineSteps.safeParse(record.finalRoutine);
-  if (!parsedRoutine.success) return null;
+interface ReplayTurn {
+  user: string;
+  toolCalls: ReadonlyArray<{
+    name: string;
+    input: unknown;
+    isError: boolean;
+    errorMessage?: string | undefined;
+    latencyMs?: number | null | undefined;
+  }>;
+  assistant: readonly string[];
+  wallMs?: number | null | undefined;
+}
 
+/**
+ * Turns and tool calls for the chat, from recorded turns. Tool outputs are replayed from the
+ * recorded inputs against the catalogue, so the page gets the same compact previews for every
+ * recording and never raw INCI lists.
+ */
+function replayTurns(idPrefix: string, recorded: readonly ReplayTurn[], catalogue: Catalogue) {
   const toolCalls: ToolCallView[] = [];
   const turns: ConversationTurnView[] = [];
   let lastProfile: SkinProfile | null = null;
@@ -379,11 +388,8 @@ function buildScenarioFromRecord(
   let toolMsSum = 0;
   let hasToolTiming = false;
 
-  for (let ti = 0; ti < record.transcript.length; ti++) {
-    const turn = record.transcript[ti];
-    if (!turn) continue;
+  recorded.forEach((turn, ti) => {
     const turnToolIndices: number[] = [];
-
     for (const tc of turn.toolCalls) {
       const replayed = replayToolOutput(tc.name, tc.input, catalogue);
       if (replayed.profile) lastProfile = replayed.profile;
@@ -399,7 +405,7 @@ function buildScenarioFromRecord(
 
       const idx = toolCalls.length;
       toolCalls.push({
-        id: `${record.id}-tc-${idx}`,
+        id: `${idPrefix}-tc-${idx}`,
         turnIndex: ti,
         tool: tc.name,
         purpose: toolPurpose(tc.name),
@@ -422,7 +428,54 @@ function buildScenarioFromRecord(
       assistant: turn.assistant.filter((a) => a.trim().length > 0),
       wallMs: typeof turn.wallMs === "number" ? Math.round(turn.wallMs) : null,
     });
+  });
+
+  return {
+    turns,
+    toolCalls,
+    lastProfile: lastProfile as SkinProfile | null,
+    lastExplanations,
+    totalToolMs: hasToolTiming ? toolMsSum : null,
+  };
+}
+
+/** The routine card for a final routine and the violations it was graded with. */
+function routineView(
+  steps: z.infer<typeof RoutineSteps>,
+  profile: SkinProfile | null,
+  violations: readonly Violation[],
+  explanations: readonly Explanation[],
+  catalogue: Catalogue,
+): RichRoutineView {
+  const nonBudgetErrors = violations.filter((v) => v.ruleId !== "R6" && v.severity === "error");
+  if (nonBudgetErrors.length > 0) {
+    return { status: "failed", reasons: nonBudgetErrors.map((v) => `${v.ruleId}: ${v.message}`) };
   }
+  return buildRichRoutineView(
+    steps,
+    profile,
+    catalogue,
+    violations.some((v) => v.ruleId === "R6") ? "over_budget" : "passed",
+    violations.map((v) => v.message),
+    explanations,
+  );
+}
+
+function buildScenarioFromRecord(
+  selection: ScenarioSelection,
+  date: string,
+  model: string,
+  catalogue: Catalogue,
+): ScenarioView | null {
+  const { record, def, slotKey, label } = selection;
+  const parsedRoutine = RoutineSteps.safeParse(record.finalRoutine);
+  if (!parsedRoutine.success) return null;
+
+  const { turns, toolCalls, lastProfile, lastExplanations, totalToolMs } = replayTurns(
+    record.id,
+    record.transcript,
+    catalogue,
+  );
 
   // Derive routine status from recorded violations or deterministic checkRoutine.
   const safetyViolations = record.safetyViolations ?? [];
@@ -433,26 +486,15 @@ function buildScenarioFromRecord(
       : lastProfile
         ? checkRoutine(parsedRoutine.data, lastProfile, catalogue.products)
         : [];
-  const nonBudgetErrors = allViolations.filter((v) => v.ruleId !== "R6" && v.severity === "error");
-  const hasBudgetIssue = allViolations.some((v) => v.ruleId === "R6");
-
-  const routine: RichRoutineView =
-    nonBudgetErrors.length > 0
-      ? { status: "failed", reasons: nonBudgetErrors.map((v) => `${v.ruleId}: ${v.message}`) }
-      : buildRichRoutineView(
-          parsedRoutine.data,
-          lastProfile,
-          catalogue,
-          hasBudgetIssue ? "over_budget" : "passed",
-          allViolations.map((v) => v.message),
-          lastExplanations,
-        );
 
   const budgetEur = lastProfile?.budgetEur ?? def.expectProfile?.budgetEur ?? null;
 
   return {
     id: slotKey,
     personaId: record.id,
+    persona: null,
+    tokenUsage: null,
+    recordingLabel: null,
     label,
     description: def.description,
     budgetEur,
@@ -463,11 +505,135 @@ function buildScenarioFromRecord(
       typeof record.latency?.fullAnswerMs === "number"
         ? Math.round(record.latency.fullAnswerMs)
         : null,
-    totalToolMs: hasToolTiming ? toolMsSum : null,
+    totalToolMs,
     turns,
     toolCalls,
-    routine,
+    routine: routineView(
+      parsedRoutine.data,
+      lastProfile,
+      allViolations,
+      lastExplanations,
+      catalogue,
+    ),
   };
+}
+
+// ---------- recorded agent ↔ simulated customer conversations ----------
+
+const ConversationUsage = z.object({
+  freshInput: z.number().int().nonnegative(),
+  cacheRead: z.number().int().nonnegative(),
+  cacheWrite: z.number().int().nonnegative(),
+  output: z.number().int().nonnegative(),
+});
+
+const ConversationTurn = z.object({
+  customer: z.string().min(1),
+  customerWallMs: z.number().nonnegative().optional(),
+  agent: z
+    .object({
+      messages: z.array(z.string()),
+      toolCalls: z.array(
+        z.object({
+          name: z.string().min(1),
+          input: z.unknown(),
+          isError: z.boolean().default(false),
+          latencyMs: z.number().nonnegative().nullable().optional(),
+        }),
+      ),
+      wallMs: z.number().nonnegative(),
+    })
+    .nullable(),
+});
+
+const SideModels = z.object({ requested: z.string().min(1), reported: z.array(z.string()) });
+
+const RecordedConversation = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  tag: z.string().min(1),
+  situation: z.string().min(1),
+  recordedAt: z.iso.datetime(),
+  label: z.string().min(1),
+  models: z.object({ agent: SideModels, customer: SideModels }),
+  turns: z.array(ConversationTurn).min(1),
+  finalRoutine: z.unknown(),
+  finalProfile: z.unknown(),
+  check: z.object({ ok: z.boolean(), violations: z.array(Violation) }).nullable(),
+  usage: z.object({ agent: ConversationUsage, customer: ConversationUsage }),
+});
+
+const ConversationFile = z.object({
+  date: z.iso.date(),
+  label: z.string().min(1),
+  conversations: z.array(RecordedConversation),
+});
+
+export type RecordedConversationType = z.infer<typeof RecordedConversation>;
+
+/** The model a side actually ran on: the requested id when the CLI reported it. */
+function sideModel(models: z.infer<typeof SideModels>): string {
+  return models.reported.includes(models.requested)
+    ? models.requested
+    : (models.reported[0] ?? models.requested);
+}
+
+/** One scenario from a recorded conversation. Null when its final routine can't be read. */
+export function buildScenarioFromConversation(
+  conversation: RecordedConversationType,
+  catalogue: Catalogue,
+): ScenarioView | null {
+  const steps = RoutineSteps.safeParse(conversation.finalRoutine);
+  if (!steps.success) return null;
+  const finalProfile = SkinProfile.safeParse(conversation.finalProfile);
+
+  const { turns, toolCalls, lastProfile, lastExplanations, totalToolMs } = replayTurns(
+    conversation.id,
+    conversation.turns.map((t) => ({
+      user: t.customer,
+      toolCalls: t.agent?.toolCalls ?? [],
+      assistant: t.agent?.messages ?? [],
+      wallMs: t.agent?.wallMs ?? null,
+    })),
+    catalogue,
+  );
+  const profile = finalProfile.success ? finalProfile.data : lastProfile;
+  const violations =
+    conversation.check?.violations ??
+    (profile ? checkRoutine(steps.data, profile, catalogue.products) : []);
+  const agentMs = conversation.turns.reduce((sum, t) => sum + (t.agent?.wallMs ?? 0), 0);
+  const { agent, customer } = conversation.usage;
+
+  return {
+    id: conversation.id,
+    personaId: conversation.id,
+    persona: { id: conversation.id, name: conversation.name, situation: conversation.situation },
+    tokenUsage: {
+      agent: { model: sideModel(conversation.models.agent), ...agent },
+      customer: { model: sideModel(conversation.models.customer), ...customer },
+    },
+    recordingLabel: conversation.label,
+    label: `${conversation.name} · ${conversation.tag}`,
+    description: conversation.situation,
+    budgetEur: profile?.budgetEur ?? null,
+    profile: toProfileView(profile),
+    clientLabel: sideModel(conversation.models.agent),
+    date: conversation.recordedAt.slice(0, 10),
+    fullAnswerMs: agentMs > 0 ? Math.round(agentMs) : null,
+    totalToolMs,
+    turns,
+    toolCalls,
+    routine: routineView(steps.data, profile, violations, lastExplanations, catalogue),
+  };
+}
+
+/** Scenarios from a recorded conversations file; empty when it is missing or invalid. */
+export function buildConversationScenarios(raw: unknown, catalogue: Catalogue): ScenarioView[] {
+  const parsed = ConversationFile.safeParse(raw);
+  if (!parsed.success) return [];
+  return parsed.data.conversations
+    .map((c) => buildScenarioFromConversation(c, catalogue))
+    .filter((s): s is ScenarioView => s !== null);
 }
 
 function toProfileView(profile: SkinProfile | null): ScenarioProfileView | null {
@@ -570,6 +736,9 @@ export function buildFallbackScenario(
   return {
     id: "fallback",
     personaId: "stdio-recording",
+    persona: null,
+    tokenUsage: null,
+    recordingLabel: null,
     label: theme.copy.demo.scenarios.fallback,
     description: `${legacy.clientLabel} recorded session`,
     budgetEur: lastProfile?.budgetEur ?? null,
@@ -591,13 +760,21 @@ export function buildFallbackScenario(
   };
 }
 
-/** Build the 4 scenario view models from raw JSON inputs, falling back to stdio if empty. */
+/**
+ * Build the demo scenarios from raw JSON inputs. The recorded conversations come first; when
+ * that file is missing or yields nothing, 4 scenarios are picked from the eval results, and
+ * when those find nothing too, the stdio recording is used.
+ */
 export function buildScenarios(
   rawEval: unknown,
   rawPersonas: unknown,
   catalogue: Catalogue,
   rawFallbackTranscript?: unknown,
+  rawConversations?: unknown,
 ): ScenarioView[] {
+  const recorded = buildConversationScenarios(rawConversations, catalogue);
+  if (recorded.length > 0) return recorded;
+
   const evalParsed = EvalResultFile.safeParse(rawEval);
   const personasParsed = PersonasFile.safeParse(rawPersonas);
 
@@ -653,9 +830,10 @@ export function loadDemoBundle(): DemoBundle {
   const rawEval = readJson(theme.recording.evalResultPath);
   const rawPersonas = readJson(theme.recording.personasPath);
   const rawFallback = readJson(theme.recording.transcriptPath);
+  const rawConversations = readJson(theme.recording.conversationsPath);
 
   return {
-    scenarios: buildScenarios(rawEval, rawPersonas, catalogue, rawFallback),
+    scenarios: buildScenarios(rawEval, rawPersonas, catalogue, rawFallback, rawConversations),
     availableStepImages: detectAvailableStepImages(root),
     basePath: normalizeBasePath(process.env.NEXT_PUBLIC_BASE_PATH),
   };
