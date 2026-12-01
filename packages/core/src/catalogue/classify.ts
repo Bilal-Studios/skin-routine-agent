@@ -9,16 +9,28 @@ export interface ClassifyInput {
   actives: readonly Active[];
 }
 
-// Products that aren't facial skincare: body, hair, lips, eyes, babies, tanning, make-up.
-const EXCLUDED_NAME =
-  /\b(?:body|corps|korper|hair|cheveux|shampoo|lip|levres|eye|yeux|augen|contour|baby|bebe|kids?|enfants?|hand|mains|foot|feet|pieds|deo|deodorant|after[- ]?sun|apres[- ]soleil|self[- ]tan|autobronzant|tanning|bronz|mascara|foundation|fond de teint|bb cream|cc cream|concealer|primer|tinted|teinte|shaving|rasage|beard|barbe|toothpaste|intimate)\b/;
+// Products that aren't facial skincare: body, hair, lips, eyes, nails, teeth, babies,
+// tanning, shaving and make-up. Names are matched after accent stripping, in the languages
+// that show up most in Open Beauty Facts.
+const EXCLUDED_NAME = new RegExp(
+  `\\b(?:${[
+    "body|corps|corporel|korper|cuerpo|corpo|vucut",
+    "hair|cheveux|capillaire|shampo\\w*|conditioner|keratin|elseve|elvital|tresemme",
+    "lips?|levres|eyes?|yeux|augen|contour|lash\\w*|cils|wimpern|mascara",
+    "baby|bebe|kids?|enfants?|hand|mains|foot|feet|pieds|nails?|ongles|vernis|dissolvant",
+    "deo|deodorant|tooth\\w*|dentifrice|email|enamel|intimate",
+    "after[- ]?sun|apres[- ]soleil|self[- ]tan|autobronzant|tanning|bronz\\w*",
+    "foundation|fond de teint|bb cream|cc cream|concealer|primer|tinted|teinte",
+    "shav\\w*|rasage|beard|barbe",
+  ].join("|")})\\b`,
+);
 const EXCLUDED_TAGS =
   /^en:(?:body|hair|lip|eye|baby|babies|make-?up|after-sun|self-tan|shaving|deodorant)/;
 
 const NAME_RULES: readonly [Category, RegExp][] = [
   [
     "cleanser",
-    /\b(?:cleans(?:er|ing)|nettoyant|demaquillant|limpiador|reinigung\w*|wash|waschgel|micellar|micellaire|mizellen\w*|cleansing)\b/,
+    /\b(?:cleans(?:er|ing)|nettoyant|demaquillant|limpiador|reinigung\w*|wash|waschgel|micellar|micellaire|mizellen\w*|cleansing|soap|savon|jabon|sapone)\b/,
   ],
   [
     "exfoliant",

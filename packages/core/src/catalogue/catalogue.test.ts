@@ -9,6 +9,7 @@ describe("classifyProduct", () => {
   it.each([
     ["Hydrating Facial Cleanser", "cleanser"],
     ["Eau micellaire", "cleanser"],
+    ["Savon au lait de chèvre, crème", "cleanser"],
     ["Glycolic Acid 7% Exfoliating Toning Solution", "exfoliant"],
     ["Niacinamide 10% + Zinc 1% serum", "serum"],
     ["Crème hydratante visage", "moisturiser"],
@@ -46,6 +47,14 @@ describe("isFacialSkincare", () => {
     expect(isFacialSkincare("Gel", ["en:body"])).toBe(false);
     expect(isFacialSkincare("Gel", ["en:body", "en:face"])).toBe(true);
     expect(isFacialSkincare("Face cream", ["en:facial-creams"])).toBe(true);
+  });
+
+  it("rejects nail, hair, lash, tooth and shaving products that slip into face categories", () => {
+    expect(isFacialSkincare("Dissolvant pour les ongles", [])).toBe(false);
+    expect(isFacialSkincare("Elvital Glycolic Gloss", [])).toBe(false);
+    expect(isFacialSkincare("Lash Serum Transparent", [])).toBe(false);
+    expect(isFacialSkincare("Soin Sérum Sensibilité Email", [])).toBe(false);
+    expect(isFacialSkincare("Pre-Shave Creme", [])).toBe(false);
   });
 });
 
