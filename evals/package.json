@@ -4,10 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "layer-b": "node src/layer-b/run.ts",
+    "layer-b:summary": "node src/layer-b/summary.ts"
   },
   "dependencies": {
     "@skin-routine-agent/core": "workspace:*",
+    "@skin-routine-agent/mcp-server": "workspace:*",
     "zod": "4.6.7"
   }
 }

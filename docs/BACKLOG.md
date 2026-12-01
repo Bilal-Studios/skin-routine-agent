@@ -15,3 +15,11 @@ decision.
   first.
 - Benzoyl peroxide products in the catalogue (Open Beauty Facts has none that pass the
   filters; see `data/README.md`).
+- Skin-type fit for base products: tag moisturisers and cleansers by texture or intended skin
+  type so the builder stops picking a rich dry-skin cream for oily skin (seen in 11 of 13
+  oily/combination routines in the first Layer B run).
+- `search_products` `limit`: Codex repeatedly asks for 100 or 1000 and gets a schema error
+  (max 50). Consider clamping instead of rejecting, or stating the maximum in the description.
+- Layer B: LLM-as-judge for tone and clarity (`--judge`, via a subscription CLI, never for
+  safety), and a stricter hallucination check that doesn't accept a known brand alone.
+- Layer B on Gemini: needs a headless-capable free login for the Gemini CLI.

@@ -5,6 +5,18 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- M3 eval Layer B in `evals/src/layer-b/`: runs each persona through a real agent CLI
+  (Claude Code, Codex; Gemini adapter included) against the stdio MCP server, with one
+  simulated user reply from the persona's ground truth. Deterministic checks: R1–R8 on the
+  final routine against the ground-truth profile, raw-INCI expectations, products named in
+  the text, follow-up correctness and tool-call count. Per-tool and full-answer latency
+  p50/p95 and token counts. Pay-per-token keys are stripped from the child environment.
+  Runs resume from a per-persona raw file; results are sanitised.
+- `pnpm --filter @skin-routine-agent/evals layer-b` and `layer-b:summary` (renders the README
+  tables).
+- First Layer B results (2026-12-01) for `claude-sonnet-5-5` and `gpt-6.2-sol` in
+  `evals/results/`, the README "Results" tables and a first "What fails" draft.
+- A natural-language `message` for every persona.
 - M2 MCP server in `packages/mcp-server` (`@modelcontextprotocol/sdk` 1.32.2): exposes
   `profile_skin`, `search_products`, `build_routine` and `check_routine` from
   `@skin-routine-agent/core` with JSON Schemas generated via `z.toJSONSchema` (root
