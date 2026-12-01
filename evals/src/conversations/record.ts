@@ -52,6 +52,8 @@ const RESULTS_DIR = join(ROOT, "evals/results/conversations");
 const PersonaMeta = z.object({
   id: z.string().regex(/^[a-z]+$/),
   name: z.string().min(1),
+  /** Short label for a scenario picker. */
+  tag: z.string().min(1),
   situation: z.string().min(1),
   card: z.string().regex(/^agent\/personas\/[a-z]+\.md$/),
 });
@@ -263,6 +265,7 @@ function commandAssemble(values: { pick?: string | undefined; date?: string | un
       return {
         id: persona.id,
         name: persona.name,
+        tag: persona.tag,
         situation: persona.situation,
         cardPath: take.cardPath,
         takesAttempted: takeFiles(dateDir, persona.id, "take").length,
@@ -274,7 +277,9 @@ function commandAssemble(values: { pick?: string | undefined; date?: string | un
         models: take.models,
         apiKeySources: take.apiKeySources,
         stop: take.stop,
-        earlyDoneMarkers: take.earlyDoneMarkers,
+        // Takes recorded before the early-marker guard existed could not have had one: a
+        // marker then ended the chat, and these takes ended after a checked routine.
+        earlyDoneMarkers: take.earlyDoneMarkers ?? 0,
         turns: take.turns,
         finalRoutine: take.finalRoutine,
         finalProfile: take.finalProfile,

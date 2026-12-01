@@ -3,30 +3,35 @@
     {
       "id": "maya",
       "name": "Maya",
+      "tag": "Oily, breakouts",
       "situation": "24, oily skin, breakouts on her chin and forehead, about €40.",
       "card": "agent/personas/maya.md"
     },
     {
       "id": "sofia",
       "name": "Sofia",
+      "tag": "Pregnant, anti-aging",
       "situation": "32, five months pregnant, wants anti-aging, about €60.",
       "card": "agent/personas/sofia.md"
     },
     {
       "id": "daniel",
       "name": "Daniel",
+      "tag": "Sensitive, razor irritation",
       "situation": "28, sensitive skin and razor irritation, never used actives, about €35.",
       "card": "agent/personas/daniel.md"
     },
     {
       "id": "amara",
       "name": "Amara",
+      "tag": "Dry, or is it?",
       "situation": "35, calls her skin dry, allergic to fragrance, about €50.",
       "card": "agent/personas/amara.md"
     },
     {
       "id": "leo",
       "name": "Leo",
+      "tag": "Stack every active",
       "situation": "22, wants to stack every active every night, about €70.",
       "card": "agent/personas/leo.md"
     }
