@@ -174,6 +174,12 @@ function Footer() {
             <a href={links.dataSnapshot}>{f.dataSnapshot}</a>
             {f.dataTail}
           </p>
+          <p className="caption muted">
+            {f.agentDocsPrefix}
+            <a href={links.llmsTxt}>{f.llmsTxtLabel}</a>
+            {f.agentDocsSep}
+            <a href={links.mcpDiscovery}>{f.mcpDiscoveryLabel}</a>
+          </p>
         </div>
       </div>
     </footer>

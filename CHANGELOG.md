@@ -4,7 +4,22 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-01
+
 ### Added
+- M5 ship and audience variants:
+  - Finalized `README.md` with CI badge, live demo URL, embedded demo GIF, 5-line quickstart,
+    and hosted MCP verification statuses.
+  - Recorded demo GIF (`docs/media/demo.gif`) and Playwright + ffmpeg recording script
+    (`apps/web/scripts/record-gif.ts`).
+  - Two-minute reviewer walkthrough video script and shot list (`docs/media/video-script.md`).
+  - Zod-validated audience variant configuration (`apps/web/src/variants/schema.ts`,
+    `generic.ts`, `clinic.ts`, `index.ts`), env-selected via `NEXT_PUBLIC_VARIANT` (default
+    `generic`) and `NEXT_PUBLIC_BASE_PATH` (default `/skin-routine-agent`), with tests and
+    deployment guide (`docs/VARIANTS.md`).
+  - Agent-readiness layer for the hosted read-only demo: `apps/web/public/llms.txt`,
+    `apps/web/public/.well-known/mcp.json`, `<link rel="alternate" type="text/markdown">`, and
+    footer discovery links.
 - M4 web demo in `apps/web` (Next.js 16.4.6 App Router, React 19.3.1), served under
   `basePath: "/skin-routine-agent"`: a prerendered page with the recorded Claude transcript
   replay, the checked routine card, the architecture strip, eval results read from

@@ -5,20 +5,25 @@ end of every session: overwrite "State" and "Next step", and append to "Log".
 
 ## State (2026-12-01)
 
-- M0–M3 are merged to `main` (PRs #1–#4). M3 results (2026-12-01, re-graded offline):
-  Claude 25/30 clean (0 safety or budget violations; 5 shortened product names flagged),
-  Codex 30/30 clean, Gemini not run (headless login). See README "Results" and "What fails".
-- M4 "Web demo" is open as a PR on `m4-web-demo`, rebased onto M3. It was built in a
-  temporary git worktree in parallel with M3; remove that worktree after the PR merges.
-  - `apps/web`: Next.js 16.4.6 App Router, `basePath: "/skin-routine-agent"`. The page is
-    static (prerendered from the transcript, the catalogue and `evals/results/*.json`); only
-    `/mcp` is a dynamic Node.js route. All brandable values are in `apps/web/src/theme.ts`.
-  - Per-rule counts are derived from each report's persona records (every rule runs on every
-    persona that ended with a routine).
-  - After the ChatGPT live check passes, set `chatGptLiveCheck: "passed"` in `theme.ts`.
-- Approved scope: M0–M5 (`PLAN.md` §9 names the lead and reviewer per milestone). The
-  orchestrator merges once CI is green and review findings are fixed; spending money still
-  needs Bilal.
+- All milestones (M0–M5) are done. M0–M4 are merged to `main`; M5 (`m5-ship-and-variants`) is
+  open as a PR for final review and merge.
+- Live demo: `https://demo.bilalstudio.com/skin-routine-agent` (Vercel auto-deploys `main`).
+  Hosted MCP endpoint: `https://demo.bilalstudio.com/skin-routine-agent/mcp` (Streamable HTTP,
+  stateless, read-only, no auth — verified 2026-12-01 in Claude Code over Streamable HTTP).
+  Machine-readable docs: `/skin-routine-agent/llms.txt` and
+  `/skin-routine-agent/.well-known/mcp.json`.
+- M3 Layer B results (2026-12-01, re-graded offline): Claude 25/30 clean (0 safety or budget
+  violations; 5 shortened product names flagged), Codex 30/30 clean, Gemini not run (headless
+  login). Layer A: 30/30 clean in CI.
+- M5 deliverables: finalized `README.md`, `docs/media/demo.gif` (< 4 MB) + recording script
+  `apps/web/scripts/record-gif.ts`, 2-minute reviewer script `docs/media/video-script.md`,
+  zod-validated audience variants (`generic`, `clinic`) via `NEXT_PUBLIC_VARIANT` and
+  `NEXT_PUBLIC_BASE_PATH` with `docs/VARIANTS.md`, agent-readiness files, and `0.1.0` changelog
+  cut.
+- **Open item:** ChatGPT live check by Bilal against
+  `https://demo.bilalstudio.com/skin-routine-agent/mcp`. Once it passes, set
+  `chatGptLiveCheck: "passed"` in `apps/web/src/variants/generic.ts` (inherited by `clinic.ts`)
+  and update the ChatGPT status line in `README.md` and `docs/CONNECT.md`.
 - Decisions D1–D4 are settled (`PLAN.md` §11).
 
 ## Orchestrator: start here
@@ -36,14 +41,14 @@ You're coordinating the build, not necessarily writing all of it. Per milestone:
 Budget: 2–5 agent runs per milestone, sequential. No extra worktrees unless one is
 unavoidable, then remove it after merge. Never spend money without Bilal.
 
-## Next step: review and merge M4, deploy (orchestrator)
+## Next step: review and merge M5, then ChatGPT live check
 
-1. Review the M4 PR, fix findings, merge.
-2. Deploy: a Vercel project with root directory `apps/web` (pnpm workspace install from the
-   repo root). Its URLs live under `/skin-routine-agent`, so `demo.bilalstudio.com` must
-   either point at this project or rewrite `/skin-routine-agent/:path*` to it. Then run the
-   ChatGPT live check against `https://demo.bilalstudio.com/skin-routine-agent/mcp`.
-3. Remove the temporary M4 worktree. Then M5 (see `PLAN.md` §9).
+1. Review and merge the M5 PR (`m5-ship-and-variants`) once CI is green.
+2. Bilal runs the ChatGPT live check against
+   `https://demo.bilalstudio.com/skin-routine-agent/mcp`, then sets
+   `chatGptLiveCheck: "passed"` in `apps/web/src/variants/generic.ts` and updates the ChatGPT
+   status line in `README.md` and `docs/CONNECT.md`.
+3. Optional follow-ups live in `docs/BACKLOG.md`.
 
 ### M4 implementation note (Next.js MCP route)
 
@@ -76,3 +81,4 @@ When mounting `handleMcpWebRequest` in the M4 Next.js App Router route:
 - 2026-12-01 · Claude · M3 Layer B runner, latency stats, first results (Claude 30/30, Codex 30/30, Gemini blocked by headless login) and "What fails" draft; PR opened for review.
 - 2026-12-01 · Gemini 4 Neon · Fixed all 8 M3 PR #4 review findings (hallucination check across bold/sentence/table lines + inspected-line warnings, in-routine-only brand fallback + common-word brand guard, multi-product `findMentions`, excluding errored calls from per-tool latency, Gemini truncation flush + offline unit tests, adversarial `no_routine` multi-product prose failure, stop/resume metadata preservation, and offline regrade + README fixes). Regrade: Claude 25/30 clean (5 shorthand candidates), Codex 30/30 clean.
 - 2026-12-01 · Claude · Built M4 web demo and hosted `/mcp` route in a temporary worktree (`m4-web-demo`); screenshots in `docs/screenshots/m4/`; PR opened.
+- 2026-12-01 · Gemini 4 Neon · Implemented M5 ship and audience variants: final README, demo GIF (`docs/media/demo.gif`) and recording script, 2-minute video script, zod-validated variants (`generic`, `clinic`) with `NEXT_PUBLIC_VARIANT`/`NEXT_PUBLIC_BASE_PATH` and `docs/VARIANTS.md`, agent-readiness files (`llms.txt`, `.well-known/mcp.json`), and `0.1.0` changelog cut; PR opened for review.

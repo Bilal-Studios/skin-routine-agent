@@ -1,0 +1,45 @@
+{
+  "version": "2025-11-25",
+  "name": "skin-routine-agent",
+  "description": "Read-only MCP server exposing four deterministic skincare routine tools (profile_skin, search_products, build_routine, check_routine) backed by safety rules R1-R8 and a 210-product Open Beauty Facts snapshot.",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://demo.bilalstudio.com/skin-routine-agent/mcp"
+  },
+  "authentication": {
+    "readOnlyPublic": true,
+    "writeActions": "none"
+  },
+  "documentation": {
+    "llmsTxt": "https://demo.bilalstudio.com/skin-routine-agent/llms.txt",
+    "connectGuide": "https://github.com/Bilal-Studios/skin-routine-agent/blob/main/docs/CONNECT.md",
+    "repository": "https://github.com/Bilal-Studios/skin-routine-agent"
+  },
+  "capabilities": {
+    "resources": false,
+    "tools": true,
+    "prompts": false
+  },
+  "tools": [
+    {
+      "name": "profile_skin",
+      "readOnly": true,
+      "description": "Parse free-text skin notes and structured answers into a SkinProfile and missing[] follow-up fields."
+    },
+    {
+      "name": "search_products",
+      "readOnly": true,
+      "description": "Filter and rank products from the local Open Beauty Facts snapshot by category, concerns, exclusions, and max price."
+    },
+    {
+      "name": "build_routine",
+      "readOnly": true,
+      "description": "Build and repair a safe AM/PM skincare routine against rules R1-R8 with synthetic EUR prices and explanations."
+    },
+    {
+      "name": "check_routine",
+      "readOnly": true,
+      "description": "Validate a routine and SkinProfile against deterministic safety rules R1-R8."
+    }
+  ]
+}

@@ -45,17 +45,26 @@ then restart Claude Desktop:
 }
 ```
 
-## ChatGPT (Developer Mode / Apps)
+## Remote Streamable HTTP (Claude Code & ChatGPT)
 
-> Live ChatGPT check: deferred to M4, when the HTTPS endpoint is deployed.
-
-Once M4 is deployed, connect ChatGPT as a custom MCP server in Developer Mode (Settings →
-Connectors / Apps → Create connector) using the public stateless Streamable HTTP URL:
+The hosted stateless Streamable HTTP endpoint is live:
 
 - **MCP Server URL:** `https://demo.bilalstudio.com/skin-routine-agent/mcp`
 - **Authentication:** None (all four tools are read-only and pure)
+- **Hosted Claude remote connection:** verified 2026-12-01 (Claude Code, Streamable HTTP)
+- **Hosted ChatGPT connection:** awaiting a live check
 
-To run the Streamable HTTP server locally before M4 (binds to `127.0.0.1:3333` by default;
+Add the hosted server to Claude Code over Streamable HTTP:
+
+```bash
+claude mcp add --transport http skin-routine https://demo.bilalstudio.com/skin-routine-agent/mcp
+```
+
+In ChatGPT on the web, open **Settings → Plugins → Add custom MCP server** (or **Settings → Apps →
+create a custom app** on older accounts), paste the endpoint above, and choose **No
+authentication**.
+
+To run the Streamable HTTP server locally instead (binds to `127.0.0.1:3333` by default;
 configurable with `HOST`, `PORT`, and comma-separated `MCP_ALLOWED_ORIGINS`):
 
 ```bash
