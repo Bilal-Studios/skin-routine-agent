@@ -297,7 +297,7 @@ export const theme = {
       copyCommand: "Copy command",
       chatGptTitle: "ChatGPT",
       chatGptIntro:
-        "In ChatGPT on the web, open Apps settings and create a custom app. Paste the MCP endpoint, select No authentication, scan the tools and create the app.",
+        "In ChatGPT on the web, open Settings → Plugins → Add custom MCP server. Paste the endpoint and choose No authentication. Older accounts: Settings → Apps → create a custom app with the same endpoint.",
       chatGptPlan: "Custom app access depends on your plan and workspace permissions.",
       chatGptGuide: "ChatGPT setup guide",
       copyEndpoint: "Copy endpoint",
