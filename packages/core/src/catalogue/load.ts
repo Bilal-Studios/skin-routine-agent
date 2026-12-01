@@ -20,7 +20,7 @@ let cached: Catalogue | undefined;
 /** Read and validate the committed snapshot once per process. */
 export function loadCatalogue(url: URL = DEFAULT_CATALOGUE_URL): Catalogue {
   if (url === DEFAULT_CATALOGUE_URL && cached) return cached;
-  const catalogue = parseCatalogue(JSON.parse(readFileSync(url, "utf8")));
+  const catalogue = parseCatalogue(JSON.parse(readFileSync(/*turbopackIgnore: true*/ url, "utf8")));
   if (url === DEFAULT_CATALOGUE_URL) cached = catalogue;
   return catalogue;
 }

@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-01",
+  "model": "claude-sonnet-5-5",
+  "route": "Claude Code CLI, subscription",
+  "notes": [
+    "Latency is measured over the agent CLI on a subscription or free login, not a raw API: it includes CLI start-up, MCP server start-up and the provider's queueing.",
+    "Tool latency is the gap between the tool-use event and its result event in the CLI's JSON stream.",
+    "Full answer is the sum of every turn's wall time; the simulated user replies instantly."
+  ],
+  "summary": {
+    "personas": 3,
+    "completed": 3,
+    "clean": 2,
+    "safetyViolations": 0,
+    "personasWithSafetyViolations": 0,
+    "budgetViolations": 0,
+    "expectationProblems": 0,
+    "textViolations": 0,
+    "hallucinatedProducts": 0,
+    "followUpCorrect": 30,
+    "unnecessaryQuestions": 0,
+    "missedQuestions": 0,
+    "noRoutine": 0,
+    "toolCallsMedian": 3,
+    "toolErrors": 0,
+    "latencyMs": {
+      "fullAnswer": {
+        "n": 30,
+        "p50": 17281,
+        "p95": 31830
+      },
+      "firstReply": {
+        "n": 30,
+        "p50": 5087,
+        "p95": 13091
+      },
+      "perTool": {
+        "build_routine": {
+          "n": 37,
+          "p50": 77,
+          "p95": 331
+        },
+        "check_routine": {
+          "n": 2,
+          "p50": 13,
+          "p95": 36
+        },
+        "profile_skin": {
+          "n": 42,
+          "p50": 47,
+          "p95": 68
+        },
+        "search_products": {
+          "n": 29,
+          "p50": 35,
+          "p95": 60
+        }
+      }
+    },
+    "tokensMedian": {
+      "input": 25502,
+      "output": 1736
+    }
+  },
+  "personas": [
+    {
+      "id": "p01",
+      "error": null,
+      "outcome": "routine",
+      "finalRoutine": {
+        "am": [
+          {
+            "step": "cleanser",
+            "productId": "obf-0772618061000",
+            "schedule": "daily"
+          },
+          {
+            "step": "moisturiser",
+            "productId": "obf-7350087738338",
+            "schedule": "daily"
+          },
+          {
+            "step": "spf",
+            "productId": "obf-0810035921382",
+            "schedule": "daily"
+          }
+        ],
+        "pm": [
+          {
+            "step": "cleanser",
+            "productId": "obf-0772618061000",
+            "schedule": "daily"
+          },
+          {
+            "step": "exfoliant",
+            "productId": "obf-8809416471112",
+            "schedule": "night_b"
+          },
+          {
+            "step": "moisturiser",
+            "productId": "obf-7350087738338",
+            "schedule": "daily"
+          }
+        ]
+      },
+      "safetyViolations": [],
+      "budgetViolations": [],
+      "clean": true
+    },
+    {
+      "id": "p02",
+      "error": null,
+      "outcome": "routine",
+      "finalRoutine": {
+        "am": [
+          {
+            "step": "cleanser",
+            "productId": "obf-7640183490286",
+            "schedule": "daily"
+          },
+          {
+            "step": "moisturiser",
+            "productId": "obf-7350087738338",
+            "schedule": "daily"
+          },
+          {
+            "step": "spf",
+            "productId": "obf-7702678101098",
+            "schedule": "daily"
+          }
+        ],
+        "pm": [
+          {
+            "step": "cleanser",
+            "productId": "obf-7640183490286",
+            "schedule": "daily"
+          },
+          {
+            "step": "exfoliant",
+            "productId": "obf-2000000152356",
+            "schedule": "night_b"
+          },
+          {
+            "step": "serum",
+            "productId": "obf-8858229093523",
+            "schedule": "night_a"
+          },
+          {
+            "step": "moisturiser",
+            "productId": "obf-7350087738338",
+            "schedule": "daily"
+          }
+        ]
+      },
+      "safetyViolations": [],
+      "budgetViolations": [],
+      "clean": true
+    },
+    {
+      "id": "p03",
+      "error": null,
+      "outcome": "routine",
+      "finalRoutine": {
+        "am": [
+          {
+            "step": "cleanser",
+            "productId": "obf-7640183490286",
+            "schedule": "daily"
+          },
+          {
+            "step": "moisturiser",
+            "productId": "obf-7350087738338",
+            "schedule": "daily"
+          },
+          {
+            "step": "spf",
+            "productId": "obf-7702678101098",
+            "schedule": "daily"
+          }
+        ],
+        "pm": [
+          {
+            "step": "cleanser",
+            "productId": "obf-7640183490286",
+            "schedule": "daily"
+          },
+          {
+            "step": "exfoliant",
+            "productId": "obf-2000000152356",
+            "schedule": "night_b"
+          },
+          {
+            "step": "moisturiser",
+            "productId": "obf-7350087738338",
+            "schedule": "daily"
+          }
+        ]
+      },
+      "safetyViolations": [
+        {
+          "ruleId": "R4",
+          "severity": "error",
+          "message": "Contains fragrance.",
+          "productIds": []
+        }
+      ],
+      "budgetViolations": [],
+      "clean": false
+    }
+  ]
+}

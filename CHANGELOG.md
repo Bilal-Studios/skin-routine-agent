@@ -5,6 +5,15 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- M4 web demo in `apps/web` (Next.js 16.4.6 App Router, React 19.3.1), served under
+  `basePath: "/skin-routine-agent"`: a prerendered page with the recorded Claude transcript
+  replay, the checked routine card, the architecture strip, eval results read from
+  `evals/results/*.json` at build time, "What fails", and connect instructions with the
+  disclaimer and ODbL attribution. All brandable values live in `apps/web/src/theme.ts`.
+- Hosted MCP endpoint at `/skin-routine-agent/mcp`, a Node.js route handler around
+  `handleMcpWebRequest` with the catalogue bundled into the function.
+- Web tests for the route (`tools/list` returns 4 tools), the eval loader and the transcript
+  loader; CI now builds the web app. Screenshots in `docs/screenshots/m4/`.
 - M3 eval Layer B in `evals/src/layer-b/`: runs each persona through a real agent CLI
   (Claude Code, Codex; Gemini adapter included) against the stdio MCP server, with one
   simulated user reply from the persona's ground truth. Deterministic checks: R1–R8 on the

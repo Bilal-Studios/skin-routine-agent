@@ -33,6 +33,10 @@ README. One page, no navigation.
 
 ## Process
 
-1. Gemini produces 2 layout directions (static mockups) from this brief.
-2. Bilal picks one.
-3. Claude builds it in `apps/web`. Screenshots at 1280 px and 390 px go in the M4 PR.
+1. GPT-6.2 Sol produced two layout directions from this brief and picked one: "Side-by-side
+   review" (a compact replay next to the routine it produced, then ruled sections). Its pick
+   was used, with a written spec covering tokens, copy, states, replay timing and a 390 px
+   checklist.
+2. Claude built it in `apps/web`. Every brandable value lives in `apps/web/src/theme.ts`.
+3. Screenshots at 1280 px and 390 px, light and dark, are in `docs/screenshots/m4/` and the
+   M4 PR.
