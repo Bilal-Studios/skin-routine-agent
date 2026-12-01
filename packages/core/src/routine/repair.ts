@@ -389,18 +389,21 @@ class Repairer {
         (q) =>
           q.priceEur < p.priceEur &&
           !used.some((u) => u.id === q.id) &&
-          (!sameFlags || q.flags.length <= p.flags.length),
+          // "No extra flags" means the replacement's flags are a subset of the original's.
+          (!sameFlags || q.flags.every((f) => p.flags.includes(f))),
       );
     const swapStep = (candidates: Product[], sameFlags: boolean): boolean => {
-      const swaps = candidates.flatMap((from) => {
-        const to = cheaper(from, sameFlags)[0];
-        return to ? [{ from, to, saving: from.priceEur - to.priceEur }] : [];
-      });
+      // Every viable (product, replacement) pair, not just the cheapest per product.
+      const swaps = candidates.flatMap((from) =>
+        cheaper(from, sameFlags).map((to) => ({ from, to, saving: from.priceEur - to.priceEur })),
+      );
+      const tie = (a: (typeof swaps)[number], b: (typeof swaps)[number]) =>
+        a.to.flags.length - b.to.flags.length || a.to.id.localeCompare(b.to.id);
       // The smallest swap that fits the budget changes least; otherwise save the most.
       const enough = swaps
         .filter((x) => x.saving >= over - 1e-9)
-        .sort((a, b) => a.saving - b.saving);
-      const best = enough[0] ?? swaps.sort((a, b) => b.saving - a.saving)[0];
+        .sort((a, b) => a.saving - b.saving || tie(a, b));
+      const best = enough[0] ?? swaps.sort((a, b) => b.saving - a.saving || tie(a, b))[0];
       if (!best) return false;
       this.replace(best.from.id, best.to.id);
       this.explainSwap(best.from, best.to, budget);

@@ -240,6 +240,34 @@ describe("repairRoutine", () => {
     expect(out.explanations.some((e) => e.ruleId === "R6")).toBe(true);
   });
 
+  it("R6: never adds a flag the original didn't have, even at the same flag count", () => {
+    const frag = makeProduct("spf", "Aqua, Zinc Oxide, Parfum", { name: "A SPF 50", priceEur: 30 });
+    const oils = makeProduct("spf", "Aqua, Zinc Oxide, Lavandula Angustifolia Oil", {
+      name: "B SPF 50",
+      priceEur: 19,
+    });
+    const plain = makeProduct("spf", "Aqua, Zinc Oxide", { name: "C SPF 50", priceEur: 19.5 });
+    const out = repairRoutine(
+      { am: [{ step: "spf", productId: frag.id, schedule: "daily" }], pm: [] },
+      makeProfile({ budgetEur: 20 }),
+      [frag, oils, plain],
+    );
+    expect(out.violations).toEqual([]);
+    expect(out.am.map((s) => s.productId)).toEqual([plain.id]);
+  });
+
+  it("R6: picks the smallest sufficient swap across all candidates", () => {
+    const pricey = makeProduct("spf", "Aqua, Zinc Oxide", { name: "D SPF 50", priceEur: 30 });
+    const enough = makeProduct("spf", "Aqua, Titanium Dioxide", { name: "E SPF 50", priceEur: 19 });
+    const cheapest = makeProduct("spf", "Aqua, Octocrylene", { name: "F SPF 50", priceEur: 8 });
+    const out = repairRoutine(
+      { am: [{ step: "spf", productId: pricey.id, schedule: "daily" }], pm: [] },
+      makeProfile({ budgetEur: 20 }),
+      [pricey, enough, cheapest],
+    );
+    expect(out.am.map((s) => s.productId)).toEqual([enough.id]);
+  });
+
   it("R7: drops unknown products", () => {
     const { before, after } = fixes({
       ...base,
