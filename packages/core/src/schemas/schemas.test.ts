@@ -61,6 +61,17 @@ describe("schemas", () => {
     expect(Product.safeParse({ ...product, priceSynthetic: true }).success).toBe(true);
   });
 
+  it("gives every tool input schema a root type of object, as MCP requires", () => {
+    for (const schema of [
+      ProfileSkinInput,
+      SearchProductsInput,
+      BuildRoutineInput,
+      CheckRoutineInput,
+    ]) {
+      expect(z.toJSONSchema(schema, { io: "input" }).type).toBe("object");
+    }
+  });
+
   it("converts every tool schema to JSON Schema for MCP", () => {
     for (const schema of [
       ProfileSkinInput,
@@ -79,7 +90,9 @@ describe("schemas", () => {
 
   it("makes the profile_skin JSON Schema and zod agree on what is valid", () => {
     const ajv = new Ajv2020({ strict: false });
-    const validate = ajv.compile(z.toJSONSchema(ProfileSkinInput, { io: "input" }));
+    const schema = z.toJSONSchema(ProfileSkinInput, { io: "input" });
+    expect(schema.type).toBe("object"); // MCP requires an object at the root
+    const validate = ajv.compile(schema);
     const cases: [unknown, boolean][] = [
       [{ text: "oily skin" }, true],
       [{ answers: { skinType: "dry" } }, true],
