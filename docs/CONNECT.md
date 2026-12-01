@@ -45,24 +45,22 @@ then restart Claude Desktop:
 }
 ```
 
-## ChatGPT (Developer Mode / Apps) — verified in M4
+## ChatGPT (Developer Mode / Apps)
 
-> **Status: verified in M4.** The Streamable HTTP endpoint is implemented and tested locally in
-> M2, and will be deployed at the hosted URL below in milestone M4. End-to-end ChatGPT connector
-> verification happens once M4 is live.
+> Live ChatGPT check: deferred to M4, when the HTTPS endpoint is deployed.
 
-Once M4 is deployed, connect ChatGPT in Developer Mode (Settings → Connectors / Apps → Create
-connector) using the public stateless Streamable HTTP URL:
+Once M4 is deployed, connect ChatGPT as a custom MCP server in Developer Mode (Settings →
+Connectors / Apps → Create connector) using the public stateless Streamable HTTP URL:
 
 - **MCP Server URL:** `https://demo.bilalstudio.com/skin-routine-agent/mcp`
 - **Authentication:** None (all four tools are read-only and pure)
 
-To run the Streamable HTTP server locally before M4 (defaults to port `3333`, configurable with
-`PORT`):
+To run the Streamable HTTP server locally before M4 (binds to `127.0.0.1:3333` by default;
+configurable with `HOST`, `PORT`, and comma-separated `MCP_ALLOWED_ORIGINS`):
 
 ```bash
 node packages/mcp-server/src/http.ts
-# Listening at http://localhost:3333/mcp
+# Listening at http://127.0.0.1:3333/mcp
 ```
 
 ## MCP Inspector

@@ -11,17 +11,21 @@ end of every session: overwrite "State" and "Next step", and append to "Log".
     `@skin-routine-agent/core` (`workspace:*`), and `zod` `4.6.7`.
   - Exposes `profile_skin`, `search_products`, `build_routine`, and `check_routine` via a
     shared `createServer()` factory over stdio (`src/stdio.ts` + `bin`) and stateless
-    Streamable HTTP (`src/http.ts`, `PORT` default `3333` at `/mcp`, CORS enabled, exporting
-    both Node `createMcpHttpHandler` and Web Standard `handleMcpWebRequest` for M4).
+    Streamable HTTP (`src/http.ts`, CLI binds to `127.0.0.1` / `HOST` and `PORT` default `3333`
+    at `/mcp`, validating `Origin` against localhost and `MCP_ALLOWED_ORIGINS` with 403 for
+    unapproved origins, exporting both Node `createMcpHttpHandler` and Web Standard
+    `handleMcpWebRequest` for M4).
   - Input and output JSON Schemas come directly from core zod schemas via `z.toJSONSchema`
-    with root `type: "object"`, return `structuredContent` + short text summaries, state
-    `build_routine` `status: "unavailable"` plainly with no routine, and map invalid inputs
-    to MCP tool errors (`isError: true`).
+    with root `type: "object"`, return `structuredContent` alongside a short text summary plus
+    a serialized `structuredContent` JSON text block, state `build_routine` `status:
+    "unavailable"` plainly with no routine, map invalid inputs on known tools to MCP tool errors
+    (`isError: true`), and throw `McpError(ErrorCode.InvalidParams)` for unknown tool names.
   - Verified with vitest (in-memory, stdio, and Streamable HTTP suites) and MCP Inspector
     CLI (`@modelcontextprotocol/inspector@2.17.0 --cli`, outputs saved in
     `packages/mcp-server/inspector/`).
   - Client setup documented in `docs/CONNECT.md` (linked from `README.md`). Real Claude
-    transcript under `docs/transcripts/` is to be recorded by the orchestrator after PR.
+    transcript recorded at `docs/transcripts/2026-12-01-claude-stdio.md` (and `.json`); live
+    ChatGPT check is deferred to M4 when the HTTPS endpoint is deployed.
 - Approved scope: M0–M5 (`PLAN.md` §9 names the lead and reviewer per milestone). The
   orchestrator merges once CI is green and review findings are fixed; spending money still
   needs Bilal.
@@ -42,11 +46,11 @@ You're coordinating the build, not necessarily writing all of it. Per milestone:
 Budget: 2–5 agent runs per milestone, sequential. No extra worktrees unless one is
 unavoidable, then remove it after merge. Never spend money without Bilal.
 
-## Next step: M2 review fixes, then M3 Evals Layer B (lead: Claude Opus 5.5, review: GPT-6.2 Sol)
+## Next step: M2 PR #3 re-review and merge, then M3 Evals Layer B (lead: Claude Opus 5.5, review: GPT-6.2 Sol)
 
-Review the M2 PR (GPT-6.2 Sol), fix any findings, record the real Claude transcript under
-`docs/transcripts/`, and merge once CI is green. Then branch `m3-evals-layer-b` and follow
-`PLAN.md` §7 and §9.
+All 7 M2 review findings are fixed on `m2-mcp-server` and the real Claude transcript is recorded
+at `docs/transcripts/2026-12-01-claude-stdio.md`. Re-review and merge PR #3 once CI is green, then
+branch `m3-evals-layer-b` and follow `PLAN.md` §7 and §9.
 
 ### M4 implementation note (Next.js MCP route)
 
@@ -75,3 +79,4 @@ When mounting `handleMcpWebRequest` in the M4 Next.js App Router route:
 - 2026-12-01 · Claude · M1 core engine, catalogue snapshot and rules R1–R8 built; Layer A 30/30; PR opened for review.
 - 2026-12-01 · Claude · Fixed the 10 M1 review findings (R3/R4/R5 gaps, typed unavailable result, one budget, JSON Schema, Layer A expectations). Layer A 30/30.
 - 2026-12-01 · Gemini 4 Neon · Implemented M2 MCP server (stdio + stateless Streamable HTTP, 4 core tools, vitest suites, MCP Inspector 2.17.0 outputs, `docs/CONNECT.md`); PR opened for review.
+- 2026-12-01 · Gemini 4 Neon · Fixed all 7 M2 PR #3 review findings (HTTP loopback binding and Origin validation, serialized structuredContent text block, McpError on unknown tool, updated tool descriptions, M4 Next.js handoff note, and docs deferring ChatGPT live check to M4).

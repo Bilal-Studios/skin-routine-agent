@@ -121,9 +121,9 @@ read.
 |---|---|---|---|---|
 | M0 | Scaffold | Workspaces, TS strict, Biome, vitest, CI green on an empty test | Claude Opus 5.5 | Orchestrator |
 | M1 | Core engine | Catalogue snapshot + tagging, rules R1–R8 with tests, `build_routine` repairs violations, Layer A 30/30 clean | Claude Opus 5.5 | GPT-6.2 Sol (Codex) |
-| M2 | MCP server | 4 tools over stdio + HTTP, tested with MCP Inspector, ready to connect from Claude and ChatGPT, transcript saved | Gemini 4 Neon | GPT-6.2 Sol (Codex) |
+| M2 | MCP server | 4 tools over stdio + HTTP, tested with MCP Inspector, Claude transcript saved; ChatGPT live check deferred to M4 (needs the HTTPS endpoint) | Gemini 4 Neon | GPT-6.2 Sol (Codex) |
 | M3 | Evals Layer B | Runner, latency stats, results table in README, "What fails" first draft | Claude Opus 5.5 | GPT-6.2 Sol (Codex) |
-| M4 | Web demo | One page per `docs/DESIGN.md`: chat flow (recorded transcripts), routine card, eval results; deployed to Vercel at `demo.bilalstudio.com/skin-routine-agent` | GPT-6.2 Sol (design guidance) → Gemini 4 Neon (build); images rendered by GPT-6 Luna from prompts written by the lead | GPT-6.2 Sol (Codex) |
+| M4 | Web demo | One page per `docs/DESIGN.md`: chat flow (recorded transcripts), routine card, eval results; deployed to Vercel at `demo.bilalstudio.com/skin-routine-agent`; ChatGPT live check | GPT-6.2 Sol (design guidance) → Gemini 4 Neon (build); images rendered by GPT-6 Luna from prompts written by the lead | GPT-6.2 Sol (Codex) |
 | M5 | Ship and variants | README final, GIF, 2-min video script, theme/copy config for audience variants | Claude Opus 5.5 | GPT-6.2 Sol (Codex) |
 
 Claude (Opus 5.5) orchestrates every milestone: it writes the briefs, starts the lead and the
@@ -158,6 +158,7 @@ reviewer, verifies the result itself (tests, CI, git log) and merges.
 - **Ingredient tagging errors** cause false safety results. Mitigation: alias tables with
   tests, and a manual spot-check of 30 products logged in the M1 PR.
 - **ChatGPT app integration specifics change.** Mitigation: Claude is the primary client;
-  ChatGPT is verified at M2 and documented with whatever caveats apply then.
+  ChatGPT live check is deferred to M4 (once the HTTPS endpoint is deployed) and documented with
+  whatever caveats apply then.
 - **Scope creep.** Mitigation: the non-goals list. New ideas go in `docs/BACKLOG.md`,
   not into the current milestone.
