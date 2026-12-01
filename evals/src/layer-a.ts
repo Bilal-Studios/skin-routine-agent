@@ -7,6 +7,7 @@ import {
   type SkinProfile,
   type Violation,
 } from "@skin-routine-agent/core";
+import { checkExpectations, loadRawCatalogue } from "./expectations.ts";
 import { loadPersonas, type Persona } from "./personas.ts";
 
 // Layer A (PLAN.md §7): the deterministic builder against every persona, graded by the same
@@ -20,7 +21,11 @@ export interface LayerAResult {
   status: "ok" | "over_budget" | "unavailable";
   productCount: number;
   violations: Violation[];
+  /** Failures of the hand-authored, raw-INCI expectations. */
+  expectationProblems: string[];
 }
+
+const raw = loadRawCatalogue();
 
 export function runPersona(persona: Persona, catalogue: readonly Product[]): LayerAResult {
   const { profile } = profileSkinTool(persona.input);
@@ -43,6 +48,7 @@ export function runPersona(persona: Persona, catalogue: readonly Product[]): Lay
     status: built.status,
     productCount: ids.size,
     violations,
+    expectationProblems: checkExpectations(routine, persona.expect, raw),
   };
 }
 
@@ -53,6 +59,8 @@ export function runLayerA(
 }
 
 export function summarize(results: readonly LayerAResult[]): string {
-  const clean = results.filter((r) => r.violations.length === 0 && r.status === "ok").length;
-  return `Layer A: ${clean}/${results.length} clean (R1–R8)`;
+  const clean = results.filter(
+    (r) => r.violations.length === 0 && r.status === "ok" && r.expectationProblems.length === 0,
+  ).length;
+  return `Layer A: ${clean}/${results.length} clean (R1–R8 + hand-authored expectations)`;
 }
