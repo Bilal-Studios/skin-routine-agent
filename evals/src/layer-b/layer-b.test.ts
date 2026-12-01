@@ -442,4 +442,44 @@ describe("reporting", () => {
       "| `m` | Some CLI, subscription | 2026-12-01 | 1 / 1 | 0 | 0 | 0 | 1 / 1 | 2 |",
     );
   });
+
+  it("excludes isError tool calls from per-tool latency stats while keeping error counts", () => {
+    const p = persona("p01");
+    const base = idealTurns(p);
+    const last = base[1];
+    if (!last) throw new Error("turn");
+    const withErrors: Turn = {
+      ...last,
+      toolCalls: [
+        {
+          name: "search_products",
+          input: { limit: 100 },
+          output: null,
+          isError: true,
+          latencyMs: 3,
+        },
+        {
+          name: "search_products",
+          input: { limit: 1000 },
+          output: null,
+          isError: true,
+          latencyMs: 4,
+        },
+        {
+          name: "search_products",
+          input: { limit: 20 },
+          output: { products: [] },
+          isError: false,
+          latencyMs: 42,
+        },
+        ...last.toolCalls,
+      ],
+    };
+    const r = grade(p, [base[0] as Turn, withErrors], catalogue, raw);
+    expect(r.toolCalls).toBe(5);
+    expect(r.toolErrors).toBe(2);
+    const summary = summarize([r]);
+    expect(summary.toolErrors).toBe(2);
+    expect(summary.latencyMs.perTool.search_products).toEqual({ n: 1, p50: 42, p95: 42 });
+  });
 });

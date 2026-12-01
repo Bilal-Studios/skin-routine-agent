@@ -190,7 +190,7 @@ function report(run: RawRun): void {
     concurrency: run.concurrency,
     notes: [
       "Latency is measured over the agent CLI on a subscription or free login, not a raw API: it includes CLI start-up, MCP server start-up and the provider's queueing.",
-      "Tool latency is the gap between the tool-use event and its result event in the CLI's JSON stream.",
+      "Tool latency is the gap between the tool-use event and its result event in the CLI's JSON stream, for succeeded calls only (errored calls are excluded from per-tool latency).",
       "Full answer is the sum of every turn's wall time; the simulated user replies instantly.",
     ],
     routeStop: run.stopped,

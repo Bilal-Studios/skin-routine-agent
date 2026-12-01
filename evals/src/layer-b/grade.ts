@@ -223,8 +223,10 @@ export function grade(
     latency: {
       fullAnswerMs: Math.round(turns.reduce((s, t) => s + t.wallMs, 0)),
       firstReplyMs: Math.round(first?.wallMs ?? 0),
+      // Exclude errored tool calls (e.g. fast schema-validation rejections) so per-tool latency
+      // reflects succeeded calls only.
       toolCalls: calls.flatMap((c) =>
-        c.latencyMs === null ? [] : [{ name: c.name, ms: Math.round(c.latencyMs) }],
+        c.isError || c.latencyMs === null ? [] : [{ name: c.name, ms: Math.round(c.latencyMs) }],
       ),
     },
     tokens,
