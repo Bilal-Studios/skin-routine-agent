@@ -1,7 +1,7 @@
 "use client";
 
 import type { Category } from "@skin-routine-agent/core";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { euro } from "../lib/format.ts";
 import type {
   ChoiceExplanationView,
@@ -330,7 +330,14 @@ function CheckedRoutineCard({
   heroSrc,
 }: Omit<RoutineSectionProps, "routine" | "ready"> & { routine: CheckedRoutine }) {
   const [period, setPeriod] = useState<Period>("am");
-  const [night, setNight] = useState<Night>("night_a");
+  // Open the evening card on the night that carries the active, so the treatment is visible first.
+  const activeNight: Night =
+    routine.pm.some((s) => s.schedule === "night_a" && s.activeBadges.length > 0) ||
+    !routine.pm.some((s) => s.schedule === "night_b" && s.activeBadges.length > 0)
+      ? "night_a"
+      : "night_b";
+  const [night, setNight] = useState<Night>(activeNight);
+  useEffect(() => setNight(activeNight), [activeNight]);
   const items = profileItems(profile, routine.budgetEur);
   const summary = buildRoutineSummary(profile, routine);
   const amIds = new Set(routine.am.map((s) => s.productId));
