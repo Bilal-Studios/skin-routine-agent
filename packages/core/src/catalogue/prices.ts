@@ -6,7 +6,7 @@ export const PRICE_RANGES_EUR: Record<Category, readonly [number, number]> = {
   exfoliant: [6, 40],
   serum: [7, 55],
   moisturiser: [4, 40],
-  spf: [6, 35],
+  spf: [5, 32],
 };
 
 /** 32-bit FNV-1a. Small, stable across platforms, good enough to spread prices. */
