@@ -117,6 +117,8 @@ export function AppShell({
     setTab(next);
     const url = tabUrl(next, window.location.pathname, window.location.search);
     window.history.replaceState(null, "", url);
+    // Each tab is its own page: start it at the top instead of mid-way down the previous one.
+    window.scrollTo({ top: 0 });
     if (focus) tabRefs.current[next]?.focus();
   }, []);
 

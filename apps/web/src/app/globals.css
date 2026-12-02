@@ -1867,7 +1867,7 @@ button {
 /* Mobile bottom sheet (JS only; without JS the routine sits under the chat) */
 
 @media (max-width: 1023.98px) {
-  .panel-routine {
+  .panel-routine:not([hidden]) {
     display: grid;
     gap: var(--space-md);
   }
