@@ -117,6 +117,8 @@ export function AppShell({
     setTab(next);
     const url = tabUrl(next, window.location.pathname, window.location.search);
     window.history.replaceState(null, "", url);
+    // Each tab is its own page: start it at the top instead of mid-way down the previous one.
+    window.scrollTo({ top: 0 });
     if (focus) tabRefs.current[next]?.focus();
   }, []);
 
@@ -318,7 +320,22 @@ export function AppShell({
               onSelect={onScenario}
             />
           ) : null}
-          <LiveDemo scenario={scenario} basePath={basePath} onReadyChange={setReady} />
+          <LiveDemo
+            scenario={scenario}
+            basePath={basePath}
+            onReadyChange={setReady}
+            picker={
+              scenarios.length > 1 ? (
+                <PersonaRail
+                  scenarios={scenarios}
+                  selectedIndex={selectedIndex}
+                  basePath={basePath}
+                  onSelect={onScenario}
+                  variant="inline"
+                />
+              ) : null
+            }
+          />
           <div
             ref={sheetRef}
             className="stage"

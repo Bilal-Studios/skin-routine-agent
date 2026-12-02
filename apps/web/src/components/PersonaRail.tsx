@@ -15,15 +15,23 @@ interface PersonaRailProps {
   selectedIndex: number;
   basePath: string;
   onSelect: (index: number) => void;
+  /** "inline" is the compact row inside the chat header on phones; it has no note. */
+  variant?: "rail" | "inline";
 }
 
 /**
  * The recorded conversations as a row of round portraits: a vertical rail beside the chat on
- * wide screens, a horizontal row above it on phones.
+ * wide screens, a compact row inside the chat header on phones.
  */
-export function PersonaRail({ scenarios, selectedIndex, basePath, onSelect }: PersonaRailProps) {
+export function PersonaRail({
+  scenarios,
+  selectedIndex,
+  basePath,
+  onSelect,
+  variant = "rail",
+}: PersonaRailProps) {
   return (
-    <nav className="persona-rail" aria-label={app.scenarioPicker}>
+    <nav className={`persona-rail persona-rail-${variant}`} aria-label={app.scenarioPicker}>
       <ul className="persona-list">
         {scenarios.map((s, i) => {
           const src = personaAvatarSrc(basePath, s);
@@ -59,7 +67,7 @@ export function PersonaRail({ scenarios, selectedIndex, basePath, onSelect }: Pe
           );
         })}
       </ul>
-      <p className="persona-note caption">{app.personasNote}</p>
+      {variant === "rail" ? <p className="persona-note caption">{app.personasNote}</p> : null}
     </nav>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildChatFeed } from "../lib/app-state.ts";
 import { longDate } from "../lib/format.ts";
 import { Markdown } from "../lib/markdown.tsx";
@@ -23,6 +23,8 @@ export interface LiveDemoProps {
   basePath: string;
   /** Called with true once the recorded conversation has finished (the routine exists). */
   onReadyChange: (ready: boolean) => void;
+  /** Persona picker shown in the chat header on phones. */
+  picker?: ReactNode;
 }
 
 function UserAvatar({ src }: { src: string | null }) {
@@ -59,7 +61,7 @@ function AssistantAvatar({ basePath }: { basePath: string }) {
   );
 }
 
-export function LiveDemo({ scenario, basePath, onReadyChange }: LiveDemoProps) {
+export function LiveDemo({ scenario, basePath, onReadyChange, picker }: LiveDemoProps) {
   const timeline = useMemo(() => (scenario ? buildPlaybackTimeline(scenario) : null), [scenario]);
   const userAvatarSrc = scenario ? personaAvatarSrc(basePath, scenario) : null;
   const cost = scenario?.tokenUsage ? conversationCostUsd(scenario.tokenUsage) : null;
@@ -245,6 +247,7 @@ export function LiveDemo({ scenario, basePath, onReadyChange }: LiveDemoProps) {
   return (
     <aside className="convo" aria-labelledby="convo-title" data-playing={playing}>
       <div className="convo-head">
+        {picker}
         <h2 id="convo-title" className={scenario.persona ? "sr-only" : "panel-title"}>
           {app.conversation}
         </h2>
@@ -263,7 +266,7 @@ export function LiveDemo({ scenario, basePath, onReadyChange }: LiveDemoProps) {
           <p className="convo-sub caption">{scenario.description}</p>
         )}
         {scenario.recordingLabel || cost ? (
-          <p className="convo-meta caption">
+          <p className="convo-meta convo-meta-head caption">
             {scenario.recordingLabel ? <span>{scenario.recordingLabel}</span> : null}
             {cost ? (
               <span
@@ -388,6 +391,19 @@ export function LiveDemo({ scenario, basePath, onReadyChange }: LiveDemoProps) {
           {copy.skipToResult}
         </button>
       </fieldset>
+      {scenario.recordingLabel || cost ? (
+        <p className="convo-meta convo-meta-foot caption">
+          {scenario.recordingLabel ? <span>{scenario.recordingLabel}</span> : null}
+          {cost ? (
+            <span
+              className="convo-cost mono"
+              title={fill(app.apiCostTitle, { date: longDate(PRICES_CHECKED) })}
+            >
+              {fill(app.apiCost, { cost: usd(cost.total) })}
+            </span>
+          ) : null}
+        </p>
+      ) : null}
     </aside>
   );
 }

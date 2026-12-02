@@ -1867,7 +1867,7 @@ button {
 /* Mobile bottom sheet (JS only; without JS the routine sits under the chat) */
 
 @media (max-width: 1023.98px) {
-  .panel-routine {
+  .panel-routine:not([hidden]) {
     display: grid;
     gap: var(--space-md);
   }
@@ -2646,6 +2646,67 @@ button {
     transform: rotate(180deg);
     font-size: 0.6875rem;
     letter-spacing: 0.02em;
+  }
+}
+
+/* Phones: personas sit in the chat header as one compact row; the meta line moves under
+   the playback controls so the chat keeps the height. */
+@media (max-width: 1023.98px) {
+  .panel-routine > .persona-rail,
+  .convo-face,
+  .convo-meta-head {
+    display: none;
+  }
+
+  .persona-rail-inline {
+    margin: 0 calc(-1 * var(--space-md)) var(--space-xs);
+  }
+
+  .persona-rail-inline .persona-list {
+    gap: var(--space-xs);
+    padding: 4px var(--space-md);
+  }
+
+  .persona-rail-inline .persona-face {
+    width: 36px;
+    height: 36px;
+    opacity: 0.55;
+  }
+
+  .persona-rail-inline .persona[data-active="true"] .persona-face {
+    opacity: 1;
+    box-shadow:
+      0 0 0 2px var(--color-surface),
+      0 0 0 4px var(--color-accent-fill);
+  }
+
+  .persona-rail-inline .persona-tip {
+    display: none;
+  }
+
+  .convo-head {
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .convo-name {
+    font-size: 1rem;
+    line-height: 1.25rem;
+  }
+
+  .convo-meta-foot {
+    margin: 0;
+    padding: 0 var(--space-md) var(--space-sm);
+    justify-content: center;
+    text-align: center;
+    font-size: 0.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .persona-rail-inline,
+  .convo-meta-foot {
+    display: none;
   }
 }
 
