@@ -20,6 +20,8 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
   range per eval run in the README results.
 
 ### Changed
+- Display headings use Cairo instead of Syne: narrower at large sizes and with lining numerals,
+  so headings and numbers read cleanly at every width.
 - M6 web demo redesign (`apps/web` only; core engine, MCP server, evals and data unchanged):
   - Warm skincare palette tokens (`#FFD166` gold / `#FF9933` orange on `#04040F` dark default and
     `#FBF8F0` warm cream light) with WCAG AA contrast verification for both `generic` and `clinic`
