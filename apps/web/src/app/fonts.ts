@@ -1,7 +1,7 @@
-import { IBM_Plex_Mono, Instrument_Sans, Syne } from "next/font/google";
+import { Cairo, IBM_Plex_Mono, Instrument_Sans } from "next/font/google";
 
 // next/font needs literal options. Keep these in step with `theme.type` in src/variants/generic.ts.
-export const display = Syne({
+export const display = Cairo({
   subsets: ["latin"],
   weight: ["700", "800"],
   display: "swap",

@@ -85,7 +85,7 @@ export const generic: Theme = {
     },
   },
   type: {
-    display: { google: "Syne", fallback: "sans-serif", weights: [700, 800] },
+    display: { google: "Cairo", fallback: "sans-serif", weights: [700, 800] },
     sans: { google: "Instrument Sans", fallback: "sans-serif", weights: [400, 500, 600, 700] },
     mono: { google: "IBM Plex Mono", fallback: "monospace", weights: [400, 500] },
     // [font size px, line height px, weight, tracking em]

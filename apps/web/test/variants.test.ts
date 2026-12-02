@@ -77,9 +77,9 @@ describe("audience variants", () => {
     }
   });
 
-  it("defaults to dark theme with Syne display font tokens", () => {
+  it("defaults to dark theme with Cairo display font tokens", () => {
     expect(VARIANTS.generic.color.defaultMode).toBe("dark");
-    expect(VARIANTS.generic.type.display.google).toBe("Syne");
+    expect(VARIANTS.generic.type.display.google).toBe("Cairo");
     const css = tokenCss();
     expect(css).toContain("--font-display:");
     expect(css).toContain(':root[data-theme="light"]');
