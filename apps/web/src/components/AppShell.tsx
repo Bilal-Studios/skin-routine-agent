@@ -320,7 +320,22 @@ export function AppShell({
               onSelect={onScenario}
             />
           ) : null}
-          <LiveDemo scenario={scenario} basePath={basePath} onReadyChange={setReady} />
+          <LiveDemo
+            scenario={scenario}
+            basePath={basePath}
+            onReadyChange={setReady}
+            picker={
+              scenarios.length > 1 ? (
+                <PersonaRail
+                  scenarios={scenarios}
+                  selectedIndex={selectedIndex}
+                  basePath={basePath}
+                  onSelect={onScenario}
+                  variant="inline"
+                />
+              ) : null
+            }
+          />
           <div
             ref={sheetRef}
             className="stage"
